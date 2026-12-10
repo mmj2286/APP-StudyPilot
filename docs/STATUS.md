@@ -35,3 +35,6 @@
 - [x] Ajustes → Sincronização: testar e ativar, chave mascarada, última sincronização, erro, "Sincronizar agora", desligar.
 - [x] Aviso na restauração quando a sincronização está ligada.
 - [ ] Usuário: criar `studypilot-dados` (privado, com README) e a chave; ativar no computador e no iPhone; mudar "Horas por dia" num e conferir no outro.
+
+## Correção pós-E1.5 (10/12/2026)
+- [x] "Seu ritmo de estudo" não aceitava edição: o campo recusava cada tecla intermediária (apagar o número, vírgula do iPhone, "9" a caminho de "90"). Agora o texto é livre e salvo ao sair do campo/OK, aceita vírgula, limita ao intervalo e tem botões − e + (3 testes novos; 28 no total).

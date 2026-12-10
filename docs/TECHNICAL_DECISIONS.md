@@ -101,6 +101,12 @@
 - **Alternativas descartadas:** Gist (limite de tamanho, sem commits atômicos de vários arquivos), Firebase/Supabase (conta/serviço externo, contraria art. 5º/8º), QR com a chave (no iPhone abre no Safari, cujo armazenamento é separado do app instalado).
 - **Consequências:** exige internet para sincronizar (estudo continua offline); regra nova para o código: **toda gravação define `updatedAt`, e nada é apagado fisicamente** (só `deletedAt`). O histórico de commits do repositório privado funciona como backup adicional com versões.
 
+## TD-17 — Campos numéricos: rascunho livre + botões − e + (correção pós-E1.5)
+
+- **Problema:** campo `type=number` controlado pelo valor salvo, validando a cada tecla — apagar para redigitar, digitar "3,5" (vírgula do iPhone) ou passar por valores fora do intervalo era descartado, e o campo parecia travado.
+- **Decisão:** o campo guarda um rascunho de texto enquanto está em edição e só valida/salva ao sair (ou OK no teclado), aceitando vírgula e ajustando ao intervalo/passo; botões − e + de 44 px para o celular; o intervalo permitido aparece na dica.
+- **Consequência:** padrão para todo campo numérico futuro do app.
+
 ## Estrutura de diretórios proposta
 
 ```
