@@ -1,0 +1,58 @@
+import Dexie, { type Table } from 'dexie'
+import type { TableName } from '../schemas/entities'
+
+export const SCHEMA_VERSION = 1
+
+type Row = Record<string, unknown> & { id: string }
+
+/** Banco local (IndexedDB). Toda mudança de esquema = nova db.version(n) + teste de migração. */
+export class StudyPilotDB extends Dexie {
+  disciplines!: Table<Row, string>
+  bibItems!: Table<Row, string>
+  topics!: Table<Row, string>
+  planVersions!: Table<Row, string>
+  planWeeks!: Table<Row, string>
+  planItems!: Table<Row, string>
+  studySessions!: Table<Row, string>
+  summaries!: Table<Row, string>
+  userNotes!: Table<Row, string>
+  cards!: Table<Row, string>
+  cardStates!: Table<Row, string>
+  reviewLogs!: Table<Row, string>
+  settings!: Table<Row, string>
+  meta!: Table<Row, string>
+  snapshots!: Table<{ id: string; createdAt: string; reason: string; data: string }, string>
+
+  constructor(name = 'studypilot') {
+    super(name)
+    this.version(1).stores({
+      disciplines: 'id, code',
+      bibItems: 'id, itemCode, disciplineCode, status',
+      topics: 'id, itemCode, parentId',
+      planVersions: 'id, kind',
+      planWeeks: 'id, planVersionId, [planVersionId+weekNumber]',
+      planItems: 'id, planVersionId, weekId, plannedDate, itemCode, status',
+      studySessions: 'id, start, itemCode',
+      summaries: 'id, itemCode, sourceHash',
+      userNotes: 'id, summaryId',
+      cards: 'id, itemCode, validation, origin',
+      cardStates: 'id, cardId, due, state',
+      reviewLogs: 'id, cardId, reviewedAt',
+      settings: 'id',
+      meta: 'id',
+      snapshots: 'id, createdAt',
+    })
+  }
+
+  table_(name: TableName): Table<Row, string> {
+    return this.table(name) as Table<Row, string>
+  }
+}
+
+export let db = new StudyPilotDB()
+
+/** Só para testes: troca o banco por um isolado. */
+export function useTestDb(name: string) {
+  db = new StudyPilotDB(name)
+  return db
+}

@@ -6,10 +6,21 @@
 | Fase 1 – Constituição e specs | ✅ entregue | 10/12/2026 |
 | Fase 2 – Plano de implementação | ✅ entregue (`docs/implementation-plan.md`) | 10/12/2026 |
 | E0 – Esqueleto, navegação, PWA, CI | ✅ publicado em https://mmj2286.github.io/APP-StudyPilot/ (CI verde) | 10/12/2026 |
-| E1 – Dados e backup | ⏳ próxima | — |
+| E1 – Dados e backup | ✅ entregue (16 testes) | 10/12/2026 |
+| E2 – Planilha → Biblioteca e Plano | ⏳ próxima | — |
 
 ## E0 — verificação
 - [x] `npm test` (7 testes) e `npm run build` OK; service worker e manifest gerados.
 - [x] Telas com título + objetivo em uma frase; barra inferior (iPhone) e lateral (desktop) conferidas em 430×932 e 1280×800.
 - [x] Publicado no GitHub Pages via GitHub Actions (testes + build + deploy).
 - [ ] Instalado e testado em modo avião no iPhone.
+
+## E1 — verificação
+- [x] Esquema Dexie v1 (14 tabelas + cópias automáticas) e esquemas Zod para todas as entidades do MVP.
+- [x] Exportar → apagar → restaurar devolve registros idênticos (teste automatizado).
+- [x] Arquivo inválido, de outro app ou de versão mais nova é recusado sem alterar dados.
+- [x] Restaurar mostra prévia por tabela e exige confirmação; cópia automática antes (até 3), com "Voltar".
+- [x] `navigator.storage.persist()` solicitado e situação exibida; lembrete de backup na tela Hoje (padrão 7 dias, só quando há dados de estudo).
+- [x] Configurações: horas/dia (3), cartões novos/dia (20), retenção (90%), lembrete (7 dias).
+- [x] Fluxo exportar → escolher arquivo → prévia testado no navegador (430×932).
+- [ ] Conferir no iPhone: "Salvar em Arquivos" e restaurar pelo app Arquivos.

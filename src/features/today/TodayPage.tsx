@@ -1,6 +1,11 @@
-import { Play, Zap } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { HardDriveDownload, Play, Zap } from 'lucide-react'
 import { Card, Page } from '../../ui/Page'
 import { planStatus, todayISO } from '../../lib/dates'
+import { countStudyRecords } from '../../data/backup'
+import { getMeta, getSettings } from '../../data/settings'
+import { needsBackupReminder } from '../../domain/backupReminder'
 
 const blocks = [
   { name: 'Revisão', min: 20, why: 'Recuperar o que está para ser esquecido fixa a memória.' },
@@ -16,8 +21,19 @@ export function TodayPage() {
       ? `Faltam ${status.daysToStart} dias para o início do plano (04/01/2027).`
       : `Semana ${status.week}, dia ${status.day} do plano.`
 
+  const reminder = useLiveQuery(async () => {
+    const [meta, settings, n] = await Promise.all([getMeta(), getSettings(), countStudyRecords()])
+    return needsBackupReminder({ now: new Date(), lastExportAt: meta.lastExportAt, reminderDays: settings.backupReminderDays, studyRecordCount: n })
+  }, [])
+
   return (
     <Page title="Hoje" purpose={header}>
+      {reminder?.due && (
+        <Link to="/ajustes" className="mb-4 flex items-center gap-3 rounded-xl border border-amber/40 bg-amber/10 px-4 py-3 text-sm text-ink">
+          <HardDriveDownload size={20} className="shrink-0 text-amber" aria-hidden />
+          <span>{reminder.daysSince === null ? 'Você ainda não fez backup.' : `Último backup há ${reminder.daysSince} dias.`} <strong>Fazer backup agora</strong></span>
+        </Link>
+      )}
       <Card className="mb-4 bg-navy text-paper">
         <p className="text-sm opacity-80">Estudo de hoje · 3 h</p>
         <button type="button" disabled

@@ -73,6 +73,16 @@
 
 - Modelo de dados com `id` UUID, `updatedAt` e `deletedAt` (exclusão lógica) em todas as entidades → permite no futuro mesclar backups ou sincronizar por arquivo/iCloud sem reescrever o esquema.
 
+## TD-13 — Cópias automáticas locais antes de restaurar (E1)
+
+- **Contexto:** RF-12 exige backup antes de operações destrutivas; baixar um arquivo automaticamente no iPhone interromperia o fluxo.
+- **Decisão:** antes de restaurar (ou migrar), o estado atual é guardado na tabela `snapshots` do próprio IndexedDB (últimas 3), com botão "Voltar" em Ajustes. O backup em arquivo continua sendo a proteção contra perda do aparelho.
+- **Consequência:** desfazer uma restauração errada é imediato; o lembrete de backup cobre a perda do aparelho.
+
+## TD-14 — Exportação no iPhone pela folha de compartilhamento (E1)
+
+- Em telas de toque com suporte a `navigator.share({ files })`, o backup abre a folha de compartilhamento ("Salvar em Arquivos"); nos demais casos, download direto.
+
 ## Estrutura de diretórios proposta
 
 ```

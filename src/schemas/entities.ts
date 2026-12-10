@@ -1,0 +1,123 @@
+import { z } from 'zod'
+
+/** Campos comuns a todas as entidades (specs/data-model.md – Convenções). */
+const base = {
+  id: z.string().min(1),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  deletedAt: z.string().optional(),
+}
+
+export const Source = z.object({ itemCode: z.string(), locator: z.string(), file: z.string().optional() })
+
+export const Discipline = z.object({ ...base, code: z.string(), name: z.string(), order: z.number() })
+
+export const BibItem = z.object({
+  ...base,
+  itemCode: z.string(),
+  disciplineCode: z.string(),
+  title: z.string(),
+  author: z.string().optional(),
+  edition: z.string().optional(),
+  year: z.string().optional(),
+  type: z.string(),
+  chaptersRequired: z.string().optional(),
+  bookFile: z.string().optional(),
+  summaryFiles: z.array(z.string()).default([]),
+  priority: z.string().optional(),
+  editalVersion: z.string(),
+  status: z.enum(['nao_iniciado', 'em_estudo', 'revisado', 'dominado', 'precisa_atualizacao', 'complementacao']),
+})
+
+export const Topic = z.object({ ...base, itemCode: z.string(), parentId: z.string().optional(), title: z.string(), order: z.number(), importance: z.number().min(1).max(3) })
+
+export const PlanVersion = z.object({ ...base, kind: z.enum(['original', 'ativo']), startDate: z.string(), weeklyHours: z.number(), createdFrom: z.string(), notes: z.string().optional() })
+
+export const PlanWeek = z.object({
+  ...base, planVersionId: z.string(), weekNumber: z.number(), start: z.string(), end: z.string(), phase: z.string(),
+  originalText: z.string(), hoursContent: z.number(), hoursEnglish: z.number(), hoursReview: z.number(),
+})
+
+export const ActivityType = z.enum(['leitura', 'resumo', 'legislacao', 'cartoes', 'questoes', 'simulado', 'erros', 'ingles'])
+export const PlanStatus = z.enum(['nao_iniciado', 'em_andamento', 'concluido', 'revisao_necessaria', 'reprogramado'])
+
+export const PlanItem = z.object({
+  ...base, planVersionId: z.string(), weekId: z.string(), itemCode: z.string().optional(), activityType: ActivityType,
+  plannedDate: z.string(), estimatedMin: z.number(), actualMin: z.number().default(0), status: PlanStatus,
+  rescheduledFromId: z.string().optional(), notes: z.string().optional(),
+})
+
+export const StudySession = z.object({
+  ...base, start: z.string(), end: z.string(), durationMin: z.number(),
+  block: z.enum(['revisao', 'conteudo', 'pratica', 'fechamento', 'extra']),
+  planItemId: z.string().optional(), itemCode: z.string().optional(), isExtra: z.boolean().default(false),
+})
+
+export const Summary = z.object({
+  ...base, itemCode: z.string(), title: z.string(), markdown: z.string(),
+  sections: z.array(z.object({ id: z.string(), title: z.string(), anchor: z.string(), minutes: z.number() })).default([]),
+  sourceFile: z.string(), sourceHash: z.string(), extractedAt: z.string(), packVersion: z.string(),
+})
+
+export const UserNote = z.object({ ...base, summaryId: z.string(), sectionId: z.string().optional(), anchor: z.string().optional(), text: z.string(), highlight: z.string().optional() })
+
+export const Card = z.object({
+  ...base,
+  type: z.enum(['qa', 'cloze', 'tf', 'number', 'match', 'sequence', 'image_occlusion']),
+  front: z.string(), back: z.string(), clozeText: z.string().optional(), mediaId: z.string().optional(),
+  mnemonic: z.string().optional(), explanation: z.string().optional(),
+  itemCode: z.string(), topicId: z.string().optional(), summarySectionId: z.string().optional(),
+  source: Source, origin: z.enum(['usuario', 'gerado', 'importado']),
+  validation: z.enum(['rascunho', 'validado', 'rejeitado']), tags: z.array(z.string()).default([]), suspended: z.boolean().default(false),
+})
+
+export const CardState = z.object({
+  ...base, cardId: z.string(), due: z.string(), stability: z.number(), difficulty: z.number(),
+  elapsedDays: z.number(), scheduledDays: z.number(), reps: z.number(), lapses: z.number(),
+  state: z.enum(['new', 'learning', 'review', 'relearning']), lastReview: z.string().optional(),
+})
+
+export const ReviewLog = z.object({
+  ...base, cardId: z.string(), reviewedAt: z.string(), rating: z.number().int().min(1).max(4), responseMs: z.number(),
+  typedAnswer: z.string().optional(), stateBefore: z.string(), sessionId: z.string().optional(),
+})
+
+export const Setting = z.object({
+  id: z.literal('settings'),
+  hoursPerDay: z.number().min(0.5).max(12),
+  studyDays: z.array(z.number().int().min(0).max(6)),
+  desiredRetention: z.number().min(0.8).max(0.97),
+  newCardsPerDay: z.number().int().min(0).max(200),
+  backupReminderDays: z.number().int().min(1).max(60),
+  planStartDate: z.string(),
+  updatedAt: z.string(),
+})
+
+export const BackupMeta = z.object({ id: z.literal('meta'), lastExportAt: z.string().optional(), lastImportAt: z.string().optional(), schemaVersion: z.number() })
+
+export type TSetting = z.infer<typeof Setting>
+export type TBackupMeta = z.infer<typeof BackupMeta>
+
+/** Tabelas versionadas no backup e seus esquemas. */
+export const TABLE_SCHEMAS = {
+  disciplines: Discipline,
+  bibItems: BibItem,
+  topics: Topic,
+  planVersions: PlanVersion,
+  planWeeks: PlanWeek,
+  planItems: PlanItem,
+  studySessions: StudySession,
+  summaries: Summary,
+  userNotes: UserNote,
+  cards: Card,
+  cardStates: CardState,
+  reviewLogs: ReviewLog,
+  settings: Setting,
+  meta: BackupMeta,
+} as const
+
+export type TableName = keyof typeof TABLE_SCHEMAS
+export const TABLE_NAMES = Object.keys(TABLE_SCHEMAS) as TableName[]
+
+/** Tabelas que contam como "dados de estudo" (para o lembrete de backup). */
+export const STUDY_TABLES: TableName[] = ['studySessions', 'cards', 'reviewLogs', 'userNotes', 'planItems']
