@@ -22,7 +22,7 @@
 - [x] Restaurar backup com sincronização ligada substitui o GitHub e os outros aparelhos adotam (sem ressuscitar registros).
 - [x] Chave não aparece em backup nem nos arquivos enviados; repositório público é recusado.
 - [x] Migração Dexie v1 → v2 preserva dados.
-- [ ] Conferido no iPhone e no computador com o repositório `studypilot-dados`.
+- [x] Conferido no iPhone e no computador com o repositório `studypilot-dados`.
 
 ## E2 — Planilha → Biblioteca e Plano
 - [ ] `tools/import_plan.py` gera pacote com 85 itens e 51 semanas, com relatório de conferência.

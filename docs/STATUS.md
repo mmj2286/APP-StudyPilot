@@ -7,7 +7,7 @@
 | Fase 2 – Plano de implementação | ✅ entregue (`docs/implementation-plan.md`) | 10/12/2026 |
 | E0 – Esqueleto, navegação, PWA, CI | ✅ publicado em https://mmj2286.github.io/APP-StudyPilot/ (CI verde) | 10/12/2026 |
 | E1 – Dados e backup | ✅ entregue (16 testes) | 10/12/2026 |
-| E1.5 – Sincronização entre aparelhos | ✅ entregue (25 testes) | 10/12/2026 |
+| E1.5 – Sincronização entre aparelhos | ✅ validada pelo usuário no iPhone e no PC (28 testes) | 10/12/2026 |
 | E2 – Planilha → Biblioteca e Plano | ⏳ próxima | — |
 
 ## E0 — verificação
@@ -34,7 +34,7 @@
 - [x] Motor de sincronização (API Git do GitHub, commit único, repetição em conflito, substituição após restaurar) — 9 testes com GitHub simulado.
 - [x] Ajustes → Sincronização: testar e ativar, chave mascarada, última sincronização, erro, "Sincronizar agora", desligar.
 - [x] Aviso na restauração quando a sincronização está ligada.
-- [ ] Usuário: criar `studypilot-dados` (privado, com README) e a chave; ativar no computador e no iPhone; mudar "Horas por dia" num e conferir no outro.
+- [x] Usuário: `studypilot-dados` criado, sincronização ativada no computador e no iPhone e conferida (10/12/2026).
 
 ## Correção pós-E1.5 (10/12/2026)
 - [x] "Seu ritmo de estudo" não aceitava edição: o campo recusava cada tecla intermediária (apagar o número, vírgula do iPhone, "9" a caminho de "90"). Agora o texto é livre e salvo ao sair do campo/OK, aceita vírgula, limita ao intervalo e tem botões − e + (3 testes novos; 28 no total).
