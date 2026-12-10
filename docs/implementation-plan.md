@@ -44,7 +44,7 @@
 | **E0** | Esqueleto Vite/React/TS, Tailwind, rotas das 5 seções com objetivo em uma frase, PWA, CI + deploy no Pages | URL pública instalável no iPhone | `acceptance-criteria.md` E0 |
 | **E1.5** | Sincronização opcional via repositório privado no GitHub (TD-16), Dexie v2 com tabela local `device` | Mesmo ambiente no celular e no computador | E1.5 |
 | **E1** | Esquema Dexie v1, schemas Zod, configurações (3 h/dia, 04/01/2027), backup/restauração, lembrete | Exportar→apagar→restaurar idêntico | E1 |
-| **E2** | `tools/import_plan.py` (Mapeamento + Cronograma), importação do pacote, Biblioteca (85 itens, cobertura), Plano (original + ativo rebaseado; dia/semana/mês/lista; reprogramar) | Plano de 04/01/2027 visível no iPhone | E2 |
+| **E2** | `tools/extract_plan.py` + `tools/publish-plan.ts` (Mapeamento + Cronograma → repositório privado de dados, TD-18), validação na sincronização, Biblioteca (85 itens, cobertura), Plano (original + ativo rebaseado; dia/semana/mês/lista; reprogramar) | Plano de 04/01/2027 visível no iPhone | E2 |
 | **E3** | `tools/import_summaries.py` (DOCX→MD com seções de ~15 min), leitor com marcador e notas | 78 resumos legíveis | E3 |
 | **E4** | Cartões (P&R, cloze, V/F, número), validação de rascunhos, FSRS (`ts-fsrs`), sessões 5–20 min, modo 1 minuto, rascunhos gerados dos "Pontos p/ decorar" | Revisar cartões offline | E4 |
 | **E5** | Tela Hoje + sessão guiada de 3 h (4 blocos), cronômetro, horas dia/semana/mês, dia perdido | "Iniciar estudo de hoje" funcionando | E5 |

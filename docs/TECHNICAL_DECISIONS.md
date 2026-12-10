@@ -107,6 +107,15 @@
 - **Decisão:** o campo guarda um rascunho de texto enquanto está em edição e só valida/salva ao sair (ou OK no teclado), aceitando vírgula e ajustando ao intervalo/passo; botões − e + de 44 px para o celular; o intervalo permitido aparece na dica.
 - **Consequência:** padrão para todo campo numérico futuro do app.
 
+## TD-18 — Importação direta no repositório privado e plano ativo calculado (E2)
+
+- **Pedido do usuário:** não fazer importação pelo app; o Claude importa. Resumos e planilha de referência: pasta `PROJETO PRATICAGEM 2027` (não o Dropbox).
+- **Decisão:** `tools/extract_plan.py` lê a planilha no computador → `tools/out/plan-raw.json` (ignorado pelo Git); `tools/publish-plan.ts` (roda com `tsx`) monta as entidades com as mesmas funções puras do app (`src/domain/planImport.ts`), valida com Zod e grava em `sync/v1/...` do repositório privado, num commit. Os aparelhos recebem pela sincronização.
+  - IDs estáveis (`bib-I-1`, `orig-w01-01`, `ativo-I-1`) e campo `importedAt`: na reimportação, registro com `updatedAt == importedAt` (intocado) é atualizado; registro editado no app é preservado e relatado.
+  - O app valida com Zod tudo que chega pela sincronização; se algo estiver inválido, a rodada é abortada sem alterar nada e o erro aparece em Ajustes.
+- **Plano ativo:** uma linha por item (ordem + horas); semanas e dias são calculados por `src/domain/planSchedule.ts` (12 h/semana de conteúdo novo, ajustável), em vez de datas fixas — reordenar/mudar horas/reprogramar é só recalcular. O plano original (51 semanas e trechos da planilha) fica imutável.
+- **Consequência:** nenhuma etapa de importação para o usuário; o histórico de commits do repositório privado registra cada importação.
+
 ## Estrutura de diretórios proposta
 
 ```

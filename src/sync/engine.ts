@@ -5,7 +5,25 @@ import { rowsToApply, type SyncRow } from './merge'
 import { RESET_PATH, SYNC_TABLES, parseShardPath, shardOf, shardPath } from './shards'
 import { takeSnapshot } from '../data/backup'
 import type { FileChange, RemoteStore } from './github'
-import type { TableName } from '../schemas/entities'
+import { TABLE_SCHEMAS, type TableName } from '../schemas/entities'
+import { TABLE_LABELS } from '../lib/labels'
+
+/** Confere o que chegou do GitHub antes de gravar (TD-18). Qualquer problema aborta a rodada sem alterar nada. */
+export function validateRemote(table: TableName, text: string): SyncRow[] {
+  let raw: unknown
+  try {
+    raw = JSON.parse(text)
+  } catch {
+    throw new Error(`Dados recebidos de "${TABLE_LABELS[table]}" estão corrompidos. Nada foi alterado.`)
+  }
+  if (!Array.isArray(raw)) throw new Error(`Dados recebidos de "${TABLE_LABELS[table]}" em formato inesperado. Nada foi alterado.`)
+  const schema = TABLE_SCHEMAS[table]
+  return raw.map((r, i) => {
+    const p = schema.safeParse(r)
+    if (!p.success) throw new Error(`Registro inválido recebido em "${TABLE_LABELS[table]}" (nº ${i + 1}). Nada foi alterado.`)
+    return { ...(r as object), ...(p.data as object) } as SyncRow
+  })
+}
 
 export type SyncResult = { pulled: number; pushedFiles: number; commit?: string }
 
@@ -78,7 +96,7 @@ export async function syncOnce(remote: RemoteStore, now = () => new Date().toISO
       for (const e of remoteEntries) {
         if (seen[e.path] === e.sha) continue
         const parsed = parseShardPath(e.path)!
-        const rows = JSON.parse(await remote.readBlob(e.sha)) as SyncRow[]
+        const rows = validateRemote(parsed.table, await remote.readBlob(e.sha))
         const list = byTable.get(parsed.table) ?? []
         list.push(...rows)
         byTable.set(parsed.table, list)

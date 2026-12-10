@@ -1,6 +1,193 @@
-import { Page, Upcoming } from '../../ui/Page'
-import { sections } from '../../app/routes'
-const s = sections[2]!
+import { useMemo, useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { Archive, ArchiveRestore, FileText, Plus, Search } from 'lucide-react'
+import { Card, Page } from '../../ui/Page'
+import { Sheet, btnPrimary, btnSecondary, field } from '../../ui/Sheet'
+import { addBibItem, archiveBibItem, coverage, listBibItems, listDisciplines, needsMaterial, saveBibItem, type TBib } from '../../data/library'
+import { usePlan } from '../plan/usePlan'
+import { fmtDate } from '../../lib/dates'
+import { EmptyData } from '../plan/EmptyData'
+
+type Filter = 'todos' | 'sem_resumo' | 'a_obter' | 'arquivados'
+const FILTERS: [Filter, string][] = [['todos', 'Todos'], ['sem_resumo', 'Sem resumo'], ['a_obter', 'A obter'], ['arquivados', 'Arquivados']]
+const PRIORITIES = ['Alta', 'Média', 'Baixa']
+
 export function LibraryPage() {
-  return <Page title={s.title} purpose={s.purpose}><Upcoming stage="E2–E3" what="Itens da bibliografia (aba Mapeamento), cobertura e leitura dos resumos revisados." /></Page>
+  const items = useLiveQuery(listBibItems, [])
+  const discs = useLiveQuery(listDisciplines, []) ?? []
+  const [filter, setFilter] = useState<Filter>('todos')
+  const [q, setQ] = useState('')
+  const [open, setOpen] = useState<TBib | null>(null)
+  const [adding, setAdding] = useState(false)
+
+  const cov = useMemo(() => coverage(items ?? []), [items])
+  const shown = useMemo(() => {
+    const term = q.trim().toLowerCase()
+    return (items ?? []).filter((i) => {
+      if (filter === 'arquivados' ? !i.deletedAt : i.deletedAt) return false
+      if (filter === 'sem_resumo' && i.summaryFiles.length) return false
+      if (filter === 'a_obter' && !needsMaterial(i)) return false
+      return !term || `${i.itemCode} ${i.title} ${i.chaptersRequired ?? ''}`.toLowerCase().includes(term)
+    })
+  }, [items, filter, q])
+
+  const add = (
+    <button type="button" onClick={() => setAdding(true)} className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-navy px-3.5 text-sm font-semibold text-paper">
+      <Plus size={18} aria-hidden /> Incluir
+    </button>
+  )
+
+  return (
+    <Page title="Biblioteca" purpose="Os itens da bibliografia, com o material de cada um. Toque num item para editar." action={items?.length ? add : undefined}>
+      {items === undefined ? null : items.length === 0 ? <EmptyData what="a bibliografia" /> : (
+        <>
+          <div className="mb-4 grid grid-cols-3 gap-2 text-center">
+            <Stat n={cov.total} label="itens" />
+            <Stat n={cov.withSummary} label="com resumo" />
+            <Stat n={cov.toObtain} label="a obter" tone={cov.toObtain ? 'warn' : undefined} />
+          </div>
+
+          <label className="relative mb-3 block">
+            <Search size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden />
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por código, obra ou capítulo" aria-label="Buscar"
+              className="min-h-[44px] w-full rounded-xl border border-line bg-card pl-10 pr-3 text-[0.95rem]" />
+          </label>
+          <div className="-mx-5 mb-4 flex gap-2 overflow-x-auto px-5 pb-1" role="tablist">
+            {FILTERS.map(([k, label]) => (
+              <button key={k} type="button" role="tab" aria-selected={filter === k} onClick={() => setFilter(k)}
+                className={`min-h-[40px] shrink-0 rounded-full px-4 text-sm font-medium ${filter === k ? 'bg-navy text-paper' : 'border border-line bg-card text-ink'}`}>
+                {label}{k === 'arquivados' && cov.archived ? ` (${cov.archived})` : ''}
+              </button>
+            ))}
+          </div>
+
+          {discs.map((d) => {
+            const list = shown.filter((i) => i.disciplineCode === d.code)
+            if (!list.length) return null
+            return (
+              <section key={d.id} className="mb-5">
+                <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">{d.code} · {d.name}</h2>
+                <Card className="p-0">
+                  <ul className="divide-y divide-line">
+                    {list.map((i) => (
+                      <li key={i.id}>
+                        <button type="button" onClick={() => setOpen(i)} className="flex w-full items-start gap-3 px-4 py-3 text-left">
+                          <span className="mt-0.5 w-12 shrink-0 text-sm font-semibold text-navy">{i.itemCode}</span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-[0.95rem] leading-snug">{i.title}</span>
+                            {i.chaptersRequired && <span className="mt-0.5 block truncate text-xs text-muted">{i.chaptersRequired}</span>}
+                            <span className="mt-1 flex flex-wrap gap-1.5">
+                              {i.priority && <Badge tone={i.priority === 'Alta' ? 'warn' : undefined}>{i.priority}</Badge>}
+                              {i.summaryFiles.length > 0 ? <Badge tone="ok"><FileText size={12} aria-hidden /> resumo</Badge> : <Badge tone="bad">sem resumo</Badge>}
+                              {needsMaterial(i) && <Badge tone="warn">a obter</Badge>}
+                            </span>
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              </section>
+            )
+          })}
+          {!shown.length && <p className="text-center text-sm text-muted">Nenhum item com esse filtro.</p>}
+        </>
+      )}
+      {open && <ItemSheet item={open} onClose={() => setOpen(null)} />}
+      {adding && <AddSheet discs={discs.map((d) => ({ code: d.code, name: d.name }))} onClose={() => setAdding(false)} />}
+    </Page>
+  )
+}
+
+function Stat({ n, label, tone }: { n: number; label: string; tone?: 'warn' }) {
+  return (
+    <div className="rounded-2xl border border-line bg-card px-2 py-3">
+      <p className={`text-2xl font-semibold ${tone === 'warn' ? 'text-warn' : 'text-navy'}`}>{n}</p>
+      <p className="text-xs text-muted">{label}</p>
+    </div>
+  )
+}
+
+export function Badge({ children, tone }: { children: React.ReactNode; tone?: 'ok' | 'warn' | 'bad' }) {
+  const c = tone === 'ok' ? 'bg-ok/10 text-ok' : tone === 'warn' ? 'bg-warn/10 text-warn' : tone === 'bad' ? 'bg-bad/10 text-bad' : 'bg-navy-soft text-navy'
+  return <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.72rem] font-medium ${c}`}>{children}</span>
+}
+
+function ItemSheet({ item, onClose }: { item: TBib; onClose: () => void }) {
+  const [f, setF] = useState({
+    title: item.title, chaptersRequired: item.chaptersRequired ?? '', priority: item.priority ?? '',
+    materialStatus: item.materialStatus ?? '', howToGet: item.howToGet ?? '', action: item.action ?? '', notes: item.notes ?? '',
+  })
+  const { schedule, items: planItems, originalStart } = usePlan()
+  const planItem = planItems?.find((p) => p.itemCode === item.itemCode && !p.deletedAt)
+  const entry = planItem && schedule?.entries.find((e) => e.item.id === planItem.id)
+  const orig = originalStart.get(item.itemCode)
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value })
+
+  async function save() {
+    if (!f.title.trim()) return
+    const opt = (v: string) => v.trim() || undefined
+    await saveBibItem(item.id, { title: f.title.trim(), chaptersRequired: opt(f.chaptersRequired), priority: opt(f.priority), materialStatus: opt(f.materialStatus), howToGet: opt(f.howToGet), action: opt(f.action), notes: opt(f.notes) })
+    onClose()
+  }
+  async function toggleArchive() {
+    await archiveBibItem(item.id, !item.deletedAt)
+    onClose()
+  }
+
+  return (
+    <Sheet title={`${item.itemCode} · editar item`} onClose={onClose}>
+      <Card className="mb-4 space-y-1 p-4 text-sm">
+        <p><span className="text-muted">No plano atual:</span> {entry ? `${fmtDate(entry.start, true)} → ${fmtDate(entry.end, true)} (${fmtH(entry.minutes)})` : 'fora do plano'}</p>
+        {orig && <p><span className="text-muted">Na planilha original:</span> semana de {fmtDate(orig, true)}</p>}
+        {item.summaryFiles.map((s) => <p key={s} className="break-words text-xs text-muted">Resumo: {s.split('/').pop()}</p>)}
+        {item.bookFile && <p className="break-words text-xs text-muted">Arquivo: {item.bookFile.split('/').pop()}</p>}
+      </Card>
+      <label className="block text-sm font-medium">Obra / referência<input className={field} value={f.title} onChange={set('title')} /></label>
+      <label className="mt-3 block text-sm font-medium">Capítulos / itens cobrados<textarea rows={2} className={field} value={f.chaptersRequired} onChange={set('chaptersRequired')} /></label>
+      <label className="mt-3 block text-sm font-medium">Prioridade
+        <select className={field} value={f.priority} onChange={set('priority')}>
+          <option value="">—</option>{PRIORITIES.map((p) => <option key={p}>{p}</option>)}
+        </select>
+      </label>
+      <label className="mt-3 block text-sm font-medium">Situação do material<input className={field} value={f.materialStatus} onChange={set('materialStatus')} placeholder="Ex.: ● OK · arquivo atual" /></label>
+      <label className="mt-3 block text-sm font-medium">Como obter<input className={field} value={f.howToGet} onChange={set('howToGet')} /></label>
+      <label className="mt-3 block text-sm font-medium">Próxima ação<input className={field} value={f.action} onChange={set('action')} /></label>
+      <label className="mt-3 block text-sm font-medium">Observações<textarea rows={3} className={field} value={f.notes} onChange={set('notes')} /></label>
+      <button type="button" onClick={save} disabled={!f.title.trim()} className={`${btnPrimary} mt-5`}>Salvar</button>
+      <button type="button" onClick={toggleArchive} className={`${btnSecondary} mt-2`}>
+        {item.deletedAt ? <><ArchiveRestore size={18} aria-hidden /> Restaurar item</> : <><Archive size={18} aria-hidden /> Arquivar item</>}
+      </button>
+      <p className="mt-2 text-center text-xs text-muted">Arquivar tira o item das listas, sem apagar. Dá para restaurar em "Arquivados".</p>
+    </Sheet>
+  )
+}
+
+function AddSheet({ discs, onClose }: { discs: { code: string; name: string }[]; onClose: () => void }) {
+  const [disc, setDisc] = useState(discs[0]?.code ?? 'I')
+  const [title, setTitle] = useState('')
+  const [chapters, setChapters] = useState('')
+  const [priority, setPriority] = useState('Média')
+  async function save() {
+    if (!title.trim()) return
+    await addBibItem({ disciplineCode: disc, title, chaptersRequired: chapters, priority })
+    onClose()
+  }
+  return (
+    <Sheet title="Incluir item na bibliografia" onClose={onClose}>
+      <label className="block text-sm font-medium">Matéria
+        <select className={field} value={disc} onChange={(e) => setDisc(e.target.value)}>{discs.map((d) => <option key={d.code} value={d.code}>{d.code} · {d.name}</option>)}</select>
+      </label>
+      <label className="mt-3 block text-sm font-medium">Obra / referência<input className={field} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex.: AUTOR – Título, edição" /></label>
+      <label className="mt-3 block text-sm font-medium">Capítulos / itens cobrados<input className={field} value={chapters} onChange={(e) => setChapters(e.target.value)} /></label>
+      <label className="mt-3 block text-sm font-medium">Prioridade<select className={field} value={priority} onChange={(e) => setPriority(e.target.value)}>{PRIORITIES.map((p) => <option key={p}>{p}</option>)}</select></label>
+      <button type="button" onClick={save} disabled={!title.trim()} className={`${btnPrimary} mt-5`}>Incluir</button>
+      <p className="mt-2 text-center text-xs text-muted">O código é criado na sequência da matéria. Para estudar o item, inclua-o também no Plano.</p>
+    </Sheet>
+  )
+}
+
+export const fmtH = (min: number) => {
+  const h = Math.round((min / 60) * 10) / 10
+  return `${String(h).replace('.', ',')} h`
 }

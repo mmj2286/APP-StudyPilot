@@ -22,3 +22,25 @@ export function planStatus(today: string, start: string = PLAN_START):
   if (diff < 0) return { kind: 'before', daysToStart: -diff }
   return { kind: 'running', week: Math.floor(diff / 7) + 1, day: (diff % 7) + 1 }
 }
+
+export function addDays(iso: string, n: number): string {
+  const d = new Date(`${iso}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + n)
+  return d.toISOString().slice(0, 10)
+}
+
+/** 0 = domingo … 6 = sábado */
+export function weekday(iso: string): number {
+  return new Date(`${iso}T00:00:00Z`).getUTCDay()
+}
+
+/** Segunda-feira da semana da data. */
+export function mondayOf(iso: string): string {
+  return addDays(iso, -((weekday(iso) + 6) % 7))
+}
+
+/** "04/01" ou "04/01/27" */
+export function fmtDate(iso: string, withYear = false): string {
+  const [y, m, d] = iso.split('-')
+  return withYear ? `${d}/${m}/${y!.slice(2)}` : `${d}/${m}`
+}

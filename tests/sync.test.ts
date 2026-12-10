@@ -166,3 +166,15 @@ describe('sincronização entre aparelhos (E1.5)', () => {
     expect(await db.device.count()).toBe(0) // ler não grava
   })
 })
+
+describe('validação do que chega pela sincronização (TD-18)', () => {
+  it('registro inválido aborta a rodada sem alterar nada', async () => {
+    const gh = new FakeGitHub()
+    const db = useTestDb(`val-${Math.random()}`)
+    await saveDevice({ sync: cfg })
+    await db.cards.put(card('c1', 'meu'))
+    await gh.commit(await gh.getHead(), [{ path: 'sync/v1/cards/all.json', content: JSON.stringify([{ id: 'x', updatedAt: t(9) }]) }])
+    await expect(syncOnce(gh)).rejects.toThrow(/inválido.*Nada foi alterado/)
+    expect((await db.cards.toArray()).map((c) => c.id)).toEqual(['c1'])
+  })
+})

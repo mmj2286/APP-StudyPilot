@@ -6,6 +6,8 @@ const base = {
   createdAt: z.string(),
   updatedAt: z.string(),
   deletedAt: z.string().optional(),
+  /** quando veio da planilha/ferramenta; se updatedAt == importedAt, o usuário não editou (TD-18) */
+  importedAt: z.string().optional(),
 }
 
 export const Source = z.object({ itemCode: z.string(), locator: z.string(), file: z.string().optional() })
@@ -26,12 +28,29 @@ export const BibItem = z.object({
   summaryFiles: z.array(z.string()).default([]),
   priority: z.string().optional(),
   editalVersion: z.string(),
+  order: z.number().optional(),
+  /** situação do material (planilha: Situação/Arquivo/Como obter/Ação) */
+  materialStatus: z.string().optional(),
+  howToGet: z.string().optional(),
+  action: z.string().optional(),
+  notes: z.string().optional(),
   status: z.enum(['nao_iniciado', 'em_estudo', 'revisado', 'dominado', 'precisa_atualizacao', 'complementacao']),
 })
 
 export const Topic = z.object({ ...base, itemCode: z.string(), parentId: z.string().optional(), title: z.string(), order: z.number(), importance: z.number().min(1).max(3) })
 
-export const PlanVersion = z.object({ ...base, kind: z.enum(['original', 'ativo']), startDate: z.string(), weeklyHours: z.number(), createdFrom: z.string(), notes: z.string().optional() })
+export const PlanChange = z.object({ at: z.string(), text: z.string() })
+export const PlanVersion = z.object({
+  ...base, kind: z.enum(['original', 'ativo']), startDate: z.string(), weeklyHours: z.number(), createdFrom: z.string(), notes: z.string().optional(),
+  /** horas de conteúdo novo por semana (plano ativo) */
+  contentHoursPerWeek: z.number().min(1).max(60).optional(),
+  /** reprogramação: itens não concluídos são redistribuídos a partir desta data */
+  resumeDate: z.string().optional(),
+  finalReviewStart: z.string().optional(),
+  endDate: z.string().optional(),
+  milestones: z.array(z.object({ date: z.string(), text: z.string() })).default([]),
+  history: z.array(PlanChange).default([]),
+})
 
 export const PlanWeek = z.object({
   ...base, planVersionId: z.string(), weekNumber: z.number(), start: z.string(), end: z.string(), phase: z.string(),
@@ -42,7 +61,8 @@ export const ActivityType = z.enum(['leitura', 'resumo', 'legislacao', 'cartoes'
 export const PlanStatus = z.enum(['nao_iniciado', 'em_andamento', 'concluido', 'revisao_necessaria', 'reprogramado'])
 
 export const PlanItem = z.object({
-  ...base, planVersionId: z.string(), weekId: z.string(), itemCode: z.string().optional(), activityType: ActivityType,
+  ...base, planVersionId: z.string(), weekId: z.string().optional(), itemCode: z.string().optional(), activityType: ActivityType,
+  order: z.number().optional(), title: z.string().optional(), completedAt: z.string().optional(),
   plannedDate: z.string(), estimatedMin: z.number(), actualMin: z.number().default(0), status: PlanStatus,
   rescheduledFromId: z.string().optional(), notes: z.string().optional(),
 })

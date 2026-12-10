@@ -25,10 +25,12 @@
 - [x] Conferido no iPhone e no computador com o repositório `studypilot-dados`.
 
 ## E2 — Planilha → Biblioteca e Plano
-- [ ] `tools/import_plan.py` gera pacote com 85 itens e 51 semanas, com relatório de conferência.
-- [ ] Plano original guardado; plano ativo rebaseado para 04/01/2027 com 21 h/semana, mesma ordem e horas por item.
-- [ ] Visões dia/semana/mês/lista; reprogramar não altera o original e mantém histórico.
-- [ ] Painel de cobertura mostra itens com/sem material; importar não marca nada como estudado.
+- [x] `tools/extract_plan.py` + `tools/publish-plan.ts` leem a planilha (85 itens, 51 semanas), validam com Zod e gravam no repositório privado de dados, com relatório de conferência; nenhum passo de importação no app.
+- [x] Reimportar não sobrescreve o que o usuário editou no app (só acrescenta/atualiza o que ainda está como veio da planilha) e relata as diferenças.
+- [x] O app confere cada registro recebido pela sincronização; formato inválido → nada é alterado e aparece aviso.
+- [x] Plano original guardado intacto; plano ativo a partir de 04/01/2027 com 12 h/semana de conteúdo novo (dos 21 h), mesma ordem e horas por item; depois do conteúdo, fase de questões/simulados e revisão final.
+- [x] Biblioteca: renomear/editar item (referência, capítulos, prioridade, observações), incluir item novo, arquivar e restaurar; cobertura (com/sem resumo, a obter); importar não marca nada como estudado.
+- [x] Plano: semanas e lista; status por item; mudar horas; subir/descer e mover para outra semana; reprogramar a partir de hoje; histórico de mudanças; comparação original × atual.
 
 ## E3 — Resumos
 - [ ] `tools/import_summaries.py` converte os ~78 DOCX preservando negrito, ênfase, ★, listas, títulos e referências; relatório aponta falhas.

@@ -15,11 +15,17 @@
 - Visões: dia, semana, mês, lista; status (não iniciado, em andamento, concluído, revisão necessária, reprogramado); registro de tempo efetivo; reprogramação manual (gera histórico, não apaga).
 - Atividade atrasada é sinalizada; o usuário escolhe: empurrar, dividir, pular ou manter.
 
+### RF-02a Edição do plano (decisão do usuário, 10/12/2026)
+- A planilha entra uma vez (pelas ferramentas, direto no repositório privado); depois o app é a referência.
+- Plano ativo = lista ordenada de itens com horas; as datas são calculadas (12 h/semana de conteúdo, ajustável). Reordenar, mover para outra semana ou mudar horas recalcula as datas seguintes.
+- "Reprogramar a partir de hoje": itens concluídos ficam onde estão; os demais são redistribuídos a partir da data escolhida. Cada mudança entra no histórico do plano.
+
 ## RF-03 Biblioteca [MVP]
 - Importa a aba **Mapeamento** (85 itens): matéria, código do item, referência, capítulos cobrados, arquivo do livro, resumo.
 - Hierarquia: Matéria → Item → Capítulo/Seção → Assunto.
 - Painel de cobertura: itens com resumo, com cartões validados, com questões, nível de domínio; itens "sem material" ou "precisa atualizar".
 - Importar/abrir arquivo **não** muda o status de estudo.
+- Editar no app: referência, autor/edição, capítulos cobrados, prioridade, observações e situação do material; incluir item; arquivar/restaurar (exclusão lógica).
 
 ## RF-04 Resumos [MVP]
 - Lê os resumos convertidos (Markdown derivado do DOCX, com fonte e data de extração).

@@ -8,7 +8,8 @@
 | E0 – Esqueleto, navegação, PWA, CI | ✅ publicado em https://mmj2286.github.io/APP-StudyPilot/ (CI verde) | 10/12/2026 |
 | E1 – Dados e backup | ✅ entregue (16 testes) | 10/12/2026 |
 | E1.5 – Sincronização entre aparelhos | ✅ validada pelo usuário no iPhone e no PC (28 testes) | 10/12/2026 |
-| E2 – Planilha → Biblioteca e Plano | ⏳ próxima | — |
+| E2 – Planilha → Biblioteca e Plano | ✅ entregue (40 testes); dados gravados no repositório privado | 10/12/2026 |
+| E3 – Resumos | ⏳ próxima | — |
 
 ## E0 — verificação
 - [x] `npm test` (7 testes) e `npm run build` OK; service worker e manifest gerados.
@@ -38,3 +39,13 @@
 
 ## Correção pós-E1.5 (10/12/2026)
 - [x] "Seu ritmo de estudo" não aceitava edição: o campo recusava cada tecla intermediária (apagar o número, vírgula do iPhone, "9" a caminho de "90"). Agora o texto é livre e salvo ao sair do campo/OK, aceita vírgula, limita ao intervalo e tem botões − e + (3 testes novos; 28 no total).
+
+## E2 — verificação
+- [x] `tools/extract_plan.py` + `tools/publish-plan.ts`: 7 matérias, 85 itens, 51 semanas originais (191 trechos), 81 itens no plano ativo (363 h). IV-5, IV-7, IV-13 e V-4 ficam só na Biblioteca (duplicados na planilha).
+- [x] Reimportação idempotente; preserva registros editados no app (teste).
+- [x] Sincronização valida tudo que recebe (Zod); inválido → nada muda.
+- [x] Biblioteca: busca, filtros (sem resumo, a obter, arquivados), cobertura, editar, incluir, arquivar/restaurar.
+- [x] Plano: semanas, ordem (↑↓), situação, horas, mover para semana, incluir/retirar item, reprogramar a partir de hoje, histórico, planilha original intacta, comparação de datas.
+- [x] Conferido em 430×932 com os dados reais (restaurados localmente, sem publicar nada).
+- Observação: com 12 h/semana o conteúdo termina em 03/08/2027 (planilha: 18/07/2027); com 13 h/semana termina em meados de julho — ajuste em Plano.
+- [ ] Usuário: conferir Biblioteca e Plano no iPhone e no PC após a sincronização.

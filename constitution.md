@@ -40,7 +40,7 @@ O StudyPilot existe para **aprovar o usuário no PSCPP 2027**. Toda funcionalida
 Nenhuma dependência paga, API de IA ou serviço hospedado é necessária para o funcionamento básico.
 
 ## Artigo 9 — Conteúdo protegido fora do repositório
-O repositório público contém apenas código. Os dados pessoais sincronizados vão somente para o repositório **privado** do usuário (art. 5º, §4). Resumos, livros, normas extraídas e questões entram no app por arquivo local (pacote de conteúdo/backup).
+O repositório público contém apenas código. Os dados pessoais sincronizados vão somente para o repositório **privado** do usuário (art. 5º, §4). Resumos, livros, normas extraídas e questões entram no app por arquivo local (pacote de conteúdo/backup) **ou** gravados pelas ferramentas de importação diretamente no repositório privado de sincronização do usuário *(emenda E2, 10/12/2026 — a pedido do usuário, sem passo de importação no app)*. Nunca no repositório público.
 
 ## Artigo 10 — Testabilidade e evolução incremental
 1. Cada entrega é pequena, funcional, testada e utilizável no iPhone.
