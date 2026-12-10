@@ -89,6 +89,18 @@
 - **Decisão:** `registerSW` com recarga automática quando há versão nova (`skipWaiting` + `clientsClaim`), verificação ao abrir, ao voltar para o app (`visibilitychange`) e a cada hora; versão/etapa/data de publicação exibidas em Ajustes.
 - **Consequência:** o usuário sempre vê a última etapa publicada e consegue confirmar qual versão está usando.
 
+## TD-16 — Sincronização entre aparelhos via repositório privado no GitHub (E1.5)
+
+- **Necessidade:** "o que eu configuro na versão mobile precisa aparecer na versão de desktop" — mesmo ambiente nos dois aparelhos, sem servidor pago (usuário escolheu a opção A).
+- **Decisão:** sincronizar com um repositório **privado** do próprio usuário (`studypilot-dados`) pela API Git do GitHub, usando uma chave *fine-grained* (somente esse repositório, Contents: leitura e escrita).
+  - Dados em `sync/v1/<tabela>/<parte>.json`: históricos (revisões, sessões) por mês, resumos por item, o resto num arquivo por tabela. JSON canônico (chaves e registros ordenados) → o sha do blob é calculado no aparelho e só arquivos alterados são lidos/enviados.
+  - Cada rodada: lê o que mudou → junta registro a registro (vale o `updatedAt` mais recente; exclusão só lógica via `deletedAt`) → envia tudo num **único commit** (avanço sem força). Se outro aparelho gravou no meio, repete (até 3×).
+  - Gatilhos: abrir o app, voltar para ele, reconectar e 5 s após qualquer alteração (ganchos do Dexie); ao sair do app envia o que estiver pendente.
+  - Restaurar backup com sincronização ligada: o próximo envio substitui o GitHub e grava `sync/v1/reset.json`; os outros aparelhos guardam cópia automática e adotam os dados restaurados (não "ressuscitam" registros antigos).
+  - Tabela local `device` (Dexie v2): chave, estado, shas conhecidos. Fica fora do backup e da sincronização; `meta` e cópias automáticas também não sincronizam.
+- **Alternativas descartadas:** Gist (limite de tamanho, sem commits atômicos de vários arquivos), Firebase/Supabase (conta/serviço externo, contraria art. 5º/8º), QR com a chave (no iPhone abre no Safari, cujo armazenamento é separado do app instalado).
+- **Consequências:** exige internet para sincronizar (estudo continua offline); regra nova para o código: **toda gravação define `updatedAt`, e nada é apagado fisicamente** (só `deletedAt`). O histórico de commits do repositório privado funciona como backup adicional com versões.
+
 ## Estrutura de diretórios proposta
 
 ```

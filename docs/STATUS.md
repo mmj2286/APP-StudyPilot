@@ -7,6 +7,7 @@
 | Fase 2 – Plano de implementação | ✅ entregue (`docs/implementation-plan.md`) | 10/12/2026 |
 | E0 – Esqueleto, navegação, PWA, CI | ✅ publicado em https://mmj2286.github.io/APP-StudyPilot/ (CI verde) | 10/12/2026 |
 | E1 – Dados e backup | ✅ entregue (16 testes) | 10/12/2026 |
+| E1.5 – Sincronização entre aparelhos | ✅ entregue (25 testes) | 10/12/2026 |
 | E2 – Planilha → Biblioteca e Plano | ⏳ próxima | — |
 
 ## E0 — verificação
@@ -27,3 +28,10 @@
 
 ## Correção pós-E1 (10/12/2026)
 - [x] Atualização automática do app instalado (TD-15) e versão visível em Ajustes.
+
+## E1.5 — verificação
+- [x] Dexie v2 (tabela local `device`) com teste de migração.
+- [x] Motor de sincronização (API Git do GitHub, commit único, repetição em conflito, substituição após restaurar) — 9 testes com GitHub simulado.
+- [x] Ajustes → Sincronização: testar e ativar, chave mascarada, última sincronização, erro, "Sincronizar agora", desligar.
+- [x] Aviso na restauração quando a sincronização está ligada.
+- [ ] Usuário: criar `studypilot-dados` (privado, com README) e a chave; ativar no computador e no iPhone; mudar "Horas por dia" num e conferir no outro.

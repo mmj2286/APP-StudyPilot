@@ -24,8 +24,9 @@ describe('navegação principal', () => {
     }
   })
 
-  it('tela de ajustes explica que os dados ficam no aparelho', () => {
+  it('tela de ajustes explica a sincronização e o backup', async () => {
     renderAt('/ajustes')
-    expect(screen.getByText(/Seus dados ficam só neste aparelho/)).toBeInTheDocument()
+    expect(screen.getByText(/mesmo ambiente no celular e no computador e guarde cópias/)).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Testar e ativar' })).toBeInTheDocument()
   })
 })

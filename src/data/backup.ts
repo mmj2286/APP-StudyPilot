@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { getDevice, saveDevice } from './device'
 import { db, SCHEMA_VERSION } from './db'
 import { TABLE_NAMES, TABLE_SCHEMAS, STUDY_TABLES, type TableName } from '../schemas/entities'
 import { saveMeta } from './settings'
@@ -89,6 +90,9 @@ export async function takeSnapshot(reason: string): Promise<string> {
 /** Substitui todos os dados pelos do backup (já validado), numa única transação. */
 export async function restoreBackup(data: BackupFile): Promise<void> {
   await takeSnapshot('antes de restaurar backup')
+  // Com sincronização ativa, o próximo envio substitui os dados do GitHub pelos restaurados.
+  const device = await getDevice()
+  if (device.sync?.enabled) await saveDevice({ forcePush: true })
   const tables = TABLE_NAMES.map((n) => db.table_(n))
   await db.transaction('rw', tables, async () => {
     for (const name of TABLE_NAMES) {

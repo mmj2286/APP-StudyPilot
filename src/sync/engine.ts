@@ -1,0 +1,132 @@
+import { db } from '../data/db'
+import { getDevice, saveDevice } from '../data/device'
+import { canonicalStringify, gitBlobSha } from './canonical'
+import { rowsToApply, type SyncRow } from './merge'
+import { RESET_PATH, SYNC_TABLES, parseShardPath, shardOf, shardPath } from './shards'
+import { takeSnapshot } from '../data/backup'
+import type { FileChange, RemoteStore } from './github'
+import type { TableName } from '../schemas/entities'
+
+export type SyncResult = { pulled: number; pushedFiles: number; commit?: string }
+
+/** Enquanto aplica dados vindos do GitHub, as alterações não disparam novo envio. */
+export const syncState = { applyingRemote: false }
+
+const MAX_ATTEMPTS = 3
+
+async function localFiles(): Promise<Map<string, string>> {
+  const files = new Map<string, string>()
+  for (const table of SYNC_TABLES) {
+    const rows = (await db.table_(table).toArray()) as SyncRow[]
+    const groups = new Map<string, SyncRow[]>()
+    for (const r of rows) {
+      const k = shardOf(table, r)
+      const g = groups.get(k)
+      if (g) g.push(r)
+      else groups.set(k, [r])
+    }
+    for (const [shard, list] of groups) {
+      list.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+      files.set(shardPath(table, shard), canonicalStringify(list) + '\n')
+    }
+  }
+  return files
+}
+
+/**
+ * Uma rodada de sincronização:
+ * 1) lê o que mudou no GitHub e junta (vale a alteração mais recente de cada registro);
+ * 2) envia, num único commit, os arquivos que ficaram diferentes.
+ * Se outro aparelho gravou no meio do caminho, repete (até 3 vezes).
+ */
+export async function syncOnce(remote: RemoteStore, now = () => new Date().toISOString()): Promise<SyncResult> {
+  let pulled = 0
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    const device = await getDevice()
+    const force = !!device.forcePush
+    const head = await remote.getHead()
+    const allEntries = await remote.listFiles(head.treeSha)
+    const remoteEntries = allEntries.filter((e) => parseShardPath(e.path))
+    const remoteMap = new Map(remoteEntries.map((e) => [e.path, e.sha]))
+    let seen = { ...device.seen }
+    let resetId = device.resetId
+
+    // Outro aparelho restaurou um backup: este aparelho adota os dados do GitHub (com cópia local antes).
+    const resetEntry = allEntries.find((e) => e.path === RESET_PATH)
+    if (!force && resetEntry) {
+      const remoteReset = (JSON.parse(await remote.readBlob(resetEntry.sha)) as { resetId: string }).resetId
+      if (resetId && resetId !== remoteReset) {
+        await takeSnapshot('antes de receber dados substituídos por outro aparelho')
+        syncState.applyingRemote = true
+        try {
+          await db.transaction('rw', SYNC_TABLES.map((t) => db.table_(t)), async () => {
+            for (const t of SYNC_TABLES) await db.table_(t).clear()
+          })
+        } finally {
+          syncState.applyingRemote = false
+        }
+        seen = {}
+      }
+      resetId = remoteReset
+    } else if (!resetEntry) {
+      resetId = resetId ?? 'inicial' // já sincronizou antes de qualquer restauração
+    }
+
+    // 1) Receber
+    if (!force) {
+      const byTable = new Map<TableName, SyncRow[]>()
+      for (const e of remoteEntries) {
+        if (seen[e.path] === e.sha) continue
+        const parsed = parseShardPath(e.path)!
+        const rows = JSON.parse(await remote.readBlob(e.sha)) as SyncRow[]
+        const list = byTable.get(parsed.table) ?? []
+        list.push(...rows)
+        byTable.set(parsed.table, list)
+      }
+      if (byTable.size) {
+        syncState.applyingRemote = true
+        try {
+          await db.transaction('rw', SYNC_TABLES.map((t) => db.table_(t)), async () => {
+            for (const [table, rows] of byTable) {
+              const t = db.table_(table)
+              const local = new Map(((await t.bulkGet(rows.map((r) => r.id))).filter(Boolean) as SyncRow[]).map((r) => [r.id, r]))
+              const apply = rowsToApply(local, rows)
+              if (apply.length) await t.bulkPut(apply)
+              pulled += apply.length
+            }
+          })
+        } finally {
+          syncState.applyingRemote = false
+        }
+      }
+    }
+
+    // 2) Enviar
+    const files = await localFiles()
+    const changes: FileChange[] = []
+    const newSeen: Record<string, string> = {}
+    for (const [path, content] of files) {
+      const sha = await gitBlobSha(content)
+      newSeen[path] = sha
+      if (remoteMap.get(path) !== sha) changes.push({ path, content })
+    }
+    if (force) {
+      for (const path of remoteMap.keys()) if (!files.has(path)) changes.push({ path, content: null })
+      resetId = crypto.randomUUID()
+      changes.push({ path: RESET_PATH, content: canonicalStringify({ resetId, at: now() }) + '\n' })
+    }
+    // Arquivos remotos que este aparelho não tem localmente continuam conhecidos (sem forcePush, nada é apagado).
+    if (!force) for (const [path, sha] of remoteMap) if (!files.has(path)) newSeen[path] = sha
+
+    if (!changes.length) {
+      await saveDevice({ seen: newSeen, resetId, lastSyncAt: now(), lastError: undefined, forcePush: false })
+      return { pulled, pushedFiles: 0, commit: head.commitSha }
+    }
+    const msg = `StudyPilot: sincronização (${device.deviceId.slice(0, 8)}) ${now()}`
+    const result = await remote.commit(head, changes, msg)
+    if (result === 'conflict') continue
+    await saveDevice({ seen: newSeen, resetId, lastSyncAt: now(), lastError: undefined, forcePush: false })
+    return { pulled, pushedFiles: changes.length, commit: result.commitSha }
+  }
+  throw new Error('Outro aparelho está sincronizando ao mesmo tempo. Tente de novo em instantes.')
+}

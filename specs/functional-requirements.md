@@ -59,6 +59,12 @@
 - MVP: horas por dia/semana, sequência, cartões revisados, retenção real (acertos/revisões maduras).
 - V2: domínio por item (5 níveis, com explicação), evolução 7/30 dias, taxa de acerto por matéria, erros recorrentes.
 
+## RF-13 Sincronização entre aparelhos [MVP — E1.5]
+- Opcional, em Ajustes → Sincronização: usuário, repositório privado e chave de acesso; "Testar e ativar" recusa repositório público ou chave sem permissão.
+- Mesmo ambiente no celular e no computador: configurações, plano, cartões, revisões, notas e sessões; envio automático 5 s após alterações e ao abrir/voltar ao app; botão "Sincronizar agora"; mostra última sincronização e erro em português.
+- Conflito no mesmo registro: vale a alteração mais recente. Restaurar backup com sincronização ligada substitui os dados dos outros aparelhos (com aviso e cópia automática).
+- A chave fica só no aparelho (mascarada na tela), fora de backups e do GitHub.
+
 ## RF-12 Backup e configurações [MVP]
 - Exportar tudo em JSON (com data); importar com validação, prévia do que será substituído e confirmação; backup automático antes de restaurar/migrar.
 - Importar **pacote de conteúdo** (gerado pelos scripts `tools/`), mesclando sem apagar o progresso.

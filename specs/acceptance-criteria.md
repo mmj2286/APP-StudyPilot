@@ -15,6 +15,15 @@
 - [ ] Arquivo inválido é recusado com mensagem clara, sem alterar dados.
 - [ ] `navigator.storage.persist()` solicitado; lembrete de backup após 7 dias.
 
+## E1.5 — Sincronização entre aparelhos
+- [x] Alteração feita num aparelho aparece no outro após sincronizar (teste com dois bancos e GitHub simulado).
+- [x] Edições simultâneas nos dois aparelhos convergem; conflito no mesmo registro: vale a mais recente.
+- [x] Um único commit por rodada; repete quando outro aparelho gravou antes.
+- [x] Restaurar backup com sincronização ligada substitui o GitHub e os outros aparelhos adotam (sem ressuscitar registros).
+- [x] Chave não aparece em backup nem nos arquivos enviados; repositório público é recusado.
+- [x] Migração Dexie v1 → v2 preserva dados.
+- [ ] Conferido no iPhone e no computador com o repositório `studypilot-dados`.
+
 ## E2 — Planilha → Biblioteca e Plano
 - [ ] `tools/import_plan.py` gera pacote com 85 itens e 51 semanas, com relatório de conferência.
 - [ ] Plano original guardado; plano ativo rebaseado para 04/01/2027 com 21 h/semana, mesma ordem e horas por item.

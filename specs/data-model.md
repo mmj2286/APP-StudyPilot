@@ -59,6 +59,7 @@
 |---|---|
 | `Setting` | `hoursPerDay` (3), `studyDays` (seg–dom), `desiredRetention` (0,90), `newCardsPerDay` (20), `backupReminderDays` (7), `planStartDate` (2027-01-04) |
 | `BackupMeta` | `lastExportAt`, `lastImportAt`, `appVersion`, `schemaVersion` |
+| `device` *(v2, só no aparelho)* | `deviceId`, `sync` {owner, repo, branch, token, enabled}, `seen` (caminho → sha), `lastSyncAt`, `lastError`, `forcePush`, `resetId` — nunca entra em backup nem na sincronização |
 
 ## Regras derivadas (não armazenadas)
 - **Domínio do item** (5 níveis) — calculado de `ReviewLog`, `QuestionAttempt`, `StudySession`, `ErrorRecord`; regras e limiares em `PRODUCT_REQUIREMENTS.md` §5, ajustáveis.

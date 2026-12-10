@@ -7,6 +7,8 @@ import { DEFAULT_SETTINGS, getMeta, getSettings, requestPersistence, saveSetting
 import { saveFile } from '../../lib/download'
 import { TABLE_LABELS, formatDateTime } from '../../lib/labels'
 import type { TableName } from '../../schemas/entities'
+import { SyncCard } from './SyncCard'
+import { getDevice } from '../../data/device'
 
 const btn = 'flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-4 text-[0.95rem] font-semibold'
 
@@ -14,6 +16,7 @@ export function SettingsPage() {
   const meta = useLiveQuery(getMeta, [])
   const settings = useLiveQuery(getSettings, []) ?? DEFAULT_SETTINGS
   const snapshots = useLiveQuery(listSnapshots, []) ?? []
+  const syncOn = useLiveQuery(async () => !!(await getDevice()).sync?.enabled, []) ?? false
   const [persist, setPersist] = useState<string>('')
   const [msg, setMsg] = useState<{ kind: 'ok' | 'erro'; text: string } | null>(null)
   const [pending, setPending] = useState<Extract<ValidationResult, { ok: true }> | null>(null)
@@ -57,10 +60,13 @@ export function SettingsPage() {
   }
 
   return (
-    <Page title="Ajustes e backup" purpose="Seus dados ficam só neste aparelho. Faça backup para não perdê-los e para levá-los ao iPhone.">
+    <Page title="Ajustes e backup" purpose="Mantenha o mesmo ambiente no celular e no computador e guarde cópias de segurança.">
       {msg && (
         <p role="status" className={`mb-4 rounded-xl px-4 py-3 text-sm ${msg.kind === 'ok' ? 'bg-navy-soft text-navy' : 'bg-red-50 text-bad'}`}>{msg.text}</p>
       )}
+
+      <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">Sincronização</h2>
+      <SyncCard />
 
       <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">Backup</h2>
       <Card className="mb-3">
@@ -86,6 +92,7 @@ export function SettingsPage() {
                 <li key={k}>{TABLE_LABELS[k as TableName]}: <span className="text-ink">{n}</span></li>
               ))}
             </ul>
+            {syncOn && <p className="mt-3 text-sm font-medium text-bad">A sincronização está ligada: os dados restaurados também substituirão os dos outros aparelhos.</p>}
             <div className="mt-4 flex gap-2">
               <button type="button" onClick={() => setPending(null)} className={`${btn} border border-line bg-card text-ink`}>Cancelar</button>
               <button type="button" onClick={onConfirmRestore} className={`${btn} bg-bad text-white`}>Substituir dados</button>

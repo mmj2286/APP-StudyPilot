@@ -1,9 +1,24 @@
 import Dexie, { type Table } from 'dexie'
 import type { TableName } from '../schemas/entities'
 
-export const SCHEMA_VERSION = 1
+export const SCHEMA_VERSION = 2
 
 type Row = Record<string, unknown> & { id: string }
+
+export type SyncConfig = { owner: string; repo: string; branch: string; token: string; enabled: boolean }
+export type DeviceRow = {
+  id: 'device'
+  deviceId: string
+  sync?: SyncConfig
+  /** caminho remoto → sha do blob que este aparelho já conhece */
+  seen: Record<string, string>
+  lastSyncAt?: string
+  lastError?: string
+  /** após restaurar backup: o próximo envio substitui os dados do GitHub */
+  forcePush?: boolean
+  /** marca da última "substituição total" que este aparelho já aplicou */
+  resetId?: string
+}
 
 /** Banco local (IndexedDB). Toda mudança de esquema = nova db.version(n) + teste de migração. */
 export class StudyPilotDB extends Dexie {
@@ -22,6 +37,8 @@ export class StudyPilotDB extends Dexie {
   settings!: Table<Row, string>
   meta!: Table<Row, string>
   snapshots!: Table<{ id: string; createdAt: string; reason: string; data: string }, string>
+  /** Só deste aparelho: chave de sincronização e estado. Nunca vai para backup nem para o GitHub. */
+  device!: Table<DeviceRow, string>
 
   constructor(name = 'studypilot') {
     super(name)
@@ -42,6 +59,8 @@ export class StudyPilotDB extends Dexie {
       meta: 'id',
       snapshots: 'id, createdAt',
     })
+    // v2 (E1.5): tabela local "device" para a sincronização opcional.
+    this.version(2).stores({ device: 'id' })
   }
 
   table_(name: TableName): Table<Row, string> {

@@ -23,6 +23,7 @@ O StudyPilot existe para **aprovar o usuário no PSCPP 2027**. Toda funcionalida
 1. A experiência no iPhone 14 Pro Max é a referência; o desktop é uma extensão.
 2. Tudo o que foi carregado funciona sem internet.
 3. Não há login, cadastro, servidor de dados nem nuvem obrigatória.
+4. *(Emenda E1.5, 10/12/2026)* É permitida **sincronização opcional, sem servidor próprio, em repositório privado do usuário** (GitHub), para manter o mesmo ambiente no celular e no computador. O app continua funcionando sem ela; a chave de acesso fica só no aparelho e nunca entra em backup, repositório ou chat.
 
 ## Artigo 6 — Integridade dos dados
 1. Nenhum dado do usuário pode ser perdido por atualização, migração ou restauração.
@@ -39,7 +40,7 @@ O StudyPilot existe para **aprovar o usuário no PSCPP 2027**. Toda funcionalida
 Nenhuma dependência paga, API de IA ou serviço hospedado é necessária para o funcionamento básico.
 
 ## Artigo 9 — Conteúdo protegido fora do repositório
-O repositório público contém apenas código. Resumos, livros, normas extraídas e questões entram no app por arquivo local (pacote de conteúdo/backup).
+O repositório público contém apenas código. Os dados pessoais sincronizados vão somente para o repositório **privado** do usuário (art. 5º, §4). Resumos, livros, normas extraídas e questões entram no app por arquivo local (pacote de conteúdo/backup).
 
 ## Artigo 10 — Testabilidade e evolução incremental
 1. Cada entrega é pequena, funcional, testada e utilizável no iPhone.
