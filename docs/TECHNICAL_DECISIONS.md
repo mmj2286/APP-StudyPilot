@@ -83,6 +83,12 @@
 
 - Em telas de toque com suporte a `navigator.share({ files })`, o backup abre a folha de compartilhamento ("Salvar em Arquivos"); nos demais casos, download direto.
 
+## TD-15 — Atualização automática do app instalado (correção pós-E1)
+
+- **Problema encontrado na validação da E1:** o service worker continuava servindo a versão anterior (E0); a nova só aparecia após duas recargas — no iPhone, que retoma o app em vez de recarregar, a atualização podia não aparecer.
+- **Decisão:** `registerSW` com recarga automática quando há versão nova (`skipWaiting` + `clientsClaim`), verificação ao abrir, ao voltar para o app (`visibilitychange`) e a cada hora; versão/etapa/data de publicação exibidas em Ajustes.
+- **Consequência:** o usuário sempre vê a última etapa publicada e consegue confirmar qual versão está usando.
+
 ## Estrutura de diretórios proposta
 
 ```

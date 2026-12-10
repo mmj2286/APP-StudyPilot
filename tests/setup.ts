@@ -1,2 +1,5 @@
 import '@testing-library/jest-dom/vitest'
 import 'fake-indexeddb/auto'
+;(globalThis as Record<string, unknown>).__APP_VERSION__ = 'test'
+;(globalThis as Record<string, unknown>).__APP_STAGE__ = 'E1'
+;(globalThis as Record<string, unknown>).__BUILD_DATE__ = '2026-12-10T00:00:00.000Z'

@@ -129,6 +129,7 @@ export function SettingsPage() {
         <ShieldCheck size={15} aria-hidden />
         Armazenamento: {persist === 'persistente' ? 'protegido contra limpeza automática' : persist === 'nao_garantido' ? 'sem garantia — instale o app na Tela de Início e faça backups' : 'verificando…'}
       </p>
+      <p className="mt-2 text-xs text-muted">Versão {__APP_VERSION__} · etapa {__APP_STAGE__} · publicada em {formatDateTime(__BUILD_DATE__)}</p>
     </Page>
   )
 }

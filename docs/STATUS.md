@@ -24,3 +24,6 @@
 - [x] Configurações: horas/dia (3), cartões novos/dia (20), retenção (90%), lembrete (7 dias).
 - [x] Fluxo exportar → escolher arquivo → prévia testado no navegador (430×932).
 - [ ] Conferir no iPhone: "Salvar em Arquivos" e restaurar pelo app Arquivos.
+
+## Correção pós-E1 (10/12/2026)
+- [x] Atualização automática do app instalado (TD-15) e versão visível em Ajustes.
