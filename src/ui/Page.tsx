@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 /** Cabeçalho padrão: título + objetivo em uma frase (constituição, art. 3º). */
 export function Page({ title, purpose, children, action }: { title: string; purpose: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <section className="mx-auto w-full max-w-3xl px-5 pb-8 pt-6 md:px-8 md:pt-10">
+    <section className="mx-auto w-full max-w-3xl px-5 pb-8 pt-2 md:px-8 md:pt-2">
       <header className="mb-6 flex items-start justify-between gap-4">
         <div>
           <h1 className="text-[1.65rem] font-semibold tracking-tight text-ink">{title}</h1>

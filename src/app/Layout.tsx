@@ -21,16 +21,15 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
-        <NavLink to="/ajustes" className={({ isActive }) => `${linkBase} mt-auto ${isActive ? 'bg-navy-soft text-navy' : 'text-muted hover:bg-paper'}`}>
-          <Settings size={19} strokeWidth={1.8} aria-hidden /> Ajustes e backup
-        </NavLink>
       </aside>
 
       <main className="safe-top flex-1 pb-24 md:pb-0">
-        {/* Mobile: atalho de ajustes no topo */}
-        <div className="flex justify-end px-5 pt-3 md:hidden">
-          <NavLink to="/ajustes" aria-label="Ajustes e backup" className="rounded-full p-2 text-muted active:bg-line">
-            <Settings size={22} strokeWidth={1.8} />
+        {/* Ajustes no canto superior direito (celular e computador) */}
+        <div className="flex justify-end px-5 pt-3 md:px-8 md:pt-4">
+          <NavLink to="/ajustes" aria-label="Ajustes e backup" title="Ajustes e backup"
+            className={({ isActive }) => `flex min-h-[44px] items-center gap-2 rounded-full p-2 text-muted active:bg-line md:px-3 md:hover:bg-card ${isActive ? 'text-navy md:bg-navy-soft' : ''}`}>
+            <Settings size={22} strokeWidth={1.8} aria-hidden />
+            <span className="hidden text-sm font-medium md:inline">Ajustes</span>
           </NavLink>
         </div>
         <Outlet />
