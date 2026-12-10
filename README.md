@@ -18,7 +18,7 @@ Cada push na branch `main` roda os testes e publica no GitHub Pages (`.github/wo
 Primeira vez: no GitHub, **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
 ## Instalar no iPhone
-Abrir o endereço do GitHub Pages no **Safari** → botão Compartilhar → **Adicionar à Tela de Início**.
+Abrir https://mmj2286.github.io/APP-StudyPilot/ no **Safari** → botão Compartilhar → **Adicionar à Tela de Início**.
 
 ## Dados e conteúdo
 - Os dados de estudo ficam só no aparelho (IndexedDB). Use **Ajustes e backup** para exportar/restaurar (etapa E1).
