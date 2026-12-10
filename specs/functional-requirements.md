@@ -1,0 +1,66 @@
+# Requisitos funcionais — StudyPilot
+
+> Versão 1.0 · 10/12/2026 · Derivado da Especificação do Produto v1.0, com as decisões da Fase 0.
+> Convenção: **[MVP] / [V2] / [V3]**. Cada RF tem critérios de aceite em `acceptance-criteria.md`.
+
+## RF-01 Hoje (dashboard) [MVP]
+- Mostra: semana e dia do plano, **próxima ação**, botão **Iniciar estudo de hoje**, tempo previsto × feito no dia, cartões vencidos, item do dia, horas da semana/mês, sequência de dias estudados.
+- Mostra até **3 alertas** ("12 cartões de IV-4 atrasados", "backup há 9 dias").
+- Ao tocar em Iniciar: abre a **sessão guiada** com os 4 blocos do dia (ver `learning-methods.md` §5), dimensionada para 3 h (ou o tempo escolhido: 30 min, 1 h, 2 h, 3 h, + extra).
+- Modo **1 minuto**: 5 cartões vencidos com um toque.
+
+## RF-02 Planejamento [MVP]
+- Importa o **Cronograma** da planilha (51 semanas, itens com horas) e guarda como **plano original imutável**.
+- Gera o **plano ativo**: cópia rebaseada para **04/01/2027**, capacidade **21 h/semana**, preservando ordem e horas por item; distribuição diária sugerida (configurável: dias da semana e horas/dia).
+- Visões: dia, semana, mês, lista; status (não iniciado, em andamento, concluído, revisão necessária, reprogramado); registro de tempo efetivo; reprogramação manual (gera histórico, não apaga).
+- Atividade atrasada é sinalizada; o usuário escolhe: empurrar, dividir, pular ou manter.
+
+## RF-03 Biblioteca [MVP]
+- Importa a aba **Mapeamento** (85 itens): matéria, código do item, referência, capítulos cobrados, arquivo do livro, resumo.
+- Hierarquia: Matéria → Item → Capítulo/Seção → Assunto.
+- Painel de cobertura: itens com resumo, com cartões validados, com questões, nível de domínio; itens "sem material" ou "precisa atualizar".
+- Importar/abrir arquivo **não** muda o status de estudo.
+
+## RF-04 Resumos [MVP]
+- Lê os resumos convertidos (Markdown derivado do DOCX, com fonte e data de extração).
+- Leitura por **partes de ~15 min** com marcador de onde parou; ao fim de cada parte, **3–5 perguntas de recuperação** (cartões daquela seção).
+- Destacar trecho → **criar cartão** (frente/verso pré-preenchidos, fonte automática).
+- Notas pessoais; nunca sobrescreve o texto derivado (edições do usuário ficam em camada própria).
+
+## RF-05 Flashcards [MVP: P&R, cloze, V/F, números · V2: associação, sequência, imagem com oclusão]
+- Campos: frente, verso, tipo, item/assunto, **fonte**, dica mnemônica (exibida após erro), tags, origem (usuário/gerado/importado), validação (rascunho/validado/rejeitado).
+- Fila de **validação de rascunhos** (aprovar, editar, rejeitar) com atalhos de um toque.
+- Sessão: mostra frente → usuário tenta lembrar (opcional: digitar) → vira → nota Errei/Difícil/Bom/Fácil → FSRS agenda.
+- Critério de 1ª sessão: cartão novo repete na mesma sessão até um acerto (reaprendizagem sucessiva).
+- Limite diário de **cartões novos** (padrão 20) e teto de tempo de revisão compatível com o bloco do dia.
+- Filtros por matéria, item, dificuldade, origem; sessões de 5/10/15/20 min.
+
+## RF-06 Questões [V2]
+- Importa as **provas oficiais 2006–2012** (origem "oficial", ano, nº, gabarito); questões de terceiros (origem "terceiros"); geradas (rascunho até validar).
+- Tipos: múltipla escolha, V/F, resposta curta, associação, lacunas, discursiva (autoavaliação).
+- Após responder: resultado, gabarito, explicação, **fonte**, item relacionado; marca "desatualizada" quando a norma mudou.
+- Listas: erradas, por item, cumulativas intercaladas.
+
+## RF-07 Legislação [V2]
+- Normas e dispositivos (Art., §, inciso, alínea, item) extraídos dos PDFs oficiais, com versão.
+- Exercícios: cloze no texto oficial, "qual dispositivo trata de…?", números (prazos, percentuais, limites), comparação, árvore da norma.
+- Controle de alteração: nova versão fica **pendente** até o usuário validar; cartões e questões afetados recebem aviso.
+
+## RF-08 Simulados [V3]
+- Montagem por matérias/itens, quantidade, dificuldade, só vigentes/oficiais, tempo; tela dedicada com marcação para revisão; correção com nota, tempo, desempenho por matéria/item e comparação com anteriores.
+
+## RF-09 Caderno de erros [V2]
+- Registro automático de todo erro (cartão ou questão) com resposta dada, correta, fonte e contagem; nota pessoal; sessão "refazer erros de hoje/da semana".
+
+## RF-10 Revisão inteligente [V2]
+- Fila única priorizada: vencidos → erros recorrentes → itens de baixo domínio → itens do plano próximos → conteúdo antigo.
+
+## RF-11 Progresso [V2 – básico no MVP]
+- MVP: horas por dia/semana, sequência, cartões revisados, retenção real (acertos/revisões maduras).
+- V2: domínio por item (5 níveis, com explicação), evolução 7/30 dias, taxa de acerto por matéria, erros recorrentes.
+
+## RF-12 Backup e configurações [MVP]
+- Exportar tudo em JSON (com data); importar com validação, prévia do que será substituído e confirmação; backup automático antes de restaurar/migrar.
+- Importar **pacote de conteúdo** (gerado pelos scripts `tools/`), mesclando sem apagar o progresso.
+- Lembrete de backup (padrão: 7 dias). Exportação CSV de revisões e tentativas.
+- Configurações: horas/dia, dias de estudo, retenção desejada (0,85–0,95), limite de cartões novos.

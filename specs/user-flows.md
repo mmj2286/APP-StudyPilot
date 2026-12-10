@@ -1,0 +1,44 @@
+# Fluxos do usuário — StudyPilot
+
+> Versão 1.0 · 10/12/2026
+
+## F-01 Primeiro uso (computador)
+1. Abre o site → tela de boas-vindas em 3 passos: (1) importar pacote de conteúdo, (2) confirmar início 04/01/2027 e 3 h/dia, (3) fazer o primeiro backup.
+2. O app mostra o resumo do que entrou (85 itens, 51 semanas, N resumos, N cartões-rascunho).
+
+## F-02 Instalar no iPhone e levar os dados
+1. No computador: **Exportar backup** → salvar no iCloud Drive.
+2. No iPhone (Safari): abrir o site → Compartilhar → **Adicionar à Tela de Início**.
+3. Abrir pelo ícone → **Restaurar backup** → escolher o arquivo no app Arquivos → prévia → confirmar.
+
+## F-03 Estudo do dia (fluxo principal)
+1. **Hoje** → "Iniciar estudo de hoje (3 h)".
+2. **Bloco 1 – Revisão (20 min):** cartões vencidos intercalados; Errei/Difícil/Bom/Fácil.
+3. **Bloco 2 – Conteúdo novo (90 min):** abre o resumo do item do dia na parte em que parou; a cada parte, perguntas de recuperação; ao fim, valida os cartões-rascunho daquela parte.
+4. **Bloco 3 – Prática (40 min):** questões do item + cumulativas (V2; no MVP, cartões do item).
+5. **Bloco 4 – Fechamento (30 min):** refazer erros de hoje ou inglês/SMCP.
+6. Resumo final: tempo, acertos, cartões novos aprendidos, o que fica para amanhã. Pode pausar e retomar em qualquer bloco.
+
+## F-04 Revisão rápida (1 minuto)
+Ícone/atalho → 5 cartões vencidos → fim. Ideal para filas e intervalos.
+
+## F-05 Validar rascunhos
+Biblioteca → item → "Cartões para validar (n)" → para cada cartão: ✓ validar · ✎ editar · ✕ rejeitar. Só validados entram nas revisões.
+
+## F-06 Criar cartão a partir do resumo
+Selecionar trecho → "Criar cartão" → frente/verso sugeridos, fonte automática → salvar (já validado, pois foi criado pelo usuário).
+
+## F-07 Dia perdido ou atraso
+Ao abrir após falta, o app mostra: "X cartões vencidos; item do plano atrasado". Opções: **Recuperar hoje** (prioriza vencidos, reduz novos), **Empurrar item**, **Dividir**. O plano original nunca muda.
+
+## F-08 Hora extra
+Depois de concluir as 3 h: "Tem mais tempo?" → simulado curto · adiantar cartões novos do próximo item · legislação. Registrado como extra.
+
+## F-09 Backup
+Lembrete após 7 dias → um toque exporta. Restaurar sempre mostra prévia e faz backup automático do estado atual antes.
+
+## F-10 Atualizar conteúdo (novo pacote)
+Gerar novo pacote no computador (scripts `tools/`) → importar → o app mostra diferenças (novos resumos, cartões, alterações) → confirmar. Progresso preservado.
+
+## F-11 Alteração normativa (V2)
+Nova versão de dispositivo importada → fica **pendente** → usuário compara anterior × atual → valida → cartões/questões afetados recebem aviso para revisão.

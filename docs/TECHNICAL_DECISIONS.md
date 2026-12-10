@@ -1,0 +1,146 @@
+# TECHNICAL_DECISIONS — StudyPilot
+
+> Fase 0 (Discovery) · versão 0.1 · 10/12/2026 · status: **proposta, aguardando aprovação**
+> Formato: cada decisão tem contexto, escolha, alternativas descartadas e consequência (ADR curto).
+
+## TD-01 — Aplicação SPA estática com Vite + React + TypeScript (em vez de Next.js)
+
+- **Contexto:** sem backend, sem login, local-first, PWA, publicação gratuita.
+- **Decisão:** Vite 6 + React 19 + TypeScript (strict). Build gera arquivos estáticos.
+- **Alternativas:** Next.js (sugerido na spec) — traz SSR, rotas de servidor e convenções que não serão usadas; exportação estática do Next funciona, mas o service worker e o roteamento offline ficam mais trabalhosos. SvelteKit — bom, mas foge da sugestão React.
+- **Consequência:** menos dependências, build simples, deploy em qualquer hospedagem estática. Mantém React/TS/Tailwind sugeridos.
+
+## TD-02 — Persistência em IndexedDB via Dexie.js, com migrações versionadas
+
+- **Decisão:** Dexie 4; `db.version(n).stores(...).upgrade(...)` para cada mudança de esquema; teste automatizado de migração v(n-1) → v(n) com dados reais de exemplo.
+- **Alternativas:** localStorage (limite ~5 MB, síncrono); SQLite WASM/OPFS (mais pesado e frágil no Safari).
+- **Consequência:** dados sobrevivem a atualizações; `navigator.storage.persist()` é solicitado na primeira execução.
+
+## TD-03 — Repetição espaçada com FSRS (biblioteca `ts-fsrs`, licença MIT)
+
+- **Decisão:** usar `ts-fsrs` com notas Errei/Difícil/Bom/Fácil → Again/Hard/Good/Easy; retenção-alvo padrão 0,90 (ajustável).
+- **Alternativa:** SM-2 (mais simples, menos preciso).
+- **Consequência:** algoritmo atual e testado; parâmetros e log de revisões guardados para recalibrar no futuro.
+
+## TD-04 — PWA com `vite-plugin-pwa` (Workbox)
+
+- **Decisão:** precache do app shell, manifest com ícones e `apple-touch-icon`, tela cheia (`display: standalone`), `viewport-fit=cover` e `env(safe-area-inset-*)`.
+- **Consequência:** instalável no iPhone pelo Safari (Compartilhar → Adicionar à Tela de Início); app instalado não sofre a limpeza automática de dados do Safari para sites não usados.
+
+## TD-05 — Conteúdo fora do código: "pacote de conteúdo" JSON importado pelo usuário
+
+- **Contexto:** resumos derivam de livros com direitos autorais; o site será público.
+- **Decisão:** o repositório e o site contêm **só código**. Bibliografia, plano, resumos, normas e questões entram por um arquivo `studypilot-pack-AAAAMMDD.json` gerado localmente pelos scripts de importação e aberto no app (computador ou app Arquivos/iCloud no iPhone).
+- **Consequência:** nada protegido fica público; o mesmo mecanismo serve de backup.
+
+## TD-06 — Scripts de importação em Python, fora do app
+
+- **Decisão:** pasta `tools/` com scripts Python:
+  - `import_plan.py` — lê as abas Mapeamento e Cronograma (openpyxl) → JSON;
+  - `import_summaries.py` — DOCX → Markdown (python-docx), preservando negrito, vermelho (ênfase), ★, listas, imagens (como mídia) e a referência entre parênteses;
+  - `import_exams.py` — PDFs das provas (pdftotext) → questões com gabarito;
+  - `import_legislation.py` — PDFs de normas → dispositivos (Art./§/inciso/alínea/item);
+  - `build_pack.py` — valida tudo com JSON Schema e gera o pacote.
+- **Alternativa:** fazer parsing de DOCX/PDF no navegador (mammoth.js/pdf.js) — viável para importações avulsas, mas pior para o lote inicial e para revisão humana. Fica como melhoria futura (importação avulsa no app).
+- **Consequência:** extração auditável, reexecutável e com relatório de conferência.
+
+## TD-07 — UI: Tailwind CSS 4 + componentes acessíveis (Radix UI primitives) + ícones Lucide
+
+- **Decisão:** design system mínimo próprio (tipografia, 3 tons neutros + 1 cor de destaque + verde/âmbar/vermelho para estados), mobile-first, navegação inferior no celular e lateral no desktop.
+- **Gráficos:** Recharts (simples, leve o suficiente para poucos gráficos).
+- **Markdown:** `react-markdown` + `rehype-sanitize` (impede HTML/script vindo de arquivos importados).
+
+## TD-08 — Validação de dados com Zod
+
+- Todo dado importado (pacote, backup) e todo formulário passa por esquema Zod; o mesmo esquema gera o JSON Schema usado pelos scripts Python.
+
+## TD-09 — Roteamento com React Router (modo hash ou history com fallback)
+
+- Funciona em hospedagem estática e offline.
+
+## TD-10 — Testes
+
+- **Unidade/integração:** Vitest + Testing Library + `fake-indexeddb` (FSRS, cálculo de domínio, importação, backup/restauração, migrações).
+- **E2E:** Playwright com **WebKit** (motor do Safari) e viewport do iPhone 14 Pro Max (430×932), além de Chromium desktop.
+- **Manual em aparelho real:** checklist no iPhone a cada etapa (instalação, offline, persistência após fechar).
+
+## TD-11 — Hospedagem gratuita com HTTPS (a confirmar — pergunta P2)
+
+- **Proposta:** GitHub Pages (ou Cloudflare Pages) publicando o build estático a partir do repositório.
+- **Desenvolvimento local:** `npm run dev` no computador; teste no iPhone pela URL publicada (service worker exige HTTPS).
+
+## TD-12 — Sincronização futura sem servidor obrigatório
+
+- Modelo de dados com `id` UUID, `updatedAt` e `deletedAt` (exclusão lógica) em todas as entidades → permite no futuro mesclar backups ou sincronizar por arquivo/iCloud sem reescrever o esquema.
+
+## Estrutura de diretórios proposta
+
+```
+StudyPilot/
+├─ constitution.md
+├─ docs/                      # Fase 0 (este conjunto) + implementation-plan.md
+├─ specs/                     # Fase 1 (overview, FR, NFR, data-model, user-flows, acceptance)
+├─ tools/                     # scripts Python de importação + schemas
+│  ├─ import_plan.py  import_summaries.py  import_exams.py
+│  ├─ import_legislation.py  build_pack.py
+│  └─ out/                    # pacotes gerados (NÃO versionado – .gitignore)
+├─ public/                    # ícones, manifest
+├─ src/
+│  ├─ app/                    # rotas, layout, navegação
+│  ├─ features/
+│  │  ├─ dashboard/  planning/  library/  summaries/
+│  │  ├─ flashcards/  questions/  legislation/  review/
+│  │  ├─ simulations/  errors/  stats/  backup/
+│  ├─ domain/                 # regras puras: fsrs, mastery, priorização, plano
+│  ├─ data/                   # Dexie (db.ts, migrations/), repositórios
+│  ├─ schemas/                # Zod (fonte única de tipos)
+│  ├─ ui/                     # componentes reutilizáveis
+│  └─ lib/                    # utilidades
+├─ tests/                     # unit, integration, e2e (Playwright)
+└─ package.json
+```
+
+## Modelo de dados (resumo — detalhamento na Fase 1, `specs/data-model.md`)
+
+Todas as entidades têm `id` (UUID), `createdAt`, `updatedAt`, `deletedAt?`.
+
+| Entidade | Campos principais (além dos da spec) | Relações |
+|---|---|---|
+| `Discipline` | `code` (I–VII), `name`, `order` | 1–N `BibliographicReference` |
+| `BibliographicReference` | `itemCode` (ex.: IV-4), `title`, `author`, `edition`, `year`, `type`, `chaptersRequired` (texto do edital), `status`, `filePath?`, `editalVersion` | N–1 Discipline; 1–N Chapter/Topic/Summary |
+| `Chapter` | `referenceId`, `parentId?`, `title`, `order` | árvore |
+| `Topic` | `disciplineId`, `referenceId`, `chapterId?`, `parentId?`, `title`, `importance` (1–3), `difficulty` (1–3) | alvo de flashcards, questões, sessões |
+| `StudyPlanWeek` | `weekNumber`, `start`, `end`, `phase`, `originalText`, `hoursContent`, `hoursEnglish`, `hoursReview` | 1–N StudyPlanItem |
+| `StudyPlanItem` | `weekId`, `referenceId?`, `topicId?`, `activityType`, `plannedDate` (imutável), `estimatedMinutes`, `actualMinutes`, `status`, `rescheduledTo?`, `notes` | histórico preservado |
+| `StudySession` | `start`, `end`, `durationMin`, `activityType`, `planItemId?`, `topicId?` | — |
+| `Summary` | `referenceId`, `topicId?`, `markdown`, `sourceFile`, `sourceHash`, `extractedAt`, `version`, `isDerived=true` | — |
+| `Highlight` | `summaryId`, `range`, `color`, `note`, `forReview` | — |
+| `Media` | `blob`/`dataUrl`, `mime`, `sourceRef`, `caption` | usada por Summary/Flashcard/Question |
+| `Flashcard` | `type` (8 tipos), `front`, `back`, `clozeText?`, `mediaId?`, `topicId`, `referenceId`, `sourceLocator` (ex.: "NORMAM-311, 2.48"), `origin` (usuário/gerado/importado), `validationStatus` | 1–1 `CardState`; 1–N `ReviewLog` |
+| `CardState` (FSRS) | `due`, `stability`, `difficulty`, `elapsedDays`, `scheduledDays`, `reps`, `lapses`, `state` | — |
+| `ReviewLog` | `flashcardId`, `reviewedAt`, `rating`, `responseMs`, `stateBefore` | base da retenção |
+| `Question` | `type`, `statement`, `alternatives[]`, `correctAnswer`, `explanation`, `alternativeNotes[]`, `origin` (oficial/terceiros/gerado/usuário), `examRef?` (ano, nº), `validationStatus`, `outdated?` + `outdatedNote` | 1–N QuestionAttempt |
+| `QuestionAttempt` | `questionId`, `answeredAt`, `answer`, `isCorrect`, `timeSpentMs`, `context` (treino/simulado/revisão) | — |
+| `Legislation` | `title`, `issuingAuthority`, `kind`, `publicationDate`, `sourceUrl`, `sourceFile`, `versionLabel`, `effectiveDate`, `status` | 1–N LegalProvision |
+| `LegalProvision` | `legislationId`, `parentId?`, `provisionType`, `identifier` (ex.: Art. 12, §2º), `text`, `versionLabel`, `relatedIds[]` | 1–N ProvisionVersion |
+| `ProvisionVersion` | `provisionId`, `text`, `versionLabel`, `changedAt`, `source`, `validatedByUser` | controle de alteração (RF-07) |
+| `ChangeNotice` | `entity`, `entityId`, `kind`, `oldValue`, `newValue`, `status` (pendente/validado) | sinaliza cartões/questões afetados |
+| `Simulation` | `config` (filtros, nº, tempo), `questionIds[]`, `startedAt`, `finishedAt`, `score`, `byDiscipline` | 1–N QuestionAttempt (context = simulado) |
+| `ErrorRecord` | `sourceType` (questão/flashcard), `sourceId`, `topicId`, `givenAnswer`, `correctAnswer`, `recurrence`, `notes`, `status` | alimenta revisão |
+| `Setting` / `BackupMeta` | preferências, limiares de domínio, data do último backup | — |
+
+`Mastery` não é tabela: é calculado a partir de `ReviewLog`, `QuestionAttempt`, `StudySession` e `ErrorRecord` (cache em memória).
+
+## Etapas de implementação (resumo — detalhamento em `implementation-plan.md`, Fase 2)
+
+| Etapa | Entrega | Critério de aceite principal |
+|---|---|---|
+| E0 | Esqueleto Vite/React/TS, Tailwind, rotas, navegação inferior/lateral, PWA instalável, CI de testes | App abre no desktop e instala no iPhone; Lighthouse PWA OK; testes rodam |
+| E1 | Camada de dados (Dexie + Zod) + **backup/restauração JSON** | Exportar → apagar → restaurar devolve dados idênticos; migração testada |
+| E2 | Importador da planilha (Mapeamento + Cronograma) + Biblioteca + Planejamento (semana/mês/lista/calendário, reprogramação) | 85 itens e 51 semanas importados; datas originais intactas após reprogramar |
+| E3 | Importador de resumos (DOCX → MD) + leitor com destaque/notas | 78 resumos legíveis no iPhone sem zoom; cada um mostra arquivo-fonte e data de extração |
+| E4 | Flashcards (criar/editar/8 tipos começando por P&R, cloze, V/F) + FSRS + sessões 5/10/15/20 min + validação de rascunhos | Próxima revisão calculada e persistida; sessão de 5 min funciona offline |
+| E5 | Dashboard + "Iniciar estudo de hoje" + cronômetro de sessão + horas semana/mês | Botão abre a sequência do dia (plano + cartões vencidos); horas somam corretamente |
+| E6 | Endurecimento iPhone + deploy + checklist real | Checklist do §12 da spec (parte MVP) aprovado no aparelho |
+| V2 | E7 questões (provas oficiais) · E8 caderno de erros · E9 legislação + memorização · E10 revisão inteligente · E11 estatísticas e domínio | ver `specs/acceptance-criteria.md` |
+| V3 | Simulados, simulados cumulativos, lacunas, priorização, relatórios, caderno ZP-19 | idem |
