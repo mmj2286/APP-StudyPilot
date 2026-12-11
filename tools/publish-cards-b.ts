@@ -20,7 +20,8 @@ const summaries = new Map(JSON.parse(readFileSync('tools/out/summaries.json', 'u
 const files = readdirSync('tools/out/cards-b').filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(`tools/out/cards-b/${f}`, 'utf8')) as File)
 
 const existing = new Map(readTable(dataDir, 'cards').map((r) => [r.id, r]))
-const untouched = (r: Row) => r.importedAt && r.updatedAt === r.importedAt
+// intocado = nunca mexido pelo usuário; arquivamento feito pela ferramenta (deletedAt === updatedAt, ainda rascunho) também conta
+const untouched = (r: Row) => !!r.importedAt && (r.updatedAt === r.importedAt || (!!r.deletedAt && r.deletedAt === r.updatedAt && r.validation === 'rascunho' && r.origin === 'gerado'))
 const strip = (r: Row) => canonicalStringify({ ...r, createdAt: 0, updatedAt: 0, importedAt: 0, deletedAt: 0 })
 let added = 0, updated = 0, kept = 0, archived = 0, oldArchived = 0
 const seen = new Set<string>()
@@ -53,7 +54,7 @@ for (const [id, r] of existing) {
   const isOld = id.startsWith('g-')
   if (r.deletedAt) continue
   if (flag === '--arquivar-antigos' && isOld) { existing.set(id, { ...r, deletedAt: now, updatedAt: now }); archivedIds.add(id); oldArchived++ }
-  else if (id.startsWith('b-') && inRun.has(sumId) && !seen.has(id) && untouched(r)) { existing.set(id, { ...r, deletedAt: now, updatedAt: now }); archivedIds.add(id); archived++ }
+  else if (id.startsWith('b-') && inRun.has(sumId) && !seen.has(id) && untouched(r)) { existing.set(id, { ...r, deletedAt: now, updatedAt: now, importedAt: now }); archivedIds.add(id); archived++ }
 }
 writeTable(dataDir, 'cards', [...existing.values()])
 if (archivedIds.size) {

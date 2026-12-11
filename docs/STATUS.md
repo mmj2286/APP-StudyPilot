@@ -82,5 +82,5 @@
 - [ ] Usuário: checklist no iPhone real.
 
 ## Cartões reescritos (TD-23)
-- [x] Lote 1 (11/12/2026): IV-4, IV-8/9/10/11, IV-2, IV-3, IV-12, IV-18, II-3/4/5/6/7 — 630 cartões; enxugado para 254 focados na prova (+ 32 já validados, mantidos).
+- [x] Lote 1 (11/12/2026): IV-4, IV-8/9/10/11, IV-2, IV-3, IV-12, IV-18, II-3/4/5/6/7 — 630 cartões; restaurado completo a pedido do usuário (624, sem conteúdo exclusivo da ZP-19).
 - [ ] Lotes seguintes na ordem do plano.
