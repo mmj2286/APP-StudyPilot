@@ -126,6 +126,15 @@
 - **PDFs originais (decisão do usuário: ficam só no PC):** nada de PDF no GitHub (1,13 GB, arquivo > 100 MB, direitos autorais). No Chrome/Edge do computador, a File System Access API dá acesso de leitura à pasta escolhida pelo usuário; o identificador da pasta fica na tabela local `device` (não sincroniza, não vai para backup) e o PDF abre numa aba via `blob:`. `extract_plan.py` resolve os PDFs citados na planilha e grava só os que existem (`bookFiles`).
 - **Desempenho da sincronização:** cache por arquivo (assinatura = quantidade + maior `updatedAt` + ids extremos) evita reserializar resumos/imagens a cada rodada.
 
+## TD-20 — Cartões, FSRS e rascunhos gerados (E4)
+
+- **Agendamento:** `ts-fsrs` (FSRS-6) com a retenção de Ajustes (padrão 0,90), *fuzz* ligado e passos curtos de aprendizagem (1 min, 10 min): cartão novo volta na mesma sessão até o primeiro acerto. Estado em `cardStates` (1 por cartão); cada resposta vira `reviewLogs` (histórico nunca apagado).
+- **Sessão:** fila = vencidos (mais atrasados primeiro, intercalando matérias) + novos até o limite diário (contado pelos logs do dia), na ordem do plano ativo. Sessão de 5/10/15/20 min termina quando o tempo acaba (o cartão em curso é concluído); modo 1 minuto = só vencidos, 60 s. Notas: Errei/Difícil/Bom/Fácil com o intervalo previsto em cada botão; dica mnemônica aparece depois de "Errei".
+- **Tipos no MVP:** P&R, lacuna (`{{resposta}}` no texto), V/F e número (resposta digitada opcional). Fonte obrigatória (item + seção do resumo).
+- **Rascunhos:** `tools/generate_cards.py` lê os resumos convertidos e cria rascunhos por regras simples — rótulo em negrito + ":" → P&R; número/prazo/percentual em negrito ou cor → lacuna de número; linhas com ★ ganham a etiqueta "mudança". No máximo 6 por seção, sem duplicatas. IDs estáveis (`g-<hash>`); `publish-cards.ts` preserva cartões validados, rejeitados ou editados e arquiva rascunhos que deixaram de ser gerados. Nada entra na revisão sem o usuário aprovar (✓/✎/✕).
+- **No app:** criar cartão a partir de um trecho destacado do resumo (lacuna pré-preenchida).
+- **Repositório:** cartões gravados em um arquivo por item (`sync/v1/cards/<item>.json`).
+
 ## Estrutura de diretórios proposta
 
 ```

@@ -9,6 +9,9 @@ import { db } from '../../data/db'
 import { sanitizeSummary } from '../../lib/sanitize'
 import { markText } from '../../lib/marks'
 import { OpenOriginal } from './OpenOriginal'
+import { CardEditor } from '../study/CardEditor'
+import { listCards, type TCard } from '../../data/cards'
+import { Layers } from 'lucide-react'
 import type { TBib } from '../../data/library'
 
 export function ReaderPage() {
@@ -25,6 +28,16 @@ export function ReaderPage() {
   const [cur, setCur] = useState(0)
   const [sel, setSel] = useState<{ sectionId: string; text: string } | null>(null)
   const [removing, setRemoving] = useState<TNote | null>(null)
+  const [newCard, setNewCard] = useState<{ sectionId: string; text: string } | null>(null)
+  const cards = useLiveQuery(async () => (await listCards()).filter((c) => c.summarySectionId?.startsWith(id + '#')), [id]) ?? []
+  const cardsBySection = useMemo(() => {
+    const m = new Map<string, TCard[]>()
+    for (const c of cards) {
+      const s = c.summarySectionId!.split('#')[1]!
+      m.set(s, [...(m.get(s) ?? []), c])
+    }
+    return m
+  }, [cards])
   const container = useRef<HTMLDivElement>(null)
 
   const read = useMemo(() => new Set(notes.filter((n) => n.kind === 'lida').map((n) => n.sectionId)), [notes])
@@ -150,7 +163,10 @@ export function ReaderPage() {
 
       <div ref={container} onClick={onBodyClick}>
         {summary.sections.map((s) => (
-          <SectionView key={s.id} summaryId={summary.id} section={s} assets={assets} notes={bySection.get(s.id) ?? []} isRead={read.has(s.id)} term={searchOpen ? term : ''} />
+          <div key={s.id}>
+            <SectionView summaryId={summary.id} section={s} assets={assets} notes={bySection.get(s.id) ?? []} isRead={read.has(s.id)} term={searchOpen ? term : ''} />
+            <SectionCards summaryId={summary.id} sectionId={s.id} cards={cardsBySection.get(s.id) ?? []} />
+          </div>
         ))}
       </div>
 
@@ -160,6 +176,11 @@ export function ReaderPage() {
             onClick={async () => { await addHighlight(summary.id, sel.sectionId, sel.text); document.getSelection()?.removeAllRanges(); setSel(null) }}
             className="flex min-h-[48px] items-center gap-2 rounded-full bg-navy px-5 text-[0.95rem] font-semibold text-paper shadow-lg">
             <Highlighter size={18} aria-hidden /> Destacar trecho
+          </button>
+          <button type="button" onMouseDown={(e) => e.preventDefault()}
+            onClick={() => { setNewCard(sel); document.getSelection()?.removeAllRanges(); setSel(null) }}
+            className="ml-2 flex min-h-[48px] items-center gap-2 rounded-full border border-navy bg-paper px-5 text-[0.95rem] font-semibold text-navy shadow-lg">
+            <Layers size={18} aria-hidden /> Criar cartão
           </button>
         </div>
       )}
@@ -184,10 +205,19 @@ export function ReaderPage() {
       {removing && (
         <Sheet title="Remover destaque?" onClose={() => setRemoving(null)}>
           <p className="rounded-xl bg-amber/10 p-3 text-sm">“{removing.highlight}”</p>
-          <button type="button" onClick={async () => { await removeNote(removing); setRemoving(null) }} className={`${btnPrimary} mt-4`}><Trash2 size={18} aria-hidden /> Remover</button>
-          <button type="button" onClick={() => setRemoving(null)} className={`${btnSecondary} mt-2`}>Manter</button>
+          <button type="button" onClick={() => { setNewCard({ sectionId: removing.sectionId ?? '', text: removing.highlight ?? '' }); setRemoving(null) }} className={`${btnPrimary} mt-4`}><Layers size={18} aria-hidden /> Criar cartão deste trecho</button>
+          <button type="button" onClick={async () => { await removeNote(removing); setRemoving(null) }} className={`${btnSecondary} mt-2`}><Trash2 size={18} aria-hidden /> Remover destaque</button>
+          <button type="button" onClick={() => setRemoving(null)} className="mt-2 min-h-[44px] w-full text-sm font-medium text-muted">Fechar</button>
         </Sheet>
       )}
+      {newCard && (() => {
+        const sec = summary.sections.find((x) => x.id === newCard.sectionId)
+        return (
+          <CardEditor title="Cartão a partir do trecho" onClose={() => setNewCard(null)}
+            initial={{ type: 'cloze', front: newCard.text, itemCode: summary.itemCode, summarySectionId: `${summary.id}#${newCard.sectionId}`, origin: 'usuario',
+              source: { itemCode: summary.itemCode, locator: `${summary.title} › ${sec?.title ?? ''}`.slice(0, 200), file: summary.sourceFile } }} />
+        )
+      })()}
     </Page>
   )
 }
@@ -260,3 +290,22 @@ const SectionView = memo(function SectionView({ summaryId, section, assets, note
     </section>
   )
 })
+
+/** Fim da seção: testar com os cartões dela (recuperação logo após ler) e rascunhos a validar. */
+function SectionCards({ summaryId, sectionId, cards }: { summaryId: string; sectionId: string; cards: TCard[] }) {
+  const ok = cards.filter((c) => c.validation === 'validado' && !c.suspended)
+  const drafts = cards.filter((c) => c.validation === 'rascunho')
+  if (!ok.length && !drafts.length) return null
+  return (
+    <div className="-mt-3 mb-5 flex flex-wrap gap-2">
+      {ok.length > 0 && (
+        <Link to={`/estudar/sessao?cartoes=${ok.map((c) => c.id).join(',')}&titulo=${encodeURIComponent('Testar esta seção')}`}
+          className="flex min-h-[44px] items-center gap-1.5 rounded-xl bg-navy px-3.5 text-sm font-semibold text-paper"><Layers size={17} aria-hidden /> Testar esta seção ({ok.length})</Link>
+      )}
+      {drafts.length > 0 && (
+        <Link to={`/estudar/validar?secao=${encodeURIComponent(summaryId + '#' + sectionId)}`}
+          className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-line bg-card px-3.5 text-sm font-medium text-navy">{drafts.length} rascunho{drafts.length > 1 ? 's' : ''} para validar</Link>
+      )}
+    </div>
+  )
+}

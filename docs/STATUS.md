@@ -10,7 +10,8 @@
 | E1.5 – Sincronização entre aparelhos | ✅ validada pelo usuário no iPhone e no PC (28 testes) | 10/12/2026 |
 | E2 – Planilha → Biblioteca e Plano | ✅ entregue (40 testes); dados gravados no repositório privado | 10/12/2026 |
 | E3 – Resumos e PDFs originais | ✅ entregue (45 testes) | 11/12/2026 |
-| E4 – Cartões e legislação | ⏳ próxima | — |
+| E4 – Cartões e FSRS | ✅ entregue (55 testes) | 11/12/2026 |
+| E5 – Hoje e sessão guiada | ⏳ próxima | — |
 
 ## E0 — verificação
 - [x] `npm test` (7 testes) e `npm run build` OK; service worker e manifest gerados.
@@ -56,3 +57,11 @@
 - [x] Ignorados (não citados na planilha; versões antigas): 15 - SFM, 4 - CAJATY, 3 - BTM, 13 - PUBLICACOES DHN, 14 - SAR.
 - [x] PDFs: 69 dos 85 itens com PDF encontrado na pasta (os demais: material a obter, itens "ver X-n" ou pasta inteira).
 - [x] Conferido em 430×932: leitura, sumário, busca, destaque, lida.
+
+## E4 — verificação
+- [x] FSRS (`ts-fsrs` 5, retenção de Ajustes, passos 1 min/10 min) com testes de referência; estado + log por resposta.
+- [x] Fila: vencidos intercalados por matéria + novos no limite diário, na ordem do plano; cartão errado volta na mesma sessão.
+- [x] Sessões 5/10/15/20 min, 1 minuto (só vencidos), testar seção; atalhos de teclado no PC (espaço, 1–4).
+- [x] 1.704 rascunhos gerados (1.052 lacunas, 652 P&R; 244 com ★) em 67 itens, gravados no repositório privado; validação ✓/✎/✕ por item na ordem do plano.
+- [x] Criar cartão a partir de trecho do resumo; "Testar esta seção"; "Revisão de 1 minuto" na tela Hoje.
+- [x] Conversor: títulos sem conteúdo unidos ao seguinte (805 seções).

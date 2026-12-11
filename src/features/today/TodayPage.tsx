@@ -40,13 +40,13 @@ export function TodayPage() {
           className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-paper px-4 py-4 text-base font-semibold text-navy disabled:opacity-60">
           <Play size={20} aria-hidden /> Iniciar estudo de hoje
         </button>
-        <p className="mt-2 text-xs opacity-80">Disponível quando o conteúdo for importado (etapas E2–E5).</p>
+        <p className="mt-2 text-xs opacity-80">A sessão guiada de 3 h chega na etapa E5. Por enquanto, use Estudar → Revisar agora.</p>
       </Card>
 
-      <button type="button" disabled
-        className="mb-6 flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-card px-4 py-3 text-sm font-medium text-navy disabled:opacity-60">
+      <Link to="/estudar/sessao?modo=1min"
+        className="mb-6 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-line bg-card px-4 py-3 text-sm font-medium text-navy">
         <Zap size={18} aria-hidden /> Revisão de 1 minuto
-      </button>
+      </Link>
 
       <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">Como o dia é organizado</h2>
       <ol className="space-y-2">

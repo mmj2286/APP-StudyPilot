@@ -41,11 +41,14 @@
 - [ ] Usuário: conferir leitura no iPhone e abrir um PDF no PC.
 
 ## E4 — Cartões e FSRS
-- [ ] Criar/editar cartões P&R, cloze, V/F e número; fonte obrigatória.
-- [ ] Fila de validação de rascunhos com ✓/✎/✕.
-- [ ] FSRS calcula e persiste a próxima revisão (testes com casos de referência do `ts-fsrs`).
-- [ ] Cartão novo repete na sessão até o 1º acerto; limite diário de novos respeitado.
-- [ ] Sessões de 5/10/15/20 min e modo 1 minuto funcionam offline.
+- [x] Criar/editar cartões P&R, cloze, V/F e número; fonte obrigatória.
+- [x] Fila de validação de rascunhos com ✓/✎/✕.
+- [x] FSRS calcula e persiste a próxima revisão (testes com casos de referência do `ts-fsrs`).
+- [x] Cartão novo repete na sessão até o 1º acerto; limite diário de novos respeitado.
+- [x] Sessões de 5/10/15/20 min e modo 1 minuto funcionam offline.
+- [x] Rascunhos gerados dos resumos chegam pela sincronização (sem passo do usuário); reimportação preserva o que foi validado/editado/rejeitado.
+- [x] Criar cartão a partir de um destaque no leitor; "Testar esta seção" com os cartões da seção.
+- [x] Botão "Revisão de 1 minuto" da tela Hoje funciona.
 
 ## E5 — Hoje e sessão guiada
 - [ ] "Iniciar estudo de hoje" monta os 4 blocos dentro de 3 h (ou tempo escolhido), com cronômetro e pausa.

@@ -7,6 +7,9 @@ import { StudyPage } from '../features/study/StudyPage'
 import { ProgressPage } from '../features/progress/ProgressPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { ReaderPage } from '../features/reader/ReaderPage'
+import { SessionPage } from '../features/study/SessionPage'
+import { ValidatePage } from '../features/study/ValidatePage'
+import { CardsPage } from '../features/study/CardsPage'
 
 export function AppRoutes() {
   return (
@@ -16,6 +19,9 @@ export function AppRoutes() {
         <Route path="plano" element={<PlanPage />} />
         <Route path="biblioteca" element={<LibraryPage />} />
         <Route path="estudar" element={<StudyPage />} />
+        <Route path="estudar/sessao" element={<SessionPage />} />
+        <Route path="estudar/validar" element={<ValidatePage />} />
+        <Route path="estudar/cartoes" element={<CardsPage />} />
         <Route path="progresso" element={<ProgressPage />} />
         <Route path="ajustes" element={<SettingsPage />} />
         <Route path="resumo/:id" element={<ReaderPage />} />

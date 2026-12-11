@@ -20,6 +20,7 @@ export function shardOf(table: TableName, row: Row): string {
       return (row.createdAt ?? '0000-00').slice(0, 7)
     case 'summaries':
     case 'summaryAssets':
+    case 'cards':
       return (row.itemCode ?? 'sem-item').replace(/[^A-Za-z0-9-]/g, '_')
     default:
       return 'all'

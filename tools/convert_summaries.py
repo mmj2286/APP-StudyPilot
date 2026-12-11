@@ -509,6 +509,14 @@ class Doc:
             title = s['title'] or ('Introdução' if n == 0 else f'Parte {n + 1}')
             words = len(text.split())
             result.append({'title': title[:160], 'level': s['level'], 'html': body_html, 'text': text, 'minutes': max(1, round(words / 120))})
+        # título sem conteúdo (ex.: "CAPÍTULO 2" seguido de "DOS PRÁTICOS") junta-se ao seguinte
+        merged = []
+        for sct in result:
+            if merged and not merged[-1]['text'] and 'data-asset' not in merged[-1]['html']:
+                prev = merged.pop()
+                sct = dict(sct, title=f"{prev['title']} — {sct['title']}"[:160], html=prev['html'] + sct['html'])
+            merged.append(sct)
+        result = merged
         if len(result) > 1 and result[0]['title'] == 'Introdução' and len(result[0]['text']) < 400:
             result[1]['html'] = result[0]['html'] + result[1]['html']
             result[1]['text'] = (result[0]['text'] + ' ' + result[1]['text']).strip()

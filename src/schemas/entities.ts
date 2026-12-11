@@ -102,7 +102,7 @@ export const Card = z.object({
 
 export const CardState = z.object({
   ...base, cardId: z.string(), due: z.string(), stability: z.number(), difficulty: z.number(),
-  elapsedDays: z.number(), scheduledDays: z.number(), reps: z.number(), lapses: z.number(),
+  elapsedDays: z.number(), scheduledDays: z.number(), reps: z.number(), lapses: z.number(), learningSteps: z.number().default(0),
   state: z.enum(['new', 'learning', 'review', 'relearning']), lastReview: z.string().optional(),
 })
 

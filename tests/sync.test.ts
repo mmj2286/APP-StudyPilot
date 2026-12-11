@@ -52,7 +52,7 @@ describe('sincronização entre aparelhos (E1.5)', () => {
     const dbA = useTestDb(A)
     await syncOnce(gh)
     expect((await dbA.cards.get('c1'))?.front).toBe('Pergunta do computador')
-    expect(gh.files()).toContain('sync/v1/cards/all.json')
+    expect(gh.files()).toContain('sync/v1/cards/VII-3.json')
   })
 
   it('conflito no mesmo registro: vale a alteração mais recente', async () => {
@@ -92,7 +92,8 @@ describe('sincronização entre aparelhos (E1.5)', () => {
   it('históricos ficam em arquivos por mês e resumos por item', () => {
     expect(shardOf('reviewLogs', { id: 'r', createdAt: '2027-03-10T00:00:00Z' })).toBe('2027-03')
     expect(shardOf('summaries', { id: 's', itemCode: 'VII-3' })).toBe('VII-3')
-    expect(shardOf('cards', { id: 'c' })).toBe('all')
+    expect(shardOf('cards', { id: 'c', itemCode: 'I-2' } as never)).toBe('I-2')
+    expect(shardOf('planItems', { id: 'p' })).toBe('all')
   })
 
   it('a chave de acesso fica só no aparelho: não vai para backup nem para o GitHub', async () => {
