@@ -51,9 +51,9 @@
 - [x] Botão "Revisão de 1 minuto" da tela Hoje funciona.
 
 ## E5 — Hoje e sessão guiada
-- [ ] "Iniciar estudo de hoje" monta os 4 blocos dentro de 3 h (ou tempo escolhido), com cronômetro e pausa.
-- [ ] Horas do dia/semana/mês e sequência de dias corretas (teste com sessões simuladas).
-- [ ] Dia perdido: oferece Recuperar/Empurrar/Dividir sem alterar o plano original.
+- [x] "Iniciar estudo de hoje" monta os 4 blocos dentro de 3 h (ou tempo escolhido), com cronômetro e pausa.
+- [x] Horas do dia/semana/mês e sequência de dias corretas (teste com sessões simuladas).
+- [x] Dia perdido: oferece Recuperar/Empurrar/Dividir sem alterar o plano original.
 
 ## E6 — iPhone e entrega do MVP
 - [ ] Checklist em aparelho real: instalar, offline, fechar/reabrir, reiniciar, restaurar backup do computador.

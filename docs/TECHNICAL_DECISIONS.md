@@ -135,6 +135,14 @@
 - **No app:** criar cartão a partir de um trecho destacado do resumo (lacuna pré-preenchida).
 - **Repositório:** cartões gravados em um arquivo por item (`sync/v1/cards/<item>.json`).
 
+## TD-21 — Sessão guiada do dia e progresso (E5)
+
+- **Blocos:** 3 h = Revisão 20 · Conteúdo 90 · Prática 40 · Fechamento 30 (learning-methods §5); 30 min/1 h/2 h têm cortes próprios; outros tempos, proporcional em múltiplos de 5 (`domain/day.ts`).
+- **Cronômetro:** estado da sessão guiada só no aparelho (localStorage), calculado por horários — continua certo ao abrir resumo/cartões ou fechar o app; pausa não conta. Barra fina no topo mostra o bloco e o tempo em qualquer tela. Cada bloco concluído (≥ 1 min) vira `StudySession`, que sincroniza; as horas do dia/semana/mês e a sequência vêm só dessas sessões.
+- **Cada bloco abre a tela certa:** Revisão → cartões vencidos; Conteúdo → resumo do item do dia (calculado pelo plano ativo) e "terminei o item"; Prática → cartões intercalados + validar rascunhos do item (questões na V2); Fechamento → refazer os erros do dia ou SMCP; Hora extra → adiantar rascunhos do próximo item.
+- **Dia perdido:** ontem era dia de estudo, havia conteúdo previsto e não houve sessão → Recuperar (sessão de hoje +1 h), Empurrar (reprograma a partir de hoje) ou Dividir (reprograma e soma ao conteúdo semanal o atraso ÷ semanas restantes, arredondado a 0,5 h). Tudo registrado no histórico do plano; o plano original não muda.
+- **Progresso (MVP):** horas hoje/semana/mês, 14 dias em barras, sequência, respostas em 7 dias, retenção real (Bom/Fácil em revisões de cartões maduros, 30 dias), cartões aprovados, seções lidas, itens concluídos.
+
 ## Estrutura de diretórios proposta
 
 ```

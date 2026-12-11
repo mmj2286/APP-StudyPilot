@@ -1,3 +1,4 @@
+import { GuidedBar } from '../features/today/GuidedBar'
 import { NavLink, Outlet } from 'react-router-dom'
 import { Settings } from 'lucide-react'
 import { sections } from './routes'
@@ -24,6 +25,7 @@ export function Layout() {
       </aside>
 
       <main className="safe-top flex-1 pb-24 md:pb-0">
+        <GuidedBar />
         {/* Ajustes no canto superior direito (celular e computador) */}
         <div className="flex justify-end px-5 pt-3 md:px-8 md:pt-4">
           <NavLink to="/ajustes" aria-label="Ajustes e backup" title="Ajustes e backup"

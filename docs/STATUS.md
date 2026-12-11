@@ -11,7 +11,8 @@
 | E2 – Planilha → Biblioteca e Plano | ✅ entregue (40 testes); dados gravados no repositório privado | 10/12/2026 |
 | E3 – Resumos e PDFs originais | ✅ entregue (45 testes) | 11/12/2026 |
 | E4 – Cartões e FSRS | ✅ entregue (55 testes) | 11/12/2026 |
-| E5 – Hoje e sessão guiada | ⏳ próxima | — |
+| E5 – Hoje e sessão guiada | ✅ entregue (60 testes) | 11/12/2026 |
+| E6 – iPhone e entrega do MVP | ⏳ próxima | — |
 
 ## E0 — verificação
 - [x] `npm test` (7 testes) e `npm run build` OK; service worker e manifest gerados.
@@ -65,3 +66,10 @@
 - [x] 1.704 rascunhos gerados (1.052 lacunas, 652 P&R; 244 com ★) em 67 itens, gravados no repositório privado; validação ✓/✎/✕ por item na ordem do plano.
 - [x] Criar cartão a partir de trecho do resumo; "Testar esta seção"; "Revisão de 1 minuto" na tela Hoje.
 - [x] Conversor: títulos sem conteúdo unidos ao seguinte (805 seções).
+
+## E5 — verificação
+- [x] "Iniciar estudo de hoje" com escolha de tempo (30 min/1 h/2 h/3 h), 4 blocos, cronômetro com pausa, concluir bloco, hora extra, encerrar; barra do cronômetro em todas as telas.
+- [x] Sessões gravadas por bloco; horas hoje/semana/mês e sequência testadas com sessões simuladas.
+- [x] Dia perdido: Recuperar/Empurrar/Dividir (teste da detecção e da diluição); plano original intacto.
+- [x] Hoje: item do dia pelo plano, até 3 alertas (backup, vencidos, rascunhos do item).
+- [x] Progresso básico com retenção real.
