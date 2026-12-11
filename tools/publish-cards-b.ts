@@ -31,7 +31,7 @@ for (const file of files) {
   if (!s) throw new Error(`Resumo inexistente: ${file.summaryId}`)
   for (const c of file.cards) {
     const sec = s.sections.find((x) => x.id === c.s)!
-    const item = c.item ?? file.item ?? s.itemCode
+    const item = c.item ?? file.item ?? s.itemCode ?? (s as unknown as { itemCodes: string[] }).itemCodes[0]!
     const id = 'b-' + createHash('sha1').update(`${s.id}|${c.s}|${c.f}`).digest('hex').slice(0, 14)
     seen.add(id)
     const back = c.t === 'cloze' ? [...c.f.matchAll(/\{\{(.+?)\}\}/g)].map((m) => m[1]).join(' · ') : c.b
