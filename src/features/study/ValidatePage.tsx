@@ -5,13 +5,14 @@ import { Check, Pencil, X } from 'lucide-react'
 import { Card, Page } from '../../ui/Page'
 import { field } from '../../ui/Sheet'
 import { listCards, planOrder, setValidation, type TCard } from '../../data/cards'
+import { listBibItems } from '../../data/library'
 import { CardBack, CardExtras, CardFront, TYPE_LABEL } from './CardView'
 import { CardEditor } from './CardEditor'
 
 /** Fila de validação de rascunhos (RF-05): ✓ aprovar · ✎ editar · ✕ rejeitar. */
 export function ValidatePage() {
   const [params, setParams] = useSearchParams()
-  const data = useLiveQuery(async () => ({ cards: await listCards(), order: await planOrder() }), [])
+  const data = useLiveQuery(async () => ({ cards: await listCards(), order: await planOrder(), titles: new Map((await listBibItems()).map((b) => [b.itemCode, b.title])) }), [])
   const [editing, setEditing] = useState<TCard | null>(null)
   const [done, setDone] = useState(0)
   const section = params.get('secao')
@@ -25,6 +26,7 @@ export function ValidatePage() {
   const item = params.get('item') ?? items[0]?.[0] ?? ''
   const list = drafts.filter((c) => (section ? c.summarySectionId === section : c.itemCode === item))
   const card = list[0]
+  const titleOf = (code: string) => data?.titles.get(code)
 
   async function act(v: 'validado' | 'rejeitado') {
     if (!card) return
@@ -39,11 +41,14 @@ export function ValidatePage() {
       ) : (
         <>
           {!section ? (
+            <>
             <label className="mb-3 block text-sm font-medium">Item (na ordem do plano)
               <select className={field} value={item} onChange={(e) => setParams({ item: e.target.value })}>
-                {items.map(([code, n]) => <option key={code} value={code}>{code} — {n} rascunho{n > 1 ? 's' : ''}</option>)}
+                {items.map(([code, n]) => <option key={code} value={code}>{code}{titleOf(code) ? ` · ${titleOf(code)}` : ''} — {n} rascunho{n > 1 ? 's' : ''}</option>)}
               </select>
             </label>
+            {titleOf(item) && <p className="-mt-1 mb-3 text-sm"><b>{item}</b> · {titleOf(item)}</p>}
+            </>
           ) : (
             <p className="mb-3 text-sm text-muted">Rascunhos de uma seção do resumo · <button type="button" className="font-medium text-navy underline" onClick={() => setParams({})}>ver todos</button></p>
           )}
@@ -51,6 +56,7 @@ export function ValidatePage() {
           {card ? (
             <>
               <Card className="p-5">
+                <p className="mb-1 text-sm font-semibold text-navy">{card.itemCode}{titleOf(card.itemCode) ? ` · ${titleOf(card.itemCode)}` : ''}</p>
                 <p className="mb-3 text-xs font-medium text-muted">{TYPE_LABEL[card.type]} · {card.source.locator}{card.tags.includes('mudança') && <span className="ml-2 font-semibold text-bad">★ mudança</span>}</p>
                 <CardFront card={card} />
                 <div className="mt-4 border-t border-line pt-4"><CardBack card={card} /><CardExtras card={card} /></div>
