@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Eye, Lightbulb, Pencil, PauseCircle, X } from 'lucide-react'
+import { Eye, Pencil, PauseCircle, X } from 'lucide-react'
 import { Page, Card } from '../../ui/Page'
 import { btnPrimary, btnSecondary, field } from '../../ui/Sheet'
 import { getCard, recordReview, sessionQueue, setSuspended, statesMap, type TCard, type TCardState } from '../../data/cards'
 import { previews, GRADE_LABEL, type Grade4 } from '../../domain/fsrs'
 import { requeue } from '../../domain/session'
 import { getSettings } from '../../data/settings'
-import { CardBack, CardFront } from './CardView'
+import { CardBack, CardExtras, CardFront } from './CardView'
 import { CardEditor } from './CardEditor'
 
 const GRADE_STYLE: Record<Grade4, string> = {
@@ -29,7 +29,7 @@ export function SessionPage() {
   const [queue, setQueue] = useState<string[] | null>(null)
   const [card, setCard] = useState<TCard | null>(null)
   const [state, setState] = useState<TCardState | undefined>()
-  const [phase, setPhase] = useState<'front' | 'back' | 'hint'>('front')
+  const [phase, setPhase] = useState<'front' | 'back'>('front')
   const [typed, setTyped] = useState('')
   const [showTyped, setShowTyped] = useState(false)
   const [tfChoice, setTfChoice] = useState<string | null>(null)
@@ -73,14 +73,8 @@ export function SessionPage() {
     if (!card || !queue) return
     const next = await recordReview(card.id, g, Date.now() - shownAt.current, sessionId.current, typed)
     setStats((s) => ({ done: s.done + 1, good: s.good + (g >= 3 ? 1 : 0) }))
-    if (g === 1 && card.mnemonic && phase !== 'hint') {
-      setPhase('hint')
-      pendingNext.current = requeue(queue, card.id, new Date(next.due), new Date())
-      return
-    }
     advance(requeue(queue, card.id, new Date(next.due), new Date()))
   }
-  const pendingNext = useRef<string[] | null>(null)
   function advance(q: string[]) {
     if (!q.length || (timeUp() && !cardIds)) {
       setEnded(true)
@@ -145,7 +139,7 @@ export function SessionPage() {
             ))}
           </div>
         )}
-        {phase === 'front' && (card.type === 'number' || card.type === 'qa' || card.type === 'cloze') && (
+        {phase === 'front' && (card.type === 'number' || card.type === 'qa' || card.type === 'cloze' || card.type === 'caso') && (
           showTyped ? (
             <input autoFocus className={`${field} mt-4`} value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Sua resposta" aria-label="Sua resposta"
               onKeyDown={(e) => e.key === 'Enter' && setPhase('back')} />
@@ -158,7 +152,7 @@ export function SessionPage() {
             {typed && <p className="mb-2 text-sm text-muted">Você respondeu: <b className="text-ink">{typed}</b></p>}
             {tfChoice && <p className={`mb-2 text-sm font-semibold ${tfChoice[0]!.toLowerCase() === card.back[0]!.toLowerCase() ? 'text-ok' : 'text-bad'}`}>Você marcou {tfChoice}.</p>}
             <CardBack card={card} />
-            {card.explanation && <p className="mt-2 text-sm text-muted">{card.explanation}</p>}
+            <CardExtras card={card} />
             {card.summarySectionId && (
               <Link to={`/resumo/${card.summarySectionId.split('#')[0]}?s=${card.summarySectionId.split('#')[1]}`} className="mt-3 inline-block text-sm font-medium text-navy underline">Ver no resumo</Link>
             )}
@@ -180,13 +174,6 @@ export function SessionPage() {
             ))}
           </div>
         </>
-      )}
-      {phase === 'hint' && (
-        <Card className="mt-4 border-amber/40 bg-amber/10 p-4">
-          <p className="flex items-center gap-2 font-semibold"><Lightbulb size={18} className="text-amber" aria-hidden /> Dica para lembrar</p>
-          <p className="mt-1 whitespace-pre-wrap">{card.mnemonic}</p>
-          <button type="button" onClick={() => advance(pendingNext.current ?? queue.slice(1))} className={`${btnPrimary} mt-3`}>Continuar</button>
-        </Card>
       )}
 
       <div className="mt-6 flex justify-center gap-4 text-sm">

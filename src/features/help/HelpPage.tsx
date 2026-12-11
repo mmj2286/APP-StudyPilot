@@ -11,6 +11,19 @@ const steps: { t: string; d: string }[] = [
   { t: '7. Segurança dos dados', d: 'Faça um backup de vez em quando (Ajustes → Exportar backup; no iPhone, salve no iCloud Drive). Restaurar guarda antes uma cópia automática.' },
 ]
 
+/** Técnicas usadas nos cartões (TD-24). */
+const techniques: { t: string; d: string }[] = [
+  { t: 'Lembrar antes de ver', d: 'Tente responder antes de virar, mesmo chutando. Tentar e errar, com a resposta logo em seguida, fixa mais do que só ler.' },
+  { t: 'Acertar de novo em dias diferentes', d: 'Um acerto não basta: o conteúdo só fica quando você acerta em várias sessões espaçadas. O FSRS marca essas voltas.' },
+  { t: 'Misturar assuntos parecidos', d: 'Os cartões de normas e regras vêm misturados e há cartões de contraste ("qual a diferença entre…"), porque a prova testa a distinção.' },
+  { t: 'Casos práticos', d: 'Cartões ⚖️ trazem uma situação como as da prova: identifique a regra, o órgão competente e a consequência.' },
+  { t: 'Esboçar e ver o esquema', d: 'Nos cartões ✏️, desenhe no papel antes de virar (luzes, escada, estrutura). Desenhar junta palavra, imagem e movimento e quase dobra a lembrança. O verso traz o esquema certo.' },
+  { t: 'Para lembrar (mnemônicos)', d: 'Siglas, frases e imagens absurdas para listas e números arbitrários. Leia a dica, imagine a cena por 3 segundos e só então dê a nota.' },
+]
+
+/** Palácio da memória fixo: um passeio pelo navio, da proa à popa. Mnemônicos de listas ordenadas usam estas estações. */
+export const SHIP_LOCI = ['Bulbo de proa', 'Escovém e âncora', 'Castelo (molinete)', 'Escotilhas de carga', 'Escada de prático no costado', 'Portaló', 'Acomodações', 'Passadiço (console)', 'Asa do passadiço', 'Mastro e luzes', 'Praça de máquinas', 'Leme e popa']
+
 /** Guia rápido de uso (E6). */
 export function HelpPage() {
   return (
@@ -22,6 +35,22 @@ export function HelpPage() {
             <p className="mt-1 text-sm text-muted">{s.d}</p>
           </Card>
         ))}
+      </div>
+      <h2 className="mb-2 mt-6 text-lg font-semibold">Como memorizar</h2>
+      <div className="space-y-3">
+        {techniques.map((s) => (
+          <Card key={s.t} className="p-4">
+            <p className="font-semibold">{s.t}</p>
+            <p className="mt-1 text-sm text-muted">{s.d}</p>
+          </Card>
+        ))}
+        <Card className="p-4">
+          <p className="font-semibold">Navio da memória</p>
+          <p className="mt-1 text-sm text-muted">Para listas em ordem, os mnemônicos usam sempre o mesmo caminho pelo navio. Decore as 12 estações uma vez; depois "coloque" cada item numa estação, com uma imagem marcante, e percorra o navio para lembrar.</p>
+          <ol className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
+            {SHIP_LOCI.map((l, i) => <li key={l}><b>{i + 1}.</b> {l}</li>)}
+          </ol>
+        </Card>
       </div>
       <Card className="mt-4 p-4 text-sm">
         <p className="font-semibold">Por que este método</p>

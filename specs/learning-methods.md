@@ -1,7 +1,7 @@
 # Métodos de aprendizagem e memorização — StudyPilot
 
 > Spec de fundamentação. Define **quais técnicas o app usa, como e por quê**, priorizando as de maior evidência.
-> Versão 1.0 · 10/12/2026
+> Versão 2.0 · 11/12/2026 (§7)
 
 ## 1. Evidência que orienta o produto
 
@@ -64,7 +64,34 @@
 
 O Cronograma original (planilha) é preservado; o plano ativo é uma **cópia rebaseada** para 04/01/2027 e 21 h/semana, mantendo a ordem e as horas de cada item.
 
+## 7. Versão 2 dos cartões (11/12/2026, TD-24) — memorizar tudo, com variedade
+
+Decisão do usuário: **cobrir todo o conteúdo que pode cair** (sem cortar por peso estimado), com cartões variados e técnicas de memorização. O conteúdo exclusivo da ZP-19 fica fora dos cartões (é da prova prático-oral).
+
+| Técnica | Evidência | Como entra no cartão |
+|---|---|---|
+| Recuperação antes de ver (pré-teste, erro gerado) | Tentar responder antes de estudar, mesmo errando, melhora a lembrança depois do feedback (Kornell, Hays & Bjork 2009; Richland, Kornell & Kao 2009) | Todo cartão pede resposta antes de virar; cartões novos também |
+| Reaprendizagem sucessiva | Acertar o mesmo item em várias sessões espaçadas (Rawson & Dunlosky) | FSRS + cartão errado volta na sessão |
+| Codificação dupla e desenho | Desenhar o conteúdo melhora muito a lembrança, sem depender da qualidade do desenho (Wammes, Meade & Fernandes 2016; Fernandes et al. 2018) | Tipo **desenho** (✏️ "esboce no papel antes de virar") + campo **visual** (esquema SVG no verso) |
+| Intercalação e contraste | Mais útil para categorias parecidas e fáceis de confundir (Brunmair & Richter 2019) | Cartões com etiqueta **contraste** ("qual a diferença…") e sessões intercaladas |
+| Aplicação em situação | Prova cobra casos práticos | Tipo **caso** (⚖️): situação original → regra, órgão competente, consequência |
+| Mnemônicos (siglas, frases, imagens, palavra-chave) | Úteis para listas e associações arbitrárias | Campo **Para lembrar**, mostrado sempre no verso (não só ao errar) |
+| Método de loci | Treino de algumas semanas produz memórias duráveis (Dresler et al. 2017; Wagner et al. 2021) | **Navio da memória**: 12 estações fixas (Guia → Como memorizar) para listas ordenadas |
+| Regras de formulação (Wozniak, 20 regras) | Informação mínima; evitar conjuntos; combater interferência | Listas viram vários **cloze sobrepostos** + uma pergunta-lista com mnemônico |
+| Elaboração ("por quê?") | Utilidade moderada (Dunlosky et al. 2013) | Campo **Por quê** no verso quando a regra tem razão de ser |
+
+Regras de redação da v2:
+1. Cada resumo tem: perguntas diretas, lacunas, V/F com pegadinhas da prova, números, **contrastes**, **casos** (≥ 1 por seção relevante) e **esboços** onde houver estrutura visual (luzes, escada, organogramas, linhas do tempo).
+2. Mnemônico só quando ajuda de verdade (listas, números, pares confundíveis); nunca forçado.
+3. Casos são situações **originais** — nenhuma questão de prova é copiada.
+4. Cartões que o usuário já validou não mudam de texto; só ganham dica, esquema e "por quê" se ainda não tiverem.
+
 ## Referências
 - Dunlosky, J.; Rawson, K. A.; Marsh, E. J.; Nathan, M. J.; Willingham, D. T. *Improving Students' Learning With Effective Learning Techniques*. Psychological Science in the Public Interest, 14(1), 4–58, 2013.
 - Rawson, K. A.; Dunlosky, J. Trabalhos sobre *successive relearning* (2011, 2013, 2022).
+- Kornell, Hays & Bjork (2009); Richland, Kornell & Kao (2009) — efeito do pré-teste.
+- Wammes, Meade & Fernandes (2016); Fernandes, Wammes & Meade (2018) — efeito do desenho.
+- Brunmair & Richter (2019) — meta-análise da intercalação.
+- Dresler et al. (2017); Wagner et al. (2021) — método de loci e memórias duráveis.
+- Wozniak, P. *Effective learning: Twenty rules of formulating knowledge* (SuperMemo, 1999).
 - Open Spaced Repetition — FSRS (algoritmo, benchmark e "optimal retention").

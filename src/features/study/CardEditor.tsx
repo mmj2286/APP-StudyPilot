@@ -44,7 +44,7 @@ export function CardEditor({ initial, onClose, onSaved, title }: { initial: Draf
     <Sheet title={title ?? (initial.id ? 'Editar cartão' : 'Novo cartão')} onClose={onClose}>
       <label className="block text-sm font-medium">Tipo
         <select className={field} value={f.type} onChange={set('type')}>
-          {(['qa', 'cloze', 'tf', 'number'] as const).map((t) => <option key={t} value={t}>{TYPE_LABEL[t]}</option>)}
+          {(['qa', 'cloze', 'tf', 'number', 'caso', 'desenho'] as const).map((t) => <option key={t} value={t}>{TYPE_LABEL[t]}</option>)}
         </select>
       </label>
       <label className="mt-3 block text-sm font-medium">{f.type === 'cloze' ? 'Texto com a lacuna' : f.type === 'tf' ? 'Afirmação' : 'Frente (pergunta)'}

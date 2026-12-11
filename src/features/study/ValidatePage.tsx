@@ -5,7 +5,7 @@ import { Check, Pencil, X } from 'lucide-react'
 import { Card, Page } from '../../ui/Page'
 import { field } from '../../ui/Sheet'
 import { listCards, planOrder, setValidation, type TCard } from '../../data/cards'
-import { CardBack, CardFront, TYPE_LABEL } from './CardView'
+import { CardBack, CardExtras, CardFront, TYPE_LABEL } from './CardView'
 import { CardEditor } from './CardEditor'
 
 /** Fila de validação de rascunhos (RF-05): ✓ aprovar · ✎ editar · ✕ rejeitar. */
@@ -53,7 +53,7 @@ export function ValidatePage() {
               <Card className="p-5">
                 <p className="mb-3 text-xs font-medium text-muted">{TYPE_LABEL[card.type]} · {card.source.locator}{card.tags.includes('mudança') && <span className="ml-2 font-semibold text-bad">★ mudança</span>}</p>
                 <CardFront card={card} />
-                <div className="mt-4 border-t border-line pt-4"><CardBack card={card} /></div>
+                <div className="mt-4 border-t border-line pt-4"><CardBack card={card} /><CardExtras card={card} /></div>
                 {card.summarySectionId && (
                   <Link to={`/resumo/${card.summarySectionId.split('#')[0]}?s=${card.summarySectionId.split('#')[1]}`} className="mt-3 inline-block text-sm font-medium text-navy underline">Ver no resumo</Link>
                 )}

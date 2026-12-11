@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto'
 import { canonicalStringify } from '../src/sync/canonical'
 import { readTable, writeTable, type Row } from './dataRepo'
 
-type B = { s: string; t: string; f: string; b: string; e?: string; m?: string; item?: string; tags?: string[] }
+type B = { s: string; t: string; f: string; b: string; e?: string; m?: string; v?: string; item?: string; tags?: string[] }
 type File = { summaryId: string; item?: string; cards: B[] }
 const [dataDir, flag] = process.argv.slice(2)
 if (!dataDir) { console.error('Uso: npx tsx tools/publish-cards-b.ts <pasta do repositório de dados> [--arquivar-antigos]'); process.exit(1) }
@@ -23,7 +23,7 @@ const existing = new Map(readTable(dataDir, 'cards').map((r) => [r.id, r]))
 // intocado = nunca mexido pelo usuário; arquivamento feito pela ferramenta (deletedAt === updatedAt, ainda rascunho) também conta
 const untouched = (r: Row) => !!r.importedAt && (r.updatedAt === r.importedAt || (!!r.deletedAt && r.deletedAt === r.updatedAt && r.validation === 'rascunho' && r.origin === 'gerado'))
 const strip = (r: Row) => canonicalStringify({ ...r, createdAt: 0, updatedAt: 0, importedAt: 0, deletedAt: 0 })
-let added = 0, updated = 0, kept = 0, archived = 0, oldArchived = 0
+let added = 0, updated = 0, kept = 0, enriched = 0, archived = 0, oldArchived = 0
 const seen = new Set<string>()
 const inRun = new Set(files.map((f) => f.summaryId))
 
@@ -38,14 +38,20 @@ for (const file of files) {
     const back = c.t === 'cloze' ? [...c.f.matchAll(/\{\{(.+?)\}\}/g)].map((m) => m[1]).join(' · ') : c.b
     const row: Row = {
       id, createdAt: now, updatedAt: now, importedAt: now, type: c.t, front: c.f.trim(), back: back.trim(), itemCode: item,
-      explanation: c.e?.trim() || (c.t === 'cloze' && c.b ? c.b.trim() : undefined), mnemonic: c.m?.trim() || undefined,
+      explanation: c.e?.trim() || (c.t === 'cloze' && c.b ? c.b.trim() : undefined), mnemonic: c.m?.trim() || undefined, visual: c.v?.trim() || undefined,
       summarySectionId: `${s.id}#${c.s}`, source: { itemCode: item, locator: `${s.title} › ${sec.title}`.slice(0, 200), file: s.sourceFile },
       origin: 'gerado', validation: 'rascunho', tags: ['reescrito', ...(c.tags ?? [])], suspended: false,
     }
     const old = existing.get(id)
     if (!old) { existing.set(id, row); added++ }
     else if (untouched(old)) { if (strip(old) !== strip(row) || old.deletedAt) { existing.set(id, { ...row, createdAt: old.createdAt }); updated++ } }
-    else kept++
+    else {
+      // cartão do usuário: nunca muda o texto; só acrescenta dica, esquema e "por quê" que ainda não tenha
+      const add: Partial<Row> = {}
+      for (const k of ['mnemonic', 'visual', 'explanation'] as const) if (!old[k] && row[k]) add[k] = row[k]
+      if (Object.keys(add).length) { existing.set(id, { ...old, ...add, updatedAt: now }); enriched++ }
+      kept++
+    }
   }
 }
 const archivedIds = new Set<string>()
@@ -66,4 +72,4 @@ if (archivedIds.size) {
     if (n) { writeTable(dataDir, table, out); console.log(`${table}: ${n} arquivados`) }
   }
 }
-console.log(`cartões reescritos: ${added} novos, ${updated} atualizados, ${kept} preservados, ${archived} arquivados; antigos arquivados: ${oldArchived}.`)
+console.log(`cartões reescritos: ${added} novos, ${updated} atualizados, ${kept} preservados (${enriched} com dica/esquema acrescentados), ${archived} arquivados; antigos arquivados: ${oldArchived}.`)

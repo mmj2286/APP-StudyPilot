@@ -4,6 +4,11 @@ const TAGS = ['p', 'br', 'strong', 'em', 'u', 's', 'sup', 'sub', 'span', 'mark',
 const ATTRS = ['style', 'class', 'colspan', 'rowspan', 'data-asset', 'width', 'height', 'alt']
 let hooked = false
 
+/** Limpa o SVG dos esquemas dos cartões: só desenho, sem scripts, links ou estilos externos. */
+export function sanitizeSvg(svg: string): string {
+  return DOMPurify.sanitize(svg, { USE_PROFILES: { svg: true }, FORBID_TAGS: ['a', 'image', 'use', 'foreignObject', 'style'], FORBID_ATTR: ['href', 'xlink:href'] })
+}
+
 /** Limpa o HTML dos resumos: só formatação simples; estilos só de cor. */
 export function sanitizeSummary(html: string): string {
   if (!hooked) {

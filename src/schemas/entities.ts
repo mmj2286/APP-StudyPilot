@@ -92,9 +92,11 @@ export const UserNote = z.object({
 
 export const Card = z.object({
   ...base,
-  type: z.enum(['qa', 'cloze', 'tf', 'number', 'match', 'sequence', 'image_occlusion']),
+  type: z.enum(['qa', 'cloze', 'tf', 'number', 'caso', 'desenho', 'match', 'sequence', 'image_occlusion']),
   front: z.string(), back: z.string(), clozeText: z.string().optional(), mediaId: z.string().optional(),
   mnemonic: z.string().optional(), explanation: z.string().optional(),
+  /** esquema visual (SVG simples, sanitizado na exibição) — codificação dupla */
+  visual: z.string().optional(),
   itemCode: z.string(), topicId: z.string().optional(), summarySectionId: z.string().optional(),
   source: Source, origin: z.enum(['usuario', 'gerado', 'importado']),
   validation: z.enum(['rascunho', 'validado', 'rejeitado']), tags: z.array(z.string()).default([]), suspended: z.boolean().default(false),

@@ -154,7 +154,7 @@
 
 - Os rascunhos automáticos da 1ª geração (TD-20) eram literais e cheios de abreviaturas. Decisão do usuário: reescrever **todos** os cartões, item a item, na ordem do plano; os testes do usuário (aprovados/rejeitados) foram descartados.
 - Processo: `tools/dump_sections.py` mostra o resumo por seção → o Claude escreve os cartões em `tools/out/cards-b/<resumo>[.pN].json` ({s, t, f, b, e?, item?, tags?}) → `tools/lint_cards_b.py` barra abreviaturas (p/, c/, qdo, emb, máx…), seções inexistentes, V/F sem resposta e textos longos → `tools/publish-cards-b.ts` publica (IDs `b-<hash>`, etiqueta "reescrito"; preserva o que o usuário editou; lotes não apagam lotes anteriores; `--arquivar-antigos` arquiva os `g-*`, seus estados e respostas).
-- **Foco na prova (11/12/2026, pedido do usuário):** a quantidade de cartões segue o peso real das provas escritas oficiais (2008, 2011, 2012 — análise feita fora do repositório; nenhuma questão é copiada). Peso médio por disciplina: III ≈ 37 %, I ≈ 19 %, II ≈ 16 %, IV (legislação) ≈ 13 %, V ≈ 4 %, VI ≈ 2 %. Nas normas, a prova cobra casos práticos sobre competências (quem faz o quê), definições e classificações, obrigações e dispensas, e números centrais; detalhes administrativos (prazos internos, equipamentos, processo seletivo) ficam de fora. O conjunto completo fica guardado em `tools/out/cards-b-full/` (ignorado pelo git); cartões já validados pelo usuário nunca são arquivados.
+- **Foco por peso (revertido em 11/12/2026):** cortar cartões pelo peso das provas antigas foi desfeito a pedido do usuário — a distribuição do próximo PSCPP é incerta. O conjunto completo voltou (sem conteúdo exclusivo da ZP-19).
 - Regras de escrita: pergunta autoexplicativa com a norma/obra no início; sem abreviaturas (siglas por extenso na 1ª vez em cada cartão); uma informação por cartão; números com unidade e condição; V/F para pegadinhas; só o que está no resumo.
 - Respostas de revisão arquivadas (`deletedAt`) deixam de contar nas estatísticas.
 
@@ -229,3 +229,12 @@ Todas as entidades têm `id` (UUID), `createdAt`, `updatedAt`, `deletedAt?`.
 | E6 | Endurecimento iPhone + deploy + checklist real | Checklist do §12 da spec (parte MVP) aprovado no aparelho |
 | V2 | E7 questões (provas oficiais) · E8 caderno de erros · E9 legislação + memorização · E10 revisão inteligente · E11 estatísticas e domínio | ver `specs/acceptance-criteria.md` |
 | V3 | Simulados, simulados cumulativos, lacunas, priorização, relatórios, caderno ZP-19 | idem |
+
+## TD-24 — Cartões v2: técnicas de memorização (11/12/2026)
+
+- Contexto: o usuário quer memorizar todo o conteúdo, com cartões variados e técnicas avançadas (ver `specs/learning-methods.md` §7).
+- Decisão: dois tipos novos — `caso` (situação prática, resposta digitável) e `desenho` (esboçar antes de virar) — e o campo `visual` (SVG simples). O mnemônico ("Para lembrar"), o esquema e o "Por quê" aparecem sempre no verso (`CardExtras`); a etapa separada de dica após erro saiu.
+- Segurança: o SVG passa por DOMPurify (perfil SVG, sem script, link, `use`, `image`, `foreignObject` e `style`); o lint recusa SVG inválido, com script/link ou acima de 8 KB.
+- Compatibilidade: campos novos são opcionais no Zod; dados antigos continuam válidos na sincronização.
+- Publicação: `publish-cards-b` acrescenta dica/esquema/"por quê" aos cartões já validados pelo usuário só quando o campo está vazio, sem mudar o texto; cartões arquivados pela própria ferramenta voltam quando reaparecem nos arquivos.
+- Navio da memória: 12 estações fixas (`SHIP_LOCI` no Guia) usadas pelos mnemônicos de listas ordenadas.

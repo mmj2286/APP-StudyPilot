@@ -83,4 +83,5 @@
 
 ## Cartões reescritos (TD-23)
 - [x] Lote 1 (11/12/2026): IV-4, IV-8/9/10/11, IV-2, IV-3, IV-12, IV-18, II-3/4/5/6/7 — 630 cartões; restaurado completo a pedido do usuário (624, sem conteúdo exclusivo da ZP-19).
-- [ ] Lotes seguintes na ordem do plano.
+- [x] Cartões v2 (TD-24): tipos caso/desenho, esquema SVG, "Para lembrar" sempre no verso, Navio da memória no Guia. Piloto: NORMAM-302 (54 → 70 cartões, com casos, contrastes, esboços e mnemônicos).
+- [ ] Aplicar a v2 ao restante do lote 1 e seguir com os lotes seguintes na ordem do plano.
