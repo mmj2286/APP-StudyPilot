@@ -86,4 +86,5 @@
 - [x] Cartões v2 (TD-24): tipos caso/desenho, esquema SVG, "Para lembrar" sempre no verso, Navio da memória no Guia. Piloto: NORMAM-302 (54 → 70 cartões, com casos, contrastes, esboços e mnemônicos).
 - [x] Validar rascunhos mostra o título do conteúdo ao lado do item (0.8.1).
 - [x] Lote 1 inteiro na v2 (11/12/2026): 755 cartões — casos práticos, contrastes, 17 esquemas para esboçar e mnemônicos; 46 cartões já validados ganharam dica/esquema sem mudar o texto.
-- [ ] Lote 2 em diante, na ordem do plano, já no formato v2.
+- [x] Lote 2 (11/12/2026): PNA (354), COLREG/RIPEAM + NORMAM-202 cap. 11 (169), NORMAM-601 com IALA B (147) — 670 cartões v2.
+- [ ] Lote 3 em diante, na ordem do plano.
