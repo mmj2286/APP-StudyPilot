@@ -25,6 +25,19 @@ export function validateRemote(table: TableName, text: string): SyncRow[] {
   })
 }
 
+export async function mapLimit<T, R>(items: T[], limit: number, fn: (x: T) => Promise<R>): Promise<R[]> {
+  const out: R[] = new Array(items.length)
+  let next = 0
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++
+      out[i] = await fn(items[i]!)
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker))
+  return out
+}
+
 export type SyncResult = { pulled: number; pushedFiles: number; commit?: string }
 
 /** Enquanto aplica dados vindos do GitHub, as alterações não disparam novo envio. */
@@ -109,14 +122,16 @@ export async function syncOnce(remote: RemoteStore, now = () => new Date().toISO
     // 1) Receber
     if (!force) {
       const byTable = new Map<TableName, SyncRow[]>()
-      for (const e of remoteEntries) {
-        if (seen[e.path] === e.sha) continue
+      // baixa até 8 arquivos ao mesmo tempo (a 1ª sincronização de um aparelho traz ~150 arquivos)
+      const pending = remoteEntries.filter((e) => seen[e.path] !== e.sha)
+      const texts = await mapLimit(pending, 8, (e) => remote.readBlob(e.sha))
+      pending.forEach((e, k) => {
         const parsed = parseShardPath(e.path)!
-        const rows = validateRemote(parsed.table, await remote.readBlob(e.sha))
+        const rows = validateRemote(parsed.table, texts[k]!)
         const list = byTable.get(parsed.table) ?? []
         list.push(...rows)
         byTable.set(parsed.table, list)
-      }
+      })
       if (byTable.size) {
         syncState.applyingRemote = true
         try {

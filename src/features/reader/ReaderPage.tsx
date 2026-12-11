@@ -14,7 +14,7 @@ import type { TBib } from '../../data/library'
 export function ReaderPage() {
   const { id = '' } = useParams()
   const [params] = useSearchParams()
-  const summary = useLiveQuery(() => getSummary(id), [id])
+  const summary = useLiveQuery(async () => (await getSummary(id)) ?? null, [id])
   const assets = useLiveQuery(() => (summary ? getAssets(summary.assetIds) : Promise.resolve(new Map<string, TAsset>())), [summary?.id, summary?.updatedAt])
   const notes = useLiveQuery(() => notesFor(id), [id]) ?? []
   const items = useLiveQuery(async () => (summary ? ((await db.bibItems.where('itemCode').anyOf(summary.itemCodes.length ? summary.itemCodes : [summary.itemCode]).toArray()) as TBib[]) : []), [summary?.id])
