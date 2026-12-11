@@ -129,7 +129,7 @@ export function ReaderPage() {
         {(summary.itemCodes.length ? summary.itemCodes : [summary.itemCode]).join(', ')} · {total} seções · ~{minutes} min de leitura
       </p>
 
-      <div className="sticky top-0 z-20 -mx-5 mb-4 border-b border-line bg-paper/95 px-5 py-2 backdrop-blur md:-mx-8 md:px-8">
+      <div className="sticky-under-bar sticky z-20 -mx-5 mb-4 border-b border-line bg-paper/95 px-5 py-2 backdrop-blur md:-mx-8 md:px-8">
         <div className="flex items-center gap-2">
           <div className="min-w-0 flex-1">
             <div className="h-2 overflow-hidden rounded-full bg-line" aria-hidden><div className="h-full bg-ok transition-all" style={{ width: `${total ? (done / total) * 100 : 0}%` }} /></div>

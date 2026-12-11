@@ -12,7 +12,8 @@
 | E3 – Resumos e PDFs originais | ✅ entregue (45 testes) | 11/12/2026 |
 | E4 – Cartões e FSRS | ✅ entregue (55 testes) | 11/12/2026 |
 | E5 – Hoje e sessão guiada | ✅ entregue (60 testes) | 11/12/2026 |
-| E6 – iPhone e entrega do MVP | ⏳ próxima | — |
+| E6 – iPhone e entrega do MVP | ✅ entregue (60 testes + 6 fluxos WebKit); falta o checklist no aparelho | 11/12/2026 |
+| V2 – questões, erros, legislação, revisão inteligente, domínio | ⏳ depois do MVP | — |
 
 ## E0 — verificação
 - [x] `npm test` (7 testes) e `npm run build` OK; service worker e manifest gerados.
@@ -73,3 +74,9 @@
 - [x] Dia perdido: Recuperar/Empurrar/Dividir (teste da detecção e da diluição); plano original intacto.
 - [x] Hoje: item do dia pelo plano, até 3 alertas (backup, vencidos, rascunhos do item).
 - [x] Progresso básico com retenção real.
+
+## E6 — verificação
+- [x] Playwright F-01…F-06 passam localmente (Chrome 430×932) e no CI (WebKit / iPhone 14 Pro Max) antes do deploy.
+- [x] Ajustes de iPhone (zoom em campos, toque, barras fixas), boas-vindas, guia rápido.
+- [x] README completo; `docs/IPHONE_CHECKLIST.md`.
+- [ ] Usuário: checklist no iPhone real.

@@ -11,6 +11,7 @@ import { SessionPage } from '../features/study/SessionPage'
 import { ValidatePage } from '../features/study/ValidatePage'
 import { CardsPage } from '../features/study/CardsPage'
 import { GuidedPage } from '../features/today/GuidedPage'
+import { HelpPage } from '../features/help/HelpPage'
 
 export function AppRoutes() {
   return (
@@ -24,6 +25,7 @@ export function AppRoutes() {
         <Route path="estudar/validar" element={<ValidatePage />} />
         <Route path="estudar/cartoes" element={<CardsPage />} />
         <Route path="hoje/sessao" element={<GuidedPage />} />
+        <Route path="ajuda" element={<HelpPage />} />
         <Route path="progresso" element={<ProgressPage />} />
         <Route path="ajustes" element={<SettingsPage />} />
         <Route path="resumo/:id" element={<ReaderPage />} />

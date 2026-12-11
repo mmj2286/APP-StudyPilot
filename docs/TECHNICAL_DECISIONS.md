@@ -143,6 +143,13 @@
 - **Dia perdido:** ontem era dia de estudo, havia conteúdo previsto e não houve sessão → Recuperar (sessão de hoje +1 h), Empurrar (reprograma a partir de hoje) ou Dividir (reprograma e soma ao conteúdo semanal o atraso ÷ semanas restantes, arredondado a 0,5 h). Tudo registrado no histórico do plano; o plano original não muda.
 - **Progresso (MVP):** horas hoje/semana/mês, 14 dias em barras, sequência, respostas em 7 dias, retenção real (Bom/Fácil em revisões de cartões maduros, 30 dias), cartões aprovados, seções lidas, itens concluídos.
 
+## TD-22 — Entrega do MVP: testes ponta a ponta e ajustes para o iPhone (E6)
+
+- **Playwright** com o perfil "iPhone 14 Pro Max" (WebKit, 430×932) cobre F-01 a F-06 com dados **fictícios** (`tests-e2e/fixtures/backup.json`, gerado por `make-fixture.ts`). Roda no GitHub Actions antes de publicar (o deploy depende dele). No ambiente de desenvolvimento sem WebKit, `PW_CHROME` usa o Chrome instalado.
+- **iPhone:** campos com 16 px no celular (o Safari dá zoom em fontes menores), `touch-action: manipulation`, `text-size-adjust`, barra do leitor posicionada abaixo da barra do cronômetro (`--guided-h`).
+- **Primeiro uso:** sem dados e sem sincronização, a tela Hoje mostra boas-vindas em 3 passos; guia rápido em `/ajuda` (link em Ajustes).
+- **Checklist manual** do aparelho em `docs/IPHONE_CHECKLIST.md` (instalação, offline, reabrir, reiniciar, backup/restauração).
+
 ## Estrutura de diretórios proposta
 
 ```

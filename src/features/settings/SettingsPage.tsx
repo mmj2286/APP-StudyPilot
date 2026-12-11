@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Download, History, ShieldCheck, Upload } from 'lucide-react'
@@ -67,6 +68,8 @@ export function SettingsPage() {
       {msg && (
         <p role="status" className={`mb-4 rounded-xl px-4 py-3 text-sm ${msg.kind === 'ok' ? 'bg-navy-soft text-navy' : 'bg-red-50 text-bad'}`}>{msg.text}</p>
       )}
+
+      <Link to="/ajuda" className="mb-5 flex min-h-[48px] items-center justify-between rounded-2xl border border-line bg-card px-4 text-sm font-medium text-navy">Guia rápido de uso <span aria-hidden>›</span></Link>
 
       <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">Sincronização</h2>
       <SyncCard />

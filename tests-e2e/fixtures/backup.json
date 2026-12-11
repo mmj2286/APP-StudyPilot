@@ -1,0 +1,302 @@
+{
+ "app": "studypilot",
+ "kind": "backup",
+ "schemaVersion": 3,
+ "exportedAt": "2026-12-01T10:00:00.000Z",
+ "tables": {
+  "disciplines": [
+   {
+    "id": "disc-I",
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z",
+    "importedAt": "2026-12-01T10:00:00.000Z",
+    "code": "I",
+    "name": "Matéria Exemplo",
+    "order": 1
+   }
+  ],
+  "bibItems": [
+   {
+    "id": "bib-I-1",
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z",
+    "importedAt": "2026-12-01T10:00:00.000Z",
+    "itemCode": "I-1",
+    "disciplineCode": "I",
+    "title": "AUTOR – Livro Fictício",
+    "type": "livro",
+    "chaptersRequired": "Cap. 1",
+    "bookFiles": [],
+    "summaryFiles": [
+     "01_X/resumos/ficticio.docx"
+    ],
+    "priority": "Alta",
+    "editalVersion": "2026",
+    "order": 10,
+    "status": "nao_iniciado"
+   },
+   {
+    "id": "bib-I-2",
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z",
+    "importedAt": "2026-12-01T10:00:00.000Z",
+    "itemCode": "I-2",
+    "disciplineCode": "I",
+    "title": "NORMA-000 Fictícia",
+    "type": "livro",
+    "bookFiles": [],
+    "summaryFiles": [],
+    "editalVersion": "2026",
+    "order": 20,
+    "status": "nao_iniciado",
+    "materialStatus": "● Falta",
+    "howToGet": "Comprar"
+   }
+  ],
+  "planVersions": [
+   {
+    "id": "plan-original",
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z",
+    "importedAt": "2026-12-01T10:00:00.000Z",
+    "kind": "original",
+    "startDate": "2026-11-16",
+    "weeklyHours": 15,
+    "createdFrom": "ficticio.xlsx",
+    "notes": "Cronograma da planilha, guardado como veio.",
+    "milestones": [],
+    "history": []
+   },
+   {
+    "id": "plan-ativo",
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z",
+    "importedAt": "2026-12-01T10:00:00.000Z",
+    "kind": "ativo",
+    "startDate": "2027-01-04",
+    "weeklyHours": 21,
+    "contentHoursPerWeek": 12,
+    "createdFrom": "plan-original",
+    "finalReviewStart": "2027-10-25",
+    "endDate": "2027-11-07",
+    "notes": "Cópia do Cronograma rebaseada para 04/01/2027: 12 h/semana de conteúdo novo (dos 21 h), mesma ordem e horas por item.",
+    "milestones": [],
+    "history": [
+     {
+      "at": "2026-12-01T10:00:00.000Z",
+      "text": "Plano criado a partir da planilha."
+     }
+    ]
+   }
+  ],
+  "planWeeks": [
+   {
+    "id": "orig-w01",
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z",
+    "importedAt": "2026-12-01T10:00:00.000Z",
+    "planVersionId": "plan-original",
+    "weekNumber": 1,
+    "start": "2026-11-16",
+    "end": "2026-11-22",
+    "phase": "1",
+    "originalText": "I-1 AUTOR (10h); I-2 NORMA (2h)",
+    "hoursContent": 12,
+    "hoursEnglish": 2,
+    "hoursReview": 2
+   }
+  ],
+  "planItems": [
+   {
+    "id": "orig-w01-01",
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z",
+    "importedAt": "2026-12-01T10:00:00.000Z",
+    "planVersionId": "plan-original",
+    "weekId": "orig-w01",
+    "itemCode": "I-1",
+    "title": "AUTOR",
+    "activityType": "leitura",
+    "plannedDate": "2026-11-16",
+    "estimatedMin": 600,
+    "actualMin": 0,
+    "status": "nao_iniciado",
+    "order": 1
+   },
+   {
+    "id": "orig-w01-02",
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z",
+    "importedAt": "2026-12-01T10:00:00.000Z",
+    "planVersionId": "plan-original",
+    "weekId": "orig-w01",
+    "itemCode": "I-2",
+    "title": "NORMA",
+    "activityType": "leitura",
+    "plannedDate": "2026-11-16",
+    "estimatedMin": 120,
+    "actualMin": 0,
+    "status": "nao_iniciado",
+    "order": 2
+   },
+   {
+    "id": "ativo-I-1",
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z",
+    "importedAt": "2026-12-01T10:00:00.000Z",
+    "planVersionId": "plan-ativo",
+    "itemCode": "I-1",
+    "title": "AUTOR",
+    "activityType": "leitura",
+    "plannedDate": "2027-01-04",
+    "estimatedMin": 600,
+    "actualMin": 0,
+    "status": "nao_iniciado",
+    "order": 10
+   },
+   {
+    "id": "ativo-I-2",
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z",
+    "importedAt": "2026-12-01T10:00:00.000Z",
+    "planVersionId": "plan-ativo",
+    "itemCode": "I-2",
+    "title": "NORMA",
+    "activityType": "leitura",
+    "plannedDate": "2027-01-04",
+    "estimatedMin": 120,
+    "actualMin": 0,
+    "status": "nao_iniciado",
+    "order": 20
+   }
+  ],
+  "summaries": [
+   {
+    "id": "sum-ficticio",
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z",
+    "itemCode": "I-1",
+    "itemCodes": [
+     "I-1"
+    ],
+    "title": "Livro Fictício",
+    "assetIds": [],
+    "sourceFile": "01_X/resumos/ficticio.docx",
+    "sourceHash": "x",
+    "extractedAt": "2026-12-01T10:00:00.000Z",
+    "packVersion": "e2e",
+    "sections": [
+     {
+      "id": "s01",
+      "title": "SEÇÃO A",
+      "level": 1,
+      "minutes": 1,
+      "text": "O prazo fictício é de 30 dias.",
+      "html": "<p>O prazo fictício é de <strong><span style=\"color:#FF0000\">30 dias</span></strong>.</p>"
+     },
+     {
+      "id": "s02",
+      "title": "SEÇÃO B",
+      "level": 1,
+      "minutes": 1,
+      "text": "Outra informação de teste.",
+      "html": "<p>Outra informação de teste.</p>"
+     }
+    ]
+   }
+  ],
+  "cards": [
+   {
+    "id": "c-due",
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z",
+    "type": "qa",
+    "front": "Pergunta vencida?",
+    "back": "Resposta vencida",
+    "itemCode": "I-1",
+    "source": {
+     "itemCode": "I-1",
+     "locator": "Livro Fictício › Seção A",
+     "file": "01_X/resumos/ficticio.docx"
+    },
+    "origin": "usuario",
+    "validation": "validado",
+    "tags": [],
+    "suspended": false
+   },
+   {
+    "id": "c-new",
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z",
+    "type": "cloze",
+    "front": "O prazo é de {{30 dias}}",
+    "back": "30 dias",
+    "itemCode": "I-1",
+    "source": {
+     "itemCode": "I-1",
+     "locator": "Livro Fictício › Seção A",
+     "file": "01_X/resumos/ficticio.docx"
+    },
+    "summarySectionId": "sum-ficticio#s01",
+    "origin": "usuario",
+    "validation": "validado",
+    "tags": [],
+    "suspended": false
+   },
+   {
+    "id": "c-draft1",
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z",
+    "type": "qa",
+    "front": "Rascunho um?",
+    "back": "R1",
+    "itemCode": "I-1",
+    "source": {
+     "itemCode": "I-1",
+     "locator": "Livro Fictício › Seção A",
+     "file": "01_X/resumos/ficticio.docx"
+    },
+    "origin": "gerado",
+    "validation": "rascunho",
+    "tags": [],
+    "suspended": false
+   },
+   {
+    "id": "c-draft2",
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z",
+    "type": "qa",
+    "front": "Rascunho dois?",
+    "back": "R2",
+    "itemCode": "I-1",
+    "source": {
+     "itemCode": "I-1",
+     "locator": "Livro Fictício › Seção A",
+     "file": "01_X/resumos/ficticio.docx"
+    },
+    "origin": "gerado",
+    "validation": "rascunho",
+    "tags": [],
+    "suspended": false
+   }
+  ],
+  "cardStates": [
+   {
+    "id": "st-c-due",
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z",
+    "cardId": "c-due",
+    "due": "2026-12-02T10:00:00.000Z",
+    "stability": 3,
+    "difficulty": 5,
+    "elapsedDays": 0,
+    "scheduledDays": 3,
+    "reps": 2,
+    "lapses": 0,
+    "learningSteps": 0,
+    "state": "review",
+    "lastReview": "2026-11-29T10:00:00.000Z"
+   }
+  ]
+ }
+}

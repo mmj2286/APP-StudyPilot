@@ -25,6 +25,14 @@ body {
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
 }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* iPhone: campos com menos de 16 px fazem o Safari dar zoom ao tocar (E6) */
+@media (max-width: 767px) {
+  input, select, textarea { font-size: 16px !important; }
+}
+button, a, [role="button"], input, select, textarea, label { touch-action: manipulation; }
+:root { --guided-h: 0px; }
+.sticky-under-bar { top: var(--guided-h); }
 .safe-top { padding-top: env(safe-area-inset-top); }
 .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
 

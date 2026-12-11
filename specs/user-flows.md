@@ -3,8 +3,8 @@
 > Versão 1.0 · 10/12/2026
 
 ## F-01 Primeiro uso (computador)
-1. Abre o site → tela de boas-vindas em 3 passos: (1) importar pacote de conteúdo, (2) confirmar início 04/01/2027 e 3 h/dia, (3) fazer o primeiro backup.
-2. O app mostra o resumo do que entrou (85 itens, 51 semanas, N resumos, N cartões-rascunho).
+1. Abre o site → cartão de boas-vindas na tela Hoje: (1) ligar a sincronização (ou restaurar um backup), (2) conferir início 04/01/2027 e horas por dia, (3) instalar no iPhone. *(Atualizado na E6: o conteúdo chega pela sincronização — TD-18.)*
+2. A Biblioteca, o Plano, os resumos e os rascunhos aparecem após a primeira sincronização.
 
 ## F-02 Instalar no iPhone e levar os dados
 1. No computador: **Exportar backup** → salvar no iCloud Drive.

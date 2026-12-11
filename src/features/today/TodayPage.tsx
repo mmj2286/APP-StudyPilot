@@ -14,6 +14,8 @@ import { listSessions } from '../../data/sessions'
 import { studyCounts, listCards } from '../../data/cards'
 import { changePlan } from '../../data/plan'
 import { blockElapsedSec, fmtClock, startGuided, useGuided } from '../../lib/guided'
+import { getDevice } from '../../data/device'
+import { db } from '../../data/db'
 
 const CHOICES = [30, 60, 120, 180]
 const dismissKey = (d: string) => `studypilot.perdido.${d}`
@@ -31,9 +33,9 @@ export function TodayPage() {
   const guided = useGuided()
   const { plan, schedule, studyDays } = usePlan()
   const data = useLiveQuery(async () => {
-    const [meta, settings, n, sessions, counts, cards] = await Promise.all([getMeta(), getSettings(), countStudyRecords(), listSessions(), studyCounts(), listCards()])
+    const [meta, settings, n, sessions, counts, cards, device, bibCount] = await Promise.all([getMeta(), getSettings(), countStudyRecords(), listSessions(), studyCounts(), listCards(), getDevice(), db.bibItems.count()])
     return {
-      settings, sessions, counts, cards,
+      settings, sessions, counts, cards, firstUse: bibCount === 0 && !device.sync?.enabled,
       reminder: needsBackupReminder({ now: new Date(), lastExportAt: meta.lastExportAt, reminderDays: settings.backupReminderDays, studyRecordCount: n }),
     }
   }, [])
@@ -85,6 +87,18 @@ export function TodayPage() {
           <a.icon size={18} className="shrink-0 text-amber" aria-hidden /> <span className="flex-1">{a.text}</span>
         </Link>
       ))}
+
+      {data?.firstUse && (
+        <Card className="mb-4 border-navy/30">
+          <p className="font-semibold">Bem-vindo! Para começar:</p>
+          <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">
+            <li><Link to="/ajustes" className="font-medium text-navy underline">Ligue a sincronização</Link> com a sua chave do GitHub (ou restaure um backup) — a bibliografia, o plano, os resumos e os cartões chegam sozinhos.</li>
+            <li>Confira em Ajustes o início (04/01/2027) e as horas por dia.</li>
+            <li>No iPhone: Safari → Compartilhar → Adicionar à Tela de Início.</li>
+          </ol>
+          <Link to="/ajuda" className="mt-3 inline-block text-sm font-medium text-navy underline">Guia rápido de uso</Link>
+        </Card>
+      )}
 
       {missed > 0 && (
         <Card className="mb-4 border-warn/40">
