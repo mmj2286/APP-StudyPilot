@@ -150,6 +150,13 @@
 - **Primeiro uso:** sem dados e sem sincronização, a tela Hoje mostra boas-vindas em 3 passos; guia rápido em `/ajuda` (link em Ajustes).
 - **Checklist manual** do aparelho em `docs/IPHONE_CHECKLIST.md` (instalação, offline, reabrir, reiniciar, backup/restauração).
 
+## TD-23 — Cartões reescritos (opção B, a pedido do usuário)
+
+- Os rascunhos automáticos da 1ª geração (TD-20) eram literais e cheios de abreviaturas. Decisão do usuário: reescrever **todos** os cartões, item a item, na ordem do plano; os testes do usuário (aprovados/rejeitados) foram descartados.
+- Processo: `tools/dump_sections.py` mostra o resumo por seção → o Claude escreve os cartões em `tools/out/cards-b/<resumo>[.pN].json` ({s, t, f, b, e?, item?, tags?}) → `tools/lint_cards_b.py` barra abreviaturas (p/, c/, qdo, emb, máx…), seções inexistentes, V/F sem resposta e textos longos → `tools/publish-cards-b.ts` publica (IDs `b-<hash>`, etiqueta "reescrito"; preserva o que o usuário editou; lotes não apagam lotes anteriores; `--arquivar-antigos` arquiva os `g-*`, seus estados e respostas).
+- Regras de escrita: pergunta autoexplicativa com a norma/obra no início; sem abreviaturas (siglas por extenso na 1ª vez em cada cartão); uma informação por cartão; números com unidade e condição; V/F para pegadinhas; só o que está no resumo.
+- Respostas de revisão arquivadas (`deletedAt`) deixam de contar nas estatísticas.
+
 ## Estrutura de diretórios proposta
 
 ```

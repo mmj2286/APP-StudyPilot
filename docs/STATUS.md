@@ -80,3 +80,7 @@
 - [x] Ajustes de iPhone (zoom em campos, toque, barras fixas), boas-vindas, guia rápido.
 - [x] README completo; `docs/IPHONE_CHECKLIST.md`.
 - [ ] Usuário: checklist no iPhone real.
+
+## Cartões reescritos (TD-23)
+- [x] Lote 1 (11/12/2026): IV-4, IV-8/9/10/11, IV-2, IV-3, IV-12, IV-18, II-3/4/5/6/7 — 630 cartões.
+- [ ] Lotes seguintes na ordem do plano.

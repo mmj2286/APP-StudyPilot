@@ -47,7 +47,7 @@ function startOfToday() {
 }
 
 export async function logsSince(sinceIso: string): Promise<TReviewLog[]> {
-  return (await db.reviewLogs.where('reviewedAt').aboveOrEqual(sinceIso).toArray()) as TReviewLog[]
+  return ((await db.reviewLogs.where('reviewedAt').aboveOrEqual(sinceIso).toArray()) as TReviewLog[]).filter((l) => !l.deletedAt)
 }
 
 /** Ordem do plano ativo por item (para apresentar novos na ordem de estudo). */
