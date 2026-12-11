@@ -27,8 +27,6 @@
 ### Conteúdo
 | Entidade | Campos | Índices |
 |---|---|---|
-| `Summary` | `itemCode`, `title`, `markdown`, `sections[]` (id, título, âncora, minutos estimados), `sourceFile`, `sourceHash`, `extractedAt`, `packVersion` | `itemCode` |
-| `UserNote` | `summaryId`, `sectionId`, `anchor`, `text`, `highlight?` | `summaryId` |
 | `Media` | `blob`, `mime`, `caption`, `source` | — |
 
 ### Memorização
