@@ -237,4 +237,5 @@ Todas as entidades têm `id` (UUID), `createdAt`, `updatedAt`, `deletedAt?`.
 - Segurança: o SVG passa por DOMPurify (perfil SVG, sem script, link, `use`, `image`, `foreignObject` e `style`); o lint recusa SVG inválido, com script/link ou acima de 8 KB.
 - Compatibilidade: campos novos são opcionais no Zod; dados antigos continuam válidos na sincronização.
 - Publicação: `publish-cards-b` acrescenta dica/esquema/"por quê" aos cartões já validados pelo usuário só quando o campo está vazio, sem mudar o texto; cartões arquivados pela própria ferramenta voltam quando reaparecem nos arquivos.
+- O app sincroniza no mesmo repositório de dados: `publish-cards-b` recusa publicar se o clone local estiver atrás do remoto (evita sobrescrever validações feitas no celular).
 - Navio da memória: 12 estações fixas (`SHIP_LOCI` no Guia) usadas pelos mnemônicos de listas ordenadas.

@@ -85,4 +85,5 @@
 - [x] Lote 1 (11/12/2026): IV-4, IV-8/9/10/11, IV-2, IV-3, IV-12, IV-18, II-3/4/5/6/7 — 630 cartões; restaurado completo a pedido do usuário (624, sem conteúdo exclusivo da ZP-19).
 - [x] Cartões v2 (TD-24): tipos caso/desenho, esquema SVG, "Para lembrar" sempre no verso, Navio da memória no Guia. Piloto: NORMAM-302 (54 → 70 cartões, com casos, contrastes, esboços e mnemônicos).
 - [x] Validar rascunhos mostra o título do conteúdo ao lado do item (0.8.1).
-- [ ] Aplicar a v2 ao restante do lote 1 e seguir com os lotes seguintes na ordem do plano.
+- [x] Lote 1 inteiro na v2 (11/12/2026): 755 cartões — casos práticos, contrastes, 17 esquemas para esboçar e mnemônicos; 46 cartões já validados ganharam dica/esquema sem mudar o texto.
+- [ ] Lote 2 em diante, na ordem do plano, já no formato v2.

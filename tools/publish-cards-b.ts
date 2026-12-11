@@ -4,10 +4,12 @@
  * - Formato de cada arquivo: { summaryId, item?, cards: [{ s, t, f, b, e?, m?, item?, tags? }] }
  * - Rascunho intocado é atualizado; cartão que o usuário validou/editou/rejeitou é preservado.
  * - Só arquiva cartões "b-" dos resumos presentes nesta rodada (lotes não apagam lotes anteriores).
+ * - Recusa publicar se o repositório de dados estiver atrás do remoto (o app sincroniza nele).
  * - --arquivar-antigos: arquiva os rascunhos "g-" da 1ª geração e os testes do usuário (estados e respostas).
  */
 import { readFileSync, readdirSync } from 'node:fs'
 import { createHash } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
 import { canonicalStringify } from '../src/sync/canonical'
 import { readTable, writeTable, type Row } from './dataRepo'
 
@@ -15,6 +17,12 @@ type B = { s: string; t: string; f: string; b: string; e?: string; m?: string; v
 type File = { summaryId: string; item?: string; cards: B[] }
 const [dataDir, flag] = process.argv.slice(2)
 if (!dataDir) { console.error('Uso: npx tsx tools/publish-cards-b.ts <pasta do repositório de dados> [--arquivar-antigos]'); process.exit(1) }
+// o app sincroniza neste mesmo repositório: publicar só sobre a versão mais recente, para não perder validações
+try {
+  execFileSync('git', ['-C', dataDir, 'fetch', '-q'])
+  const behind = Number(execFileSync('git', ['-C', dataDir, 'rev-list', '--count', 'HEAD..@{u}']).toString().trim())
+  if (behind > 0) { console.error(`O repositório de dados está ${behind} commit(s) atrás (sincronizações do app). Rode git pull antes de publicar.`); process.exit(1) }
+} catch { /* sem git/remoto (testes locais) */ }
 const now = new Date().toISOString()
 const summaries = new Map(JSON.parse(readFileSync('tools/out/summaries.json', 'utf8')).summaries.map((s: { id: string }) => [s.id, s]))
 const files = readdirSync('tools/out/cards-b').filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(`tools/out/cards-b/${f}`, 'utf8')) as File)
