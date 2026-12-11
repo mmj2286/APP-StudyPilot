@@ -8,6 +8,7 @@ import { saveFile } from '../../lib/download'
 import { TABLE_LABELS, formatDateTime } from '../../lib/labels'
 import type { TableName } from '../../schemas/entities'
 import { SyncCard } from './SyncCard'
+import { FolderCard } from './FolderCard'
 import { NumberField } from '../../ui/NumberField'
 export { parseNumberInput } from '../../ui/NumberField'
 import { getDevice } from '../../data/device'
@@ -69,6 +70,9 @@ export function SettingsPage() {
 
       <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">Sincronização</h2>
       <SyncCard />
+
+      <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">PDFs originais (computador)</h2>
+      <FolderCard />
 
       <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">Backup</h2>
       <Card className="mb-3">

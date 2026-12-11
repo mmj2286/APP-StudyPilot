@@ -6,7 +6,7 @@ import { TABLE_SCHEMAS, type TableName } from '../src/schemas/entities'
 const raw: RawPlan = {
   sourceFile: 'teste.xlsx',
   mapeamento: [
-    { materia: 'I', num: 1, nomeMateria: 'Matéria Um', referencia: 'AUTOR – Livro A', capitulos: 'Cap. 1', situacao: '● OK', arquivo: 'OK', prioridade: 'Alta', resumoExistente: 'x/resumos/A.docx (revisado) + x/resumos/A2.docx' },
+    { materia: 'I', num: 1, nomeMateria: 'Matéria Um', referencia: 'AUTOR – Livro A', capitulos: 'Cap. 1', situacao: '● OK', arquivo: 'OK', prioridade: 'Alta', resumoExistente: '01_X/resumos/A.docx (revisado) + 01_X/resumos/A2.docx' },
     { materia: 'I', num: 2, nomeMateria: 'Matéria Um', referencia: 'NORMAM-999/DPC', prioridade: '—' },
     { materia: 'II', num: 1, nomeMateria: 'Matéria Dois', referencia: 'IMO Res. A.1(1)', situacao: '↔ duplicado' },
   ],
@@ -25,14 +25,15 @@ describe('importação da planilha (E2)', () => {
       { code: 'IV-8', label: 'Lei 2.180/1954', minutes: 120 },
       { code: 'IV-2', label: 'NORMAM-204/DPC (ex-NORMAM-08)', minutes: 300 },
     ])
-    expect(summaryPaths('a/b.docx (novo) + c/d e.docx')).toEqual(['a/b.docx', 'c/d e.docx'])
+    expect(summaryPaths('01_X/resumos/A + B.docx (novo) + 01_X/resumos/C.docx (validado); D (rev).docx; ver III-9 – 03_Y/resumos/E.docx'))
+      .toEqual(['01_X/resumos/A + B.docx', '01_X/resumos/C.docx', 'D (rev).docx', '03_Y/resumos/E.docx'])
   })
 
   it('gera entidades válidas, plano original intacto e plano ativo na mesma ordem e horas', () => {
     const { tables, report } = buildFromRaw(raw, NOW)
     for (const [t, rows] of Object.entries(tables)) for (const r of rows!) expect(TABLE_SCHEMAS[t as TableName].safeParse(r).success).toBe(true)
     expect(tables.bibItems).toHaveLength(3)
-    expect(tables.bibItems![0]!.summaryFiles).toEqual(['x/resumos/A.docx', 'x/resumos/A2.docx'])
+    expect(tables.bibItems![0]!.summaryFiles).toEqual(['01_X/resumos/A.docx', '01_X/resumos/A2.docx'])
     expect(tables.bibItems!.every((b) => b.status === 'nao_iniciado')).toBe(true)
     expect(tables.planWeeks).toHaveLength(4)
     const ativo = tables.planItems!.filter((p) => p.planVersionId === 'plan-ativo')

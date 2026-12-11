@@ -13,6 +13,9 @@ import { moveItem, moveItemToWeek, type Schedule, type Week } from '../../domain
 import { addDays, daysBetween, fmtDate, todayISO } from '../../lib/dates'
 import { db } from '../../data/db'
 import { PlanItem } from '../../schemas/entities'
+import { Link } from 'react-router-dom'
+import { BookOpen } from 'lucide-react'
+import { summariesForItem } from '../../data/summaries'
 
 type Tab = 'semanas' | 'lista' | 'original' | 'historico'
 const TABS: [Tab, string][] = [['semanas', 'Semanas'], ['lista', 'Ordem'], ['original', 'Planilha'], ['historico', 'Histórico']]
@@ -204,6 +207,7 @@ function PlanItemSheet({ item: initial, schedule, originalStart, items, onClose 
   const weeks = schedule.weeks.filter((w) => w.phase === 'conteudo')
   const [confirmRemove, setConfirmRemove] = useState(false)
   const diff = entry && originalStart ? daysBetween(originalStart, entry.start) : null
+  const sums = useLiveQuery(() => (item.itemCode ? summariesForItem(item.itemCode) : Promise.resolve([])), [item.itemCode]) ?? []
 
   async function setHours(h: number) {
     await savePlanItem(item.id, { estimatedMin: Math.round(h * 60) })
@@ -227,7 +231,12 @@ function PlanItemSheet({ item: initial, schedule, originalStart, items, onClose 
         {originalStart && <p><span className="text-muted">Planilha original:</span> semana de {fmtDate(originalStart, true)}{diff !== null && ` (${diff === 0 ? 'mesma data' : diff > 0 ? `${diff} dias depois` : `${-diff} dias antes`})`}</p>}
       </Card>
 
-      <p className="mb-2 text-sm font-medium">Situação</p>
+      {sums.map((s) => (
+        <Link key={s.id} to={`/resumo/${s.id}`} className="mb-2 flex min-h-[48px] items-center gap-2 rounded-xl bg-navy px-4 text-[0.95rem] font-semibold text-paper">
+          <BookOpen size={18} aria-hidden /> <span className="min-w-0 flex-1 truncate">Ler: {s.title}</span>
+        </Link>
+      ))}
+      <p className="mb-2 mt-4 text-sm font-medium">Situação</p>
       <div className="mb-4 grid grid-cols-2 gap-2">
         {(['nao_iniciado', 'em_andamento', 'concluido', 'revisao_necessaria'] as const).map((s) => (
           <button key={s} type="button" aria-pressed={item.status === s} onClick={() => setItemStatus(item, s, item.itemCode ?? 'Item')}

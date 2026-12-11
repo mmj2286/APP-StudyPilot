@@ -9,7 +9,8 @@
 | E1 – Dados e backup | ✅ entregue (16 testes) | 10/12/2026 |
 | E1.5 – Sincronização entre aparelhos | ✅ validada pelo usuário no iPhone e no PC (28 testes) | 10/12/2026 |
 | E2 – Planilha → Biblioteca e Plano | ✅ entregue (40 testes); dados gravados no repositório privado | 10/12/2026 |
-| E3 – Resumos | ⏳ próxima | — |
+| E3 – Resumos e PDFs originais | ✅ entregue (45 testes) | 11/12/2026 |
+| E4 – Cartões e legislação | ⏳ próxima | — |
 
 ## E0 — verificação
 - [x] `npm test` (7 testes) e `npm run build` OK; service worker e manifest gerados.
@@ -49,3 +50,9 @@
 - [x] Conferido em 430×932 com os dados reais (restaurados localmente, sem publicar nada).
 - Observação: com 12 h/semana o conteúdo termina em 03/08/2027 (planilha: 18/07/2027); com 13 h/semana termina em meados de julho — ajuste em Plano.
 - [ ] Usuário: conferir Biblioteca e Plano no iPhone e no PC após a sincronização.
+
+## E3 — verificação
+- [x] `convert_summaries.py` + `publish-summaries.ts`: 73 resumos, 869 seções, 78 imagens (1,2 MB), ~4 MB de texto; reimportação idempotente.
+- [x] Ignorados (não citados na planilha; versões antigas): 15 - SFM, 4 - CAJATY, 3 - BTM, 13 - PUBLICACOES DHN, 14 - SAR.
+- [x] PDFs: 69 dos 85 itens com PDF encontrado na pasta (os demais: material a obter, itens "ver X-n" ou pasta inteira).
+- [x] Conferido em 430×932: leitura, sumário, busca, destaque, lida.

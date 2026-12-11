@@ -58,6 +58,9 @@
 | Entidade | Campos |
 |---|---|
 | `Setting` | `hoursPerDay` (3), `studyDays` (seg–dom), `desiredRetention` (0,90), `newCardsPerDay` (20), `backupReminderDays` (7), `planStartDate` (2027-01-04) |
+| `Summary` *(E3)* | `itemCode`, `itemCodes[]`, `title`, `sections[]` {id, title, level, html, text, minutes}, `assetIds[]`, `sourceFile`, `sourceHash` |
+| `SummaryAsset` *(E3)* | `itemCode`, `mime`, `width`, `height`, `data` (base64 WebP) |
+| `UserNote` *(E3)* | `summaryId`, `sectionId`, `kind` (nota/destaque/lida), `text`, `highlight` |
 | `BackupMeta` | `lastExportAt`, `lastImportAt`, `appVersion`, `schemaVersion` |
 | `device` *(v2, só no aparelho)* | `deviceId`, `sync` {owner, repo, branch, token, enabled}, `seen` (caminho → sha), `lastSyncAt`, `lastError`, `forcePush`, `resetId` — nunca entra em backup nem na sincronização |
 

@@ -7,7 +7,7 @@ export type RawPlan = {
   mapeamento: {
     materia: string; num: number; nomeMateria: string; referencia: string; capitulos?: string | null; situacao?: string | null
     arquivo?: string | null; arquivoProjeto?: string | null; resumo?: string | null; resumoExistente?: string | null
-    comoObter?: string | null; acao?: string | null; prioridade?: string | null; inicioPrevisto?: string | null
+    comoObter?: string | null; acao?: string | null; prioridade?: string | null; inicioPrevisto?: string | null; pdfs?: string[]
   }[]
   cronograma: { sem: number; inicio: string; fim: string; fase: string; texto: string; horasConteudo: number; horasIngles: number; horasRevisao: number }[]
 }
@@ -43,9 +43,14 @@ export function classifyType(ref: string): string {
   return 'livro'
 }
 
+/** Caminhos de .docx citados na planilha (nomes podem conter "+"; separadores: ";" e " + "). */
 export function summaryPaths(text?: string | null): string[] {
   if (!text) return []
-  return [...text.matchAll(/([^+]*?\.docx)/gi)].map((m) => m[1]!.trim().replace(/^\+\s*/, '')).filter(Boolean)
+  return [...text.matchAll(/[^;]*?\.docx/gi)].map((m) => {
+    const piece = m[0]
+    const folder = piece.match(/0\d_[^/;]+\/resumos\/.*$/)
+    return (folder ? folder[0] : piece.replace(/^[\s+;–-]*/, '')).trim()
+  }).filter(Boolean)
 }
 
 /** Monta todas as entidades a partir da planilha (função pura, usada pela ferramenta e pelos testes). */
@@ -62,7 +67,7 @@ export function buildFromRaw(raw: RawPlan, now: string): ImportResult {
     const material = [clean(r.situacao), clean(r.arquivo)].filter(Boolean).join(' · ')
     return {
       id: `bib-${itemCode}`, ...stamp, itemCode, disciplineCode: r.materia, title: r.referencia.trim(), type: classifyType(r.referencia.trim()),
-      chaptersRequired: clean(r.capitulos), bookFile: clean(r.arquivoProjeto), summaryFiles: summaryPaths(r.resumoExistente),
+      chaptersRequired: clean(r.capitulos), bookFile: clean(r.arquivoProjeto), bookFiles: r.pdfs ?? [], summaryFiles: summaryPaths(r.resumoExistente),
       priority: clean(r.prioridade), editalVersion: '2026', order: (i + 1) * 10, status: 'nao_iniciado',
       materialStatus: material || undefined, howToGet: clean(r.comoObter), action: clean(r.acao),
     }

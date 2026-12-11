@@ -1,6 +1,10 @@
 import { useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Archive, ArchiveRestore, FileText, Plus, Search } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Archive, ArchiveRestore, BookOpen, FileText, Plus, Search } from 'lucide-react'
+import { readCounts, searchSummaries, summariesForItem } from '../../data/summaries'
+import { OpenOriginal } from '../reader/OpenOriginal'
+import { useDebounced } from '../../lib/useDebounced'
 import { Card, Page } from '../../ui/Page'
 import { Sheet, btnPrimary, btnSecondary, field } from '../../ui/Sheet'
 import { addBibItem, archiveBibItem, coverage, listBibItems, listDisciplines, needsMaterial, saveBibItem, type TBib } from '../../data/library'
@@ -21,6 +25,8 @@ export function LibraryPage() {
   const [adding, setAdding] = useState(false)
 
   const cov = useMemo(() => coverage(items ?? []), [items])
+  const dq = useDebounced(q, 250)
+  const hits = useLiveQuery(() => searchSummaries(dq), [dq]) ?? []
   const shown = useMemo(() => {
     const term = q.trim().toLowerCase()
     return (items ?? []).filter((i) => {
@@ -49,7 +55,7 @@ export function LibraryPage() {
 
           <label className="relative mb-3 block">
             <Search size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden />
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por código, obra ou capítulo" aria-label="Buscar"
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar item ou assunto nos resumos" aria-label="Buscar"
               className="min-h-[44px] w-full rounded-xl border border-line bg-card pl-10 pr-3 text-[0.95rem]" />
           </label>
           <div className="-mx-5 mb-4 flex gap-2 overflow-x-auto px-5 pb-1" role="tablist">
@@ -91,6 +97,24 @@ export function LibraryPage() {
             )
           })}
           {!shown.length && <p className="text-center text-sm text-muted">Nenhum item com esse filtro.</p>}
+          {hits.length > 0 && (
+            <section className="mb-5 mt-6">
+              <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">Nos resumos ({hits.length}{hits.length >= 40 ? '+' : ''})</h2>
+              <Card className="p-0">
+                <ul className="divide-y divide-line">
+                  {hits.map((h) => (
+                    <li key={h.summaryId + h.sectionId}>
+                      <Link to={`/resumo/${h.summaryId}?s=${h.sectionId}&q=${encodeURIComponent(dq.trim())}`} className="block px-4 py-3">
+                        <span className="block text-xs font-medium text-navy">{h.itemCode} · {h.summaryTitle}</span>
+                        <span className="block text-[0.92rem] font-medium">{h.sectionTitle}</span>
+                        <span className="mt-0.5 block text-xs text-muted">{h.snippet}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            </section>
+          )}
         </>
       )}
       {open && <ItemSheet item={open} onClose={() => setOpen(null)} />}
@@ -122,6 +146,8 @@ function ItemSheet({ item, onClose }: { item: TBib; onClose: () => void }) {
   const planItem = planItems?.find((p) => p.itemCode === item.itemCode && !p.deletedAt)
   const entry = planItem && schedule?.entries.find((e) => e.item.id === planItem.id)
   const orig = originalStart.get(item.itemCode)
+  const sums = useLiveQuery(() => summariesForItem(item.itemCode), [item.itemCode]) ?? []
+  const counts = useLiveQuery(readCounts, []) ?? new Map<string, number>()
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value })
 
   async function save() {
@@ -140,9 +166,19 @@ function ItemSheet({ item, onClose }: { item: TBib; onClose: () => void }) {
       <Card className="mb-4 space-y-1 p-4 text-sm">
         <p><span className="text-muted">No plano atual:</span> {entry ? `${fmtDate(entry.start, true)} → ${fmtDate(entry.end, true)} (${fmtH(entry.minutes)})` : 'fora do plano'}</p>
         {orig && <p><span className="text-muted">Na planilha original:</span> semana de {fmtDate(orig, true)}</p>}
-        {item.summaryFiles.map((s) => <p key={s} className="break-words text-xs text-muted">Resumo: {s.split('/').pop()}</p>)}
-        {item.bookFile && <p className="break-words text-xs text-muted">Arquivo: {item.bookFile.split('/').pop()}</p>}
       </Card>
+      {sums.length > 0 && (
+        <div className="mb-4 space-y-2">
+          {sums.map((s) => (
+            <Link key={s.id} to={`/resumo/${s.id}`} className="flex min-h-[52px] items-center gap-3 rounded-xl bg-navy px-4 py-2 text-paper">
+              <BookOpen size={20} aria-hidden className="shrink-0" />
+              <span className="min-w-0 flex-1"><span className="block truncate text-[0.95rem] font-semibold">Ler resumo</span><span className="block truncate text-xs opacity-80">{s.title}</span></span>
+              <span className="shrink-0 text-xs opacity-90">{counts.get(s.id) ?? 0}/{s.sections.length}</span>
+            </Link>
+          ))}
+        </div>
+      )}
+      {(item.bookFiles.length > 0 || item.bookFile) && <div className="mb-4"><OpenOriginal files={item.bookFiles.length ? item.bookFiles : [item.bookFile!]} /></div>}
       <label className="block text-sm font-medium">Obra / referência<input className={field} value={f.title} onChange={set('title')} /></label>
       <label className="mt-3 block text-sm font-medium">Capítulos / itens cobrados<textarea rows={2} className={field} value={f.chaptersRequired} onChange={set('chaptersRequired')} /></label>
       <label className="mt-3 block text-sm font-medium">Prioridade

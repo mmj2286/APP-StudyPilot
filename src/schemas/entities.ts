@@ -29,6 +29,8 @@ export const BibItem = z.object({
   priority: z.string().optional(),
   editalVersion: z.string(),
   order: z.number().optional(),
+  /** PDFs originais que existem na pasta do projeto (caminhos relativos) */
+  bookFiles: z.array(z.string()).default([]),
   /** situação do material (planilha: Situação/Arquivo/Como obter/Ação) */
   materialStatus: z.string().optional(),
   howToGet: z.string().optional(),
@@ -73,13 +75,20 @@ export const StudySession = z.object({
   planItemId: z.string().optional(), itemCode: z.string().optional(), isExtra: z.boolean().default(false),
 })
 
+/** Resumo convertido do DOCX (E3, TD-19): HTML seguro por seção, imagens à parte. */
+export const SummarySection = z.object({ id: z.string(), title: z.string(), level: z.number(), html: z.string(), text: z.string(), minutes: z.number() })
 export const Summary = z.object({
-  ...base, itemCode: z.string(), title: z.string(), markdown: z.string(),
-  sections: z.array(z.object({ id: z.string(), title: z.string(), anchor: z.string(), minutes: z.number() })).default([]),
+  ...base, itemCode: z.string(), itemCodes: z.array(z.string()).default([]), title: z.string(),
+  sections: z.array(SummarySection).default([]), assetIds: z.array(z.string()).default([]),
   sourceFile: z.string(), sourceHash: z.string(), extractedAt: z.string(), packVersion: z.string(),
 })
+export const SummaryAsset = z.object({ ...base, itemCode: z.string(), mime: z.string(), width: z.number(), height: z.number(), data: z.string() })
 
-export const UserNote = z.object({ ...base, summaryId: z.string(), sectionId: z.string().optional(), anchor: z.string().optional(), text: z.string(), highlight: z.string().optional() })
+export const UserNote = z.object({
+  ...base, summaryId: z.string(), sectionId: z.string().optional(), anchor: z.string().optional(), text: z.string(), highlight: z.string().optional(),
+  /** nota = anotação; destaque = trecho marcado; lida = seção marcada como lida */
+  kind: z.enum(['nota', 'destaque', 'lida']).default('nota'),
+})
 
 export const Card = z.object({
   ...base,
@@ -128,6 +137,7 @@ export const TABLE_SCHEMAS = {
   planItems: PlanItem,
   studySessions: StudySession,
   summaries: Summary,
+  summaryAssets: SummaryAsset,
   userNotes: UserNote,
   cards: Card,
   cardStates: CardState,

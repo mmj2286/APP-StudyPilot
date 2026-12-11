@@ -32,8 +32,12 @@ export const syncState = { applyingRemote: false }
 
 const MAX_ATTEMPTS = 3
 
-async function localFiles(): Promise<Map<string, string>> {
-  const files = new Map<string, string>()
+type LocalFile = { content: string; sha: string }
+/** Evita reserializar arquivos grandes (resumos/imagens) a cada rodada: só recalcula o que mudou. */
+const shardCache = new Map<string, { sig: string } & LocalFile>()
+
+async function localFiles(): Promise<Map<string, LocalFile>> {
+  const files = new Map<string, LocalFile>()
   for (const table of SYNC_TABLES) {
     const rows = (await db.table_(table).toArray()) as SyncRow[]
     const groups = new Map<string, SyncRow[]>()
@@ -45,7 +49,19 @@ async function localFiles(): Promise<Map<string, string>> {
     }
     for (const [shard, list] of groups) {
       list.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
-      files.set(shardPath(table, shard), canonicalStringify(list) + '\n')
+      const path = shardPath(table, shard)
+      let max = ''
+      for (const r of list) if (r.updatedAt > max) max = r.updatedAt
+      const sig = `${db.name}|${list.length}|${max}|${list[0]!.id}|${list.at(-1)!.id}`
+      const hit = shardCache.get(path)
+      if (hit && hit.sig === sig) {
+        files.set(path, hit)
+        continue
+      }
+      const content = canonicalStringify(list) + '\n'
+      const entry = { sig, content, sha: await gitBlobSha(content) }
+      shardCache.set(path, entry)
+      files.set(path, entry)
     }
   }
   return files
@@ -123,8 +139,7 @@ export async function syncOnce(remote: RemoteStore, now = () => new Date().toISO
     const files = await localFiles()
     const changes: FileChange[] = []
     const newSeen: Record<string, string> = {}
-    for (const [path, content] of files) {
-      const sha = await gitBlobSha(content)
+    for (const [path, { content, sha }] of files) {
       newSeen[path] = sha
       if (remoteMap.get(path) !== sha) changes.push({ path, content })
     }

@@ -32,10 +32,13 @@
 - [x] Biblioteca: renomear/editar item (referência, capítulos, prioridade, observações), incluir item novo, arquivar e restaurar; cobertura (com/sem resumo, a obter); importar não marca nada como estudado.
 - [x] Plano: semanas e lista; status por item; mudar horas; subir/descer e mover para outra semana; reprogramar a partir de hoje; histórico de mudanças; comparação original × atual.
 
-## E3 — Resumos
-- [ ] `tools/import_summaries.py` converte os ~78 DOCX preservando negrito, ênfase, ★, listas, títulos e referências; relatório aponta falhas.
-- [ ] Cada resumo mostra arquivo-fonte, data de extração e partes de ~15 min com marcador de leitura.
-- [ ] Legível no iPhone sem zoom; nota pessoal e destaque persistem.
+## E3 — Resumos e PDFs originais
+- [x] 73 resumos revisados convertidos (869 seções, 78 imagens), gravados no repositório privado sem passo do usuário; DOCX antigos não citados na planilha ficam de fora (relatório).
+- [x] Cores, negrito, realces, listas, tabelas, caixas, imagens e ★ preservados; HTML sanitizado.
+- [x] Leitor: sumário, progresso, busca no resumo e em todos os resumos, destaque por seleção, notas, marcar seção como lida; tudo sincroniza.
+- [x] Biblioteca e Plano: "Ler resumo" com progresso.
+- [x] PC: conectar a pasta do projeto e abrir o PDF original numa aba; iPhone: aviso "disponível no computador"; nenhum PDF sai do PC.
+- [ ] Usuário: conferir leitura no iPhone e abrir um PDF no PC.
 
 ## E4 — Cartões e FSRS
 - [ ] Criar/editar cartões P&R, cloze, V/F e número; fonte obrigatória.

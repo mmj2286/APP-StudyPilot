@@ -116,6 +116,16 @@
 - **Plano ativo:** uma linha por item (ordem + horas); semanas e dias são calculados por `src/domain/planSchedule.ts` (12 h/semana de conteúdo novo, ajustável), em vez de datas fixas — reordenar/mudar horas/reprogramar é só recalcular. O plano original (51 semanas e trechos da planilha) fica imutável.
 - **Consequência:** nenhuma etapa de importação para o usuário; o histórico de commits do repositório privado registra cada importação.
 
+## TD-19 — Resumos no app e PDFs originais só no computador (E3)
+
+- **Conversão:** `tools/convert_summaries.py` lê os DOCX revisados da pasta `PROJETO PRATICAGEM 2027` (não o Dropbox) e gera HTML simples por seção: títulos, negrito/itálico/sublinhado, cores com significado (vermelho, azul…; preto/cinza viram texto normal), realce, listas, tabelas com sombreamento, caixas de texto, ★. Seções = títulos detectados por estilo, faixas (tabela de 1 célula), CAPÍTULO/numeração, MAIÚSCULAS ou ">>". DOCX não citados na planilha são ignorados (versões antigas).
+- **Imagens:** WebP (máx. 1000 px, qualidade 70); EMF/WMF via LibreOffice. Tabela própria `summaryAssets` (um arquivo por item no repositório) — 78 imagens ≈ 1,2 MB; resumos ≈ 4 MB de texto.
+- **Publicação:** `tools/publish-summaries.ts` grava `summaries`/`summaryAssets` no repositório privado; resumo igual não muda, alterado é substituído, sumido é arquivado. Notas/destaques/seções lidas ficam em `userNotes` (kind `nota`/`destaque`/`lida`) e nunca são tocados.
+- **Segurança:** o app limpa o HTML com DOMPurify (só tags de formatação; `style` só `color`/`background-color`).
+- **Leitor:** sumário, busca no resumo e em todos os resumos (sem acento), destaque por seleção (ancorado pelo texto citado), notas por seção, "marcar como lida" (exclusão lógica ao desmarcar).
+- **PDFs originais (decisão do usuário: ficam só no PC):** nada de PDF no GitHub (1,13 GB, arquivo > 100 MB, direitos autorais). No Chrome/Edge do computador, a File System Access API dá acesso de leitura à pasta escolhida pelo usuário; o identificador da pasta fica na tabela local `device` (não sincroniza, não vai para backup) e o PDF abre numa aba via `blob:`. `extract_plan.py` resolve os PDFs citados na planilha e grava só os que existem (`bookFiles`).
+- **Desempenho da sincronização:** cache por arquivo (assinatura = quantidade + maior `updatedAt` + ids extremos) evita reserializar resumos/imagens a cada rodada.
+
 ## Estrutura de diretórios proposta
 
 ```

@@ -27,3 +27,31 @@ body {
 }
 .safe-top { padding-top: env(safe-area-inset-top); }
 .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+
+/* ---------- Resumos (E3) ---------- */
+.summary { font-size: 1rem; line-height: 1.6; overflow-wrap: anywhere; }
+.summary p { margin: 0.35em 0; }
+.summary p.sub { color: var(--color-muted); }
+.summary h3 { margin: 1.1em 0 0.35em; font-size: 1.02rem; font-weight: 650; }
+.summary h4 { margin: 0.9em 0 0.3em; font-size: 0.97rem; font-weight: 650; }
+.summary ul, .summary ol { margin: 0.3em 0; padding-left: 1.35em; }
+.summary ul { list-style: disc; }
+.summary ul ul { list-style: circle; }
+.summary ol { list-style: decimal; }
+.summary li { margin: 0.15em 0; }
+.summary .c { text-align: center; }
+.summary .tbl { margin: 0.6em 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.summary table { border-collapse: collapse; font-size: 0.88rem; min-width: 100%; }
+.summary td { border: 1px solid var(--color-line); padding: 0.35em 0.5em; vertical-align: top; }
+.summary td p { margin: 0.1em 0; }
+.summary .box { margin: 0.6em 0; padding: 0.6em 0.8em; border: 1px solid var(--color-line); border-radius: 0.75rem; background: var(--color-card); }
+.summary img { display: block; max-width: 100%; height: auto; margin: 0.6em auto; border-radius: 0.5rem; }
+.summary .img-missing { color: var(--color-muted); font-style: italic; }
+.summary mark { color: inherit; border-radius: 2px; }
+.summary mark.hl-yellow { background: #fff3a3; }
+.summary mark.hl-green { background: #c8f2c2; }
+.summary mark.hl-cyan { background: #c4f1f7; }
+.summary mark.hl-black { background: #1b2430; color: #fff; }
+.summary mark.hl-user { background: rgb(201 130 31 / 0.28); box-shadow: 0 2px 0 rgb(201 130 31 / 0.7); cursor: pointer; }
+.summary mark.sr { background: #ffd08a; }
+.summary mark.sr-cur { background: #ff9f1c; outline: 2px solid #ff9f1c; }

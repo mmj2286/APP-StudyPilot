@@ -12,7 +12,7 @@ export default defineConfig({
   base: './',
   define: {
     __APP_VERSION__: JSON.stringify(`${pkg.version} (${sha})`),
-    __APP_STAGE__: JSON.stringify('E2'),
+    __APP_STAGE__: JSON.stringify('E3'),
     __BUILD_DATE__: JSON.stringify(build),
   },
   plugins: [

@@ -9,6 +9,7 @@ export const TABLE_LABELS: Record<TableName, string> = {
   planItems: 'Atividades do plano',
   studySessions: 'Sessões de estudo',
   summaries: 'Resumos',
+  summaryAssets: 'Imagens dos resumos',
   userNotes: 'Notas pessoais',
   cards: 'Cartões',
   cardStates: 'Agendamentos de cartões',

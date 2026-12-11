@@ -1,7 +1,7 @@
 import Dexie, { type Table } from 'dexie'
 import type { TableName } from '../schemas/entities'
 
-export const SCHEMA_VERSION = 2
+export const SCHEMA_VERSION = 3
 
 type Row = Record<string, unknown> & { id: string }
 
@@ -18,6 +18,8 @@ export type DeviceRow = {
   forcePush?: boolean
   /** marca da última "substituição total" que este aparelho já aplicou */
   resetId?: string
+  /** pasta do projeto no computador (File System Access API) — só neste aparelho, nunca sincroniza */
+  projectDir?: FileSystemDirectoryHandle
 }
 
 /** Banco local (IndexedDB). Toda mudança de esquema = nova db.version(n) + teste de migração. */
@@ -30,6 +32,7 @@ export class StudyPilotDB extends Dexie {
   planItems!: Table<Row, string>
   studySessions!: Table<Row, string>
   summaries!: Table<Row, string>
+  summaryAssets!: Table<Row, string>
   userNotes!: Table<Row, string>
   cards!: Table<Row, string>
   cardStates!: Table<Row, string>
@@ -61,6 +64,8 @@ export class StudyPilotDB extends Dexie {
     })
     // v2 (E1.5): tabela local "device" para a sincronização opcional.
     this.version(2).stores({ device: 'id' })
+    // v3 (E3): imagens dos resumos (por item) e índice por tipo de nota.
+    this.version(3).stores({ summaryAssets: 'id, itemCode', userNotes: 'id, summaryId, sectionId, kind' })
   }
 
   table_(name: TableName): Table<Row, string> {
