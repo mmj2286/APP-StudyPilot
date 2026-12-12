@@ -8,10 +8,6 @@ import { errorBook } from '../../data/errors'
 import { CardEditor } from './CardEditor'
 
 const LENGTHS = [5, 10, 15, 20]
-const later = [
-  { name: 'Questões', icon: ClipboardList, desc: 'Provas oficiais 2006–2012 e questões por item.', stage: 'V2' },
-  { name: 'Simulados', icon: Timer, desc: 'Prova cronometrada com correção por matéria.', stage: 'V3' },
-]
 
 export function StudyPage() {
   const c = useLiveQuery(studyCounts, [])
@@ -53,6 +49,14 @@ export function StudyPage() {
           <RotateCcw size={20} className="text-navy" aria-hidden />
           <span className="min-w-0 flex-1"><span className="block font-medium">Revisão inteligente</span><span className="block text-xs text-muted">vencidos, erros recorrentes, itens fracos e próximos do plano</span></span>
         </Link>
+        <Link to="/simulados" className="flex min-h-[56px] items-center gap-3 rounded-2xl border border-line bg-card px-4">
+          <Timer size={20} className="text-navy" aria-hidden />
+          <span className="min-w-0 flex-1"><span className="block font-medium">Simulados</span><span className="block text-xs text-muted">prova cronometrada no formato do PSCPP, nota de 0 a 70</span></span>
+        </Link>
+        <Link to="/questoes" className="flex min-h-[56px] items-center gap-3 rounded-2xl border border-line bg-card px-4">
+          <ClipboardList size={20} className="text-navy" aria-hidden />
+          <span className="min-w-0 flex-1"><span className="block font-medium">Questões</span><span className="block text-xs text-muted">banco de questões inéditas: aprovar e treinar</span></span>
+        </Link>
         <Link to="/legislacao" className="flex min-h-[56px] items-center gap-3 rounded-2xl border border-line bg-card px-4">
           <Gavel size={20} className="text-navy" aria-hidden />
           <span className="min-w-0 flex-1"><span className="block font-medium">Legislação</span><span className="block text-xs text-muted">texto oficial, lacunas e treino de prazos e artigos</span></span>
@@ -71,20 +75,7 @@ export function StudyPage() {
         </button>
       </div>
 
-      <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">Em breve</h2>
-      <ul className="grid gap-3 sm:grid-cols-2">
-        {later.map(({ name, icon: Icon, desc, stage }) => (
-          <li key={name}>
-            <Card className="flex h-full gap-3 p-4 opacity-80">
-              <Icon size={22} strokeWidth={1.8} className="mt-0.5 shrink-0 text-muted" aria-hidden />
-              <div>
-                <p className="font-medium">{name} <span className="ml-1 rounded-md bg-paper px-1.5 py-0.5 text-[0.7rem] text-muted">{stage}</span></p>
-                <p className="mt-0.5 text-sm text-muted">{desc}</p>
-              </div>
-            </Card>
-          </li>
-        ))}
-      </ul>
+
       {creating && <CardEditor initial={{ type: 'qa' }} onClose={() => setCreating(false)} />}
     </Page>
   )

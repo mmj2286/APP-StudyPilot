@@ -1,7 +1,7 @@
 {
  "app": "studypilot",
  "kind": "backup",
- "schemaVersion": 4,
+ "schemaVersion": 5,
  "exportedAt": "2026-12-01T10:00:00.000Z",
  "tables": {
   "disciplines": [
@@ -378,6 +378,58 @@
     "createdAt": "2026-12-01T10:00:00.000Z",
     "updatedAt": "2026-12-01T10:00:00.000Z",
     "parentId": "lei-ficticia:c1"
+   }
+  ],
+  "questions": [
+   {
+    "id": "qb-1",
+    "itemCode": "I-1",
+    "kind": "unica",
+    "stem": "Pergunta fictícia aprovada?",
+    "options": [
+     "Opção um",
+     "Opção dois",
+     "Opção três",
+     "Opção quatro",
+     "Opção cinco"
+    ],
+    "answer": 2,
+    "explanation": "Comentário fictício.",
+    "points": 1.3,
+    "source": {
+     "itemCode": "I-1",
+     "locator": "Livro Fictício, cap. 1"
+    },
+    "origin": "gerado",
+    "validation": "validado",
+    "tags": [],
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z"
+   },
+   {
+    "id": "qb-2",
+    "itemCode": "I-1",
+    "kind": "unica",
+    "stem": "Pergunta fictícia em rascunho?",
+    "options": [
+     "Opção um",
+     "Opção dois",
+     "Opção três",
+     "Opção quatro",
+     "Opção cinco"
+    ],
+    "answer": 0,
+    "explanation": "Comentário fictício.",
+    "points": 1.3,
+    "source": {
+     "itemCode": "I-1",
+     "locator": "Livro Fictício, cap. 1"
+    },
+    "origin": "gerado",
+    "validation": "rascunho",
+    "tags": [],
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z"
    }
   ]
  }

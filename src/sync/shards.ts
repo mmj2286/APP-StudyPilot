@@ -7,7 +7,7 @@ export const RESET_PATH = 'sync/v1/reset.json'
 /** Tabelas sincronizadas (meta é por aparelho; snapshots e device nunca saem do aparelho). */
 export const SYNC_TABLES: TableName[] = [
   'disciplines', 'bibItems', 'topics', 'planVersions', 'planWeeks', 'planItems',
-  'studySessions', 'summaries', 'summaryAssets', 'userNotes', 'cards', 'cardStates', 'reviewLogs', 'norms', 'provisions', 'settings',
+  'studySessions', 'summaries', 'summaryAssets', 'userNotes', 'cards', 'cardStates', 'reviewLogs', 'norms', 'provisions', 'questions', 'simulations', 'settings',
 ]
 
 type Row = { id: string; createdAt?: string; itemCode?: string; normId?: string }
@@ -17,10 +17,12 @@ export function shardOf(table: TableName, row: Row): string {
   switch (table) {
     case 'reviewLogs':
     case 'studySessions':
+    case 'simulations':
       return (row.createdAt ?? '0000-00').slice(0, 7)
     case 'summaries':
     case 'summaryAssets':
     case 'cards':
+    case 'questions':
       return (row.itemCode ?? 'sem-item').replace(/[^A-Za-z0-9-]/g, '_')
     case 'provisions':
       return (row.normId ?? 'sem-norma').replace(/[^A-Za-z0-9-]/g, '_')

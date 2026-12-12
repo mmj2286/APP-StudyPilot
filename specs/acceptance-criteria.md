@@ -62,11 +62,11 @@
 - [x] Endurecimento iPhone: sem zoom ao tocar em campos (16 px), toque sem atraso, barras fixas sem sobreposição, boas-vindas e guia rápido no app.
 
 ## V2 (resumo)
-- [ ] Provas 2006–2012 importadas com gabarito oficial e marcação de desatualizadas.
+- [~] ~~Provas 2006–2012 importadas~~ — cancelado pelo usuário (12/12/2026); substituído por banco de questões inéditas validadas.
 - [x] Todo erro gera registro no caderno; "refazer erros" funciona (cartões; questões quando existirem).
 - [x] Legislação: cloze só com texto oficial cadastrado; versão pendente exige validação. (0.11.0: lacuna só a partir das palavras do dispositivo; reimportação diferente não altera o texto até "Validar nova versão".)
 - [x] Domínio em 5 níveis com explicação do porquê. (0.12.0: Progresso → Domínio por item; limites em Ajustes.)
 - [x] Revisão inteligente: fila vencidos → erros recorrentes → baixo domínio → próximos do plano → antigo, intercalada por matéria, com motivo no cartão. (0.12.0)
 
 ## V3 (resumo)
-- [ ] Simulado cronometrado com navegação, marcação e correção por matéria/item; histórico comparativo.
+- [x] Simulado cronometrado com navegação, marcação e correção por matéria/item; histórico comparativo. (0.13.0)

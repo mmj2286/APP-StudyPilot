@@ -11,6 +11,11 @@ import { addDays, fmtDate, todayISO } from '../../lib/dates'
 import { CardBack, CardExtras, CardFront } from './CardView'
 import { allProvisions, listNorms } from '../../data/legis'
 import { drillFromLogId, LEG_PREFIX, type TProvision } from '../../domain/legis'
+import { listQuestions } from '../../data/exam'
+import { LETTERS } from '../../domain/exam'
+
+const Q_PREFIX = 'q:'
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI']
 
 /** Erro de treino de legislação mostrado como cartão (pergunta reconstruída do texto vigente). */
 function drillCards(ids: string[], ps: TProvision[], normInfo: Map<string, { title: string; itemCode: string }>): TCard[] {
@@ -43,7 +48,13 @@ export function ErrorsPage() {
       const [ps, norms] = await Promise.all([allProvisions(), listNorms()])
       leg = drillCards(legIds, ps, new Map(norms.map((n) => [n.id, { title: n.title, itemCode: n.itemCode }])))
     }
-    return { book, cards: new Map([...cards, ...leg].map((c) => [c.id, c])), notes }
+    const qIds = new Set(book.filter((e) => e.cardId.startsWith(Q_PREFIX)).map((e) => e.cardId.slice(2)))
+    const qs: TCard[] = qIds.size ? (await listQuestions()).filter((q) => qIds.has(q.id) && q.validation !== 'rejeitado').map((q) => ({
+      id: Q_PREFIX + q.id, type: 'qa', itemCode: q.itemCode, source: { itemCode: q.itemCode, locator: q.source.locator }, origin: 'gerado', validation: 'validado', tags: ['questao'], suspended: false, createdAt: '', updatedAt: '',
+      front: [q.stem, ...(q.statements ?? []).map((s, i) => `${ROMAN[i]}) ${s}`), ...q.options.map((o, i) => `(${LETTERS[i]}) ${o}`)].join('\n'),
+      back: `(${LETTERS[q.answer]}) ${q.options[q.answer]}${q.explanation ? `\n${q.explanation}` : ''}`,
+    } as TCard)) : []
+    return { book, cards: new Map([...cards, ...leg, ...qs].map((c) => [c.id, c])), notes }
   }, [])
   const [tab, setTab] = useState<Tab>('aberto')
   const [open, setOpen] = useState<string | null>(null)
@@ -54,11 +65,12 @@ export function ErrorsPage() {
     return c && c.validation === 'validado' && !c.suspended
   }), [data])
   const shown = valid.filter((e) => (tab === 'recorrente' ? e.recurrent : e.status === tab))
-  const isLeg = (id: string) => id.startsWith(LEG_PREFIX)
+  const isLeg = (id: string) => id.startsWith(LEG_PREFIX) || id.startsWith(Q_PREFIX)
   const todayIds = openSince(valid, today).map((e) => e.cardId).filter((id) => !isLeg(id))
   const weekIds = openSince(valid, addDays(today, -6)).map((e) => e.cardId).filter((id) => !isLeg(id))
   const recurIds = valid.filter((e) => e.recurrent && !isLeg(e.cardId)).map((e) => e.cardId)
-  const legOpen = valid.filter((e) => e.status === 'aberto' && isLeg(e.cardId)).map((e) => e.cardId)
+  const legOpen = valid.filter((e) => e.status === 'aberto' && e.cardId.startsWith(LEG_PREFIX)).map((e) => e.cardId)
+  const qOpen = valid.filter((e) => e.status === 'aberto' && e.cardId.startsWith(Q_PREFIX)).map((e) => e.cardId)
 
   if (!data) return <Page title="Caderno de erros" purpose="Carregando…" />
   return (
@@ -68,6 +80,7 @@ export function ErrorsPage() {
         <Redo ids={weekIds} label="Refazer erros da semana" title="Erros da semana" />
         <Redo ids={recurIds} label="Refazer recorrentes" title="Erros recorrentes" />
         {legOpen.length > 0 && <Redo ids={legOpen} label="Refazer erros de legislação" title="" legis />}
+        {qOpen.length > 0 && <Link to={`/questoes/treino?ids=${qOpen.slice(0, 40).join(',')}`} className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-line bg-card px-3 text-sm font-semibold text-navy"><Repeat2 size={18} aria-hidden /> Refazer questões erradas ({Math.min(40, qOpen.length)})</Link>}
       </div>
       <p className="mb-3 text-xs text-muted">Um erro sai do caderno quando você acerta (Bom ou Fácil) em {RESOLVE_DAYS} dias diferentes depois dele. Recorrente = errou 2 vezes ou mais e ainda está aberto.</p>
 
@@ -136,7 +149,7 @@ function Entry({ e, card, note, open, onToggle }: { e: ErrorEntry; card: TCard; 
             <div className="mt-2 flex items-center gap-2">
               <button type="button" onClick={async () => { await saveErrorNote(card.id, text); setSaved(true) }}
                 className="min-h-[44px] rounded-xl bg-navy px-4 text-sm font-semibold text-paper">Salvar nota</button>
-              <Link to={card.id.startsWith(LEG_PREFIX) ? `/legislacao/treino?refazer=${encodeURIComponent(card.id)}` : `/estudar/sessao?cartoes=${card.id}&titulo=${encodeURIComponent('Refazer este cartão')}`} className="flex min-h-[44px] items-center rounded-xl border border-line bg-card px-4 text-sm font-medium text-navy">Refazer agora</Link>
+              <Link to={card.id.startsWith(Q_PREFIX) ? `/questoes/treino?ids=${card.id}` : card.id.startsWith(LEG_PREFIX) ? `/legislacao/treino?refazer=${encodeURIComponent(card.id)}` : `/estudar/sessao?cartoes=${card.id}&titulo=${encodeURIComponent('Refazer este cartão')}`} className="flex min-h-[44px] items-center rounded-xl border border-line bg-card px-4 text-sm font-medium text-navy">Refazer agora</Link>
               {saved && <span className="text-xs text-ok">Salva</span>}
             </div>
           </div>

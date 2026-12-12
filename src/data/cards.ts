@@ -46,9 +46,12 @@ function startOfToday() {
   return d.toISOString()
 }
 
+/** Respostas que não são sessão de cartões: treino de legislação, simulado, treino de questões. */
+export const NON_CARD_STATES = ['drill', 'simulado', 'questao']
+
 /** Respostas de cartões desde a data (os treinos de legislação, stateBefore "drill", ficam de fora). */
 export async function logsSince(sinceIso: string, withDrills = false): Promise<TReviewLog[]> {
-  return ((await db.reviewLogs.where('reviewedAt').aboveOrEqual(sinceIso).toArray()) as TReviewLog[]).filter((l) => !l.deletedAt && (withDrills || l.stateBefore !== 'drill'))
+  return ((await db.reviewLogs.where('reviewedAt').aboveOrEqual(sinceIso).toArray()) as TReviewLog[]).filter((l) => !l.deletedAt && (withDrills || !NON_CARD_STATES.includes(l.stateBefore)))
 }
 
 /** Ordem do plano ativo por item (para apresentar novos na ordem de estudo). */

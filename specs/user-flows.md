@@ -46,6 +46,9 @@ Estudar → Legislação → escolher a norma → ler a árvore (capítulos reco
 ## F-13 Revisão inteligente e domínio (0.12.0)
 Estudar → Revisão inteligente → escolher o tempo → responder cartões (cada um mostra o motivo de estar na fila). Progresso → Domínio por item → ver os níveis por matéria → tocar num item → ver o porquê e o que falta → "Treinar este item".
 
+## F-14 Simulado (0.13.0)
+Estudar → Simulados → ver prontidão por matéria → Prova completa (ou Personalizado) → responder com a grade e "marcar para revisar" → Entregar → nota 0–70, linha de 35, por matéria/item → revisar questões com comentário → erros no caderno. Questões → aprovar rascunhos do banco por item.
+
 ## F-11 Alteração normativa (V2)
 Nova versão de dispositivo importada → fica **pendente** → usuário compara anterior × atual → valida → cartões/questões afetados recebem aviso para revisão.
 

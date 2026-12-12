@@ -42,6 +42,7 @@
 | `Question` | `type`, `statement`, `alternatives[]`, `correct`, `explanation`, `alternativeNotes[]`, `itemCode`, `source`, `origin` (oficial, terceiros, gerado, usuário), `exam?` ({ano, numero}), `validation`, `outdated?`, `outdatedNote?`, `difficulty` | `itemCode`, `origin`, `outdated` |
 | `QuestionAttempt` | `questionId`, `answeredAt`, `answer`, `isCorrect`, `timeMs`, `context` (treino, revisão, simulado), `simulationId?` | `questionId`, `answeredAt` |
 | `Simulation` | `config`, `questionIds[]`, `startedAt`, `finishedAt?`, `score?`, `summary?` | `startedAt` |
+| *(0.13.0, TD-30)* | Implementado: `questions` (`itemCode`, `kind` unica/afirmativas/vf/caso/ingles, `stem`, `statements?[]`, `options[5]`, `answer` 0–4, `explanation`, `points`, `source`, `origin`, `validation`, `tags`) e `simulations` (`config`, `items[]` com cópia da questão — inclusive as geradas de cartões —, `answers[]`, `marked[]`, `startedAt`, `deadline`, `finishedAt?`, `score?`). As tentativas ficam em `reviewLogs` (`stateBefore: 'simulado'`, `cardId` = `q:<id>` ou o id do cartão), como o caderno (TD-27), em vez de `QuestionAttempt`. | `questions: id, itemCode, validation`; `simulations: id, startedAt` |
 | `ErrorRecord` | `sourceType` (card, question), `sourceId`, `itemCode`, `given`, `correct`, `count`, `lastAt`, `note?`, `status` (aberto, resolvido) | `itemCode`, `status` |
 
 ### Legislação (V2)

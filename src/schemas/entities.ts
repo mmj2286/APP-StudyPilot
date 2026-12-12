@@ -118,6 +118,25 @@ export const Provision = z.object({
   changedAt: z.string().optional(),
 })
 
+/** Banco de questões inéditas (RF-06, TD-30): 5 opções a–e no formato das provas PSCPP. */
+export const Question = z.object({
+  ...base, itemCode: z.string(), kind: z.enum(['unica', 'afirmativas', 'vf', 'caso', 'ingles']),
+  stem: z.string(), statements: z.array(z.string()).optional(), options: z.array(z.string()).length(5), answer: z.number().int().min(0).max(4),
+  explanation: z.string(), points: z.number().min(0.1).max(5).default(1), source: Source,
+  origin: z.enum(['gerado', 'usuario']), validation: z.enum(['rascunho', 'validado', 'rejeitado']), tags: z.array(z.string()).default([]),
+})
+/** Questão como entra num simulado (cópia, para a correção não mudar se o banco ou o cartão mudar). */
+export const ExamItem = z.object({
+  ref: z.string(), from: z.enum(['banco', 'cartao']), itemCode: z.string(), kind: z.string(), stem: z.string(), statements: z.array(z.string()).optional(),
+  options: z.array(z.string()).length(5), answer: z.number().int().min(0).max(4), explanation: z.string().default(''), points: z.number(), sourceLabel: z.string().default(''),
+})
+export const Simulation = z.object({
+  ...base, config: z.object({ mode: z.enum(['completa', 'personalizado']), disciplines: z.array(z.string()), count: z.number().int(), minutes: z.number().int() }),
+  items: z.array(ExamItem), answers: z.array(z.number().int().min(-1).max(4)), marked: z.array(z.boolean()),
+  startedAt: z.string(), deadline: z.string(), finishedAt: z.string().optional(),
+  score: z.object({ earned: z.number(), max: z.number(), grade70: z.number(), correct: z.number(), answered: z.number(), durationSec: z.number() }).optional(),
+})
+
 export const CardState = z.object({
   ...base, cardId: z.string(), due: z.string(), stability: z.number(), difficulty: z.number(),
   elapsedDays: z.number(), scheduledDays: z.number(), reps: z.number(), lapses: z.number(), learningSteps: z.number().default(0),
@@ -168,6 +187,8 @@ export const TABLE_SCHEMAS = {
   reviewLogs: ReviewLog,
   norms: Norm,
   provisions: Provision,
+  questions: Question,
+  simulations: Simulation,
   settings: Setting,
   meta: BackupMeta,
 } as const
@@ -176,4 +197,4 @@ export type TableName = keyof typeof TABLE_SCHEMAS
 export const TABLE_NAMES = Object.keys(TABLE_SCHEMAS) as TableName[]
 
 /** Tabelas que contam como "dados de estudo" (para o lembrete de backup). */
-export const STUDY_TABLES: TableName[] = ['studySessions', 'cards', 'reviewLogs', 'userNotes', 'planItems']
+export const STUDY_TABLES: TableName[] = ['studySessions', 'cards', 'reviewLogs', 'userNotes', 'planItems', 'simulations']
