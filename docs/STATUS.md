@@ -13,7 +13,8 @@
 | E4 – Cartões e FSRS | ✅ entregue (55 testes) | 11/12/2026 |
 | E5 – Hoje e sessão guiada | ✅ entregue (60 testes) | 11/12/2026 |
 | E6 – iPhone e entrega do MVP | ✅ **aprovado no iPhone pelo usuário** (65 testes + 7 fluxos WebKit) — V1 concluída | 12/12/2026 |
-| V2 – questões, erros, legislação, revisão inteligente, domínio | ⏳ depois do MVP | — |
+| V2 – E8 caderno de erros | ✅ entregue 0.10.0 (TD-27, F-09) | 12/12/2026 |
+| V2 – legislação, revisão inteligente + domínio; questões por último | ⏳ em andamento | — |
 
 ## E0 — verificação
 - [x] `npm test` (7 testes) e `npm run build` OK; service worker e manifest gerados.

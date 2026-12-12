@@ -86,8 +86,8 @@ export const SummaryAsset = z.object({ ...base, itemCode: z.string(), mime: z.st
 
 export const UserNote = z.object({
   ...base, summaryId: z.string(), sectionId: z.string().optional(), anchor: z.string().optional(), text: z.string(), highlight: z.string().optional(),
-  /** nota = anotação; destaque = trecho marcado; lida = seção marcada como lida */
-  kind: z.enum(['nota', 'destaque', 'lida']).default('nota'),
+  /** nota = anotação; destaque = trecho marcado; lida = seção marcada como lida; erro = nota do caderno de erros (sectionId = cartão) */
+  kind: z.enum(['nota', 'destaque', 'lida', 'erro']).default('nota'),
 })
 
 export const Card = z.object({

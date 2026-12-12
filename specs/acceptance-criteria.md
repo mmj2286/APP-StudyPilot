@@ -63,7 +63,7 @@
 
 ## V2 (resumo)
 - [ ] Provas 2006–2012 importadas com gabarito oficial e marcação de desatualizadas.
-- [ ] Todo erro gera registro no caderno; "refazer erros" funciona.
+- [x] Todo erro gera registro no caderno; "refazer erros" funciona (cartões; questões quando existirem).
 - [ ] Legislação: cloze só com texto oficial cadastrado; versão pendente exige validação.
 - [ ] Domínio em 5 níveis com explicação do porquê.
 

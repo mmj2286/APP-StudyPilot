@@ -251,3 +251,6 @@ Todas as entidades têm `id` (UUID), `createdAt`, `updatedAt`, `deletedAt?`.
 
 ## TD-26 — Treino por item em Meus cartões (12/12/2026)
 O usuário não conseguia estudar só os cartões de um item (ex.: NORMAM-601) para testar. Botão "Treinar <item>" reaproveita a sessão por lista (`?cartoes=`), como "Testar esta seção": até 30 cartões aprovados embaralhados, sem limite de novos. Alternativa descartada: `?item=` na fila FSRS, que respeita o limite diário de novos e podia voltar vazia.
+
+## TD-27 — Caderno de erros derivado do histórico (12/12/2026)
+Em vez de uma tabela ErrorRecord que duplicaria os ReviewLogs (e poderia divergir na sincronização), o caderno é calculado por função pura (`domain/errors.ts`) a partir de `reviewLogs` (rating 1 = erro). A nota pessoal fica em `userNotes` com `kind: 'erro'`, `summaryId: 'caderno-de-erros'`, `sectionId = cardId` (sem migração de banco; sincroniza como as demais notas). Regras: resolvido = Bom/Fácil em 2 dias distintos após o último erro ("Difícil" não conta); recorrente = ≥ 2 erros e aberto. Questões (E7) usarão a mesma regra sobre suas tentativas.

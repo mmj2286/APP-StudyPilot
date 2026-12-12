@@ -57,6 +57,7 @@
 
 ## RF-09 Caderno de erros [V2]
 - Registro automático de todo erro (cartão ou questão) com resposta dada, correta, fonte e contagem; nota pessoal; sessão "refazer erros de hoje/da semana".
+- Entregue para cartões (0.10.0, TD-27): o caderno é derivado do histórico de respostas ("Errei"); um erro se resolve com Bom/Fácil em 2 dias diferentes depois do último erro; recorrente = 2+ erros e ainda aberto. Abas Abertos/Recorrentes/Resolvidos; refazer hoje, semana e recorrentes (até 40 por rodada); nota "Por que errei?" por cartão.
 
 ## RF-10 Revisão inteligente [V2]
 - Fila única priorizada: vencidos → erros recorrentes → itens de baixo domínio → itens do plano próximos → conteúdo antigo.

@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { BookOpenCheck, ClipboardList, Gavel, Layers, ListChecks, Plus, RotateCcw, Timer, Zap } from 'lucide-react'
 import { Card, Page } from '../../ui/Page'
 import { studyCounts } from '../../data/cards'
+import { errorBook } from '../../data/errors'
 import { CardEditor } from './CardEditor'
 
 const LENGTHS = [5, 10, 15, 20]
@@ -12,11 +13,11 @@ const later = [
   { name: 'Legislação', icon: Gavel, desc: 'Lacunas no texto oficial, números e "qual dispositivo?".', stage: 'V2' },
   { name: 'Revisão inteligente', icon: RotateCcw, desc: 'Fila única: vencidos, erros recorrentes e assuntos fracos.', stage: 'V2' },
   { name: 'Simulados', icon: Timer, desc: 'Prova cronometrada com correção por matéria.', stage: 'V3' },
-  { name: 'Caderno de erros', icon: BookOpenCheck, desc: 'Tudo o que você errou, para refazer.', stage: 'V2' },
 ]
 
 export function StudyPage() {
   const c = useLiveQuery(studyCounts, [])
+  const errs = useLiveQuery(async () => (await errorBook()).filter((e) => e.status === 'aberto').length, [])
   const [len, setLen] = useState(10)
   const [creating, setCreating] = useState(false)
   const ready = (c?.due ?? 0) + (c?.freshLimitLeft ?? 0)
@@ -45,7 +46,11 @@ export function StudyPage() {
         </Link>
       </Card>
 
-      <div className="mb-6 grid gap-2 sm:grid-cols-3">
+      <div className="mb-6 grid gap-2 sm:grid-cols-2">
+        <Link to="/estudar/erros" className="flex min-h-[56px] items-center gap-3 rounded-2xl border border-line bg-card px-4">
+          <BookOpenCheck size={20} className="text-navy" aria-hidden />
+          <span className="min-w-0 flex-1"><span className="block font-medium">Caderno de erros</span><span className="block text-xs text-muted">{errs ?? 0} {errs === 1 ? "aberto" : "abertos"} · refazer e anotar o porquê</span></span>
+        </Link>
         <Link to="/estudar/validar" className="flex min-h-[56px] items-center gap-3 rounded-2xl border border-line bg-card px-4">
           <ListChecks size={20} className="text-navy" aria-hidden />
           <span className="min-w-0 flex-1"><span className="block font-medium">Validar rascunhos</span><span className="block text-xs text-muted">{c?.drafts ?? 0} gerados dos resumos</span></span>

@@ -54,3 +54,6 @@ Nova versão de dispositivo importada → fica **pendente** → usuário compara
 
 ## F-08 Treinar um item (0.9.1)
 Meus cartões → filtrar por item (lista mostra código e título) → botão **Treinar <item>** → sessão com até 30 cartões aprovados do item, embaralhados, independente do limite diário de novos. As notas entram no FSRS normalmente.
+
+## F-09 Caderno de erros (0.10.0)
+Estudar → Caderno de erros → abas Abertos/Recorrentes/Resolvidos → tocar num erro mostra a pergunta, sua resposta (se digitou), a correta e o campo "Por que errei?" → Salvar nota. Botões: Refazer erros de hoje / da semana / recorrentes, e Refazer agora num cartão.
