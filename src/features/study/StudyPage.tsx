@@ -10,7 +10,6 @@ import { CardEditor } from './CardEditor'
 const LENGTHS = [5, 10, 15, 20]
 const later = [
   { name: 'Questões', icon: ClipboardList, desc: 'Provas oficiais 2006–2012 e questões por item.', stage: 'V2' },
-  { name: 'Revisão inteligente', icon: RotateCcw, desc: 'Fila única: vencidos, erros recorrentes e assuntos fracos.', stage: 'V2' },
   { name: 'Simulados', icon: Timer, desc: 'Prova cronometrada com correção por matéria.', stage: 'V3' },
 ]
 
@@ -49,6 +48,10 @@ export function StudyPage() {
         <Link to="/estudar/erros" className="flex min-h-[56px] items-center gap-3 rounded-2xl border border-line bg-card px-4">
           <BookOpenCheck size={20} className="text-navy" aria-hidden />
           <span className="min-w-0 flex-1"><span className="block font-medium">Caderno de erros</span><span className="block text-xs text-muted">{errs ?? 0} {errs === 1 ? "aberto" : "abertos"} · refazer e anotar o porquê</span></span>
+        </Link>
+        <Link to="/estudar/inteligente" className="flex min-h-[56px] items-center gap-3 rounded-2xl border border-line bg-card px-4">
+          <RotateCcw size={20} className="text-navy" aria-hidden />
+          <span className="min-w-0 flex-1"><span className="block font-medium">Revisão inteligente</span><span className="block text-xs text-muted">vencidos, erros recorrentes, itens fracos e próximos do plano</span></span>
         </Link>
         <Link to="/legislacao" className="flex min-h-[56px] items-center gap-3 rounded-2xl border border-line bg-card px-4">
           <Gavel size={20} className="text-navy" aria-hidden />

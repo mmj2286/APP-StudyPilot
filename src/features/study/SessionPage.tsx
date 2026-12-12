@@ -3,6 +3,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Eye, History, Pencil, PauseCircle, Undo2, X } from 'lucide-react'
 import { Page, Card } from '../../ui/Page'
 import { Sheet, btnPrimary, btnSecondary, field } from '../../ui/Sheet'
+import { smartQueue } from '../../data/mastery'
+import { REASON_LABEL, type SmartReason } from '../../domain/smart'
 import { getCard, recordReview, sessionQueue, setSuspended, statesMap, undoReview, type TCard, type TCardState, type UndoToken } from '../../data/cards'
 import { previews, GRADE_LABEL, type Grade4 } from '../../domain/fsrs'
 import { requeue } from '../../domain/session'
@@ -19,15 +21,17 @@ const GRADE_STYLE: Record<Grade4, string> = {
 
 /**
  * Sessão de revisão (RF-05): frente → tentar lembrar → virar → nota. Tempo-limite em minutos.
- * Parâmetros: ?min=5|10|15|20 · ?modo=1min (só vencidos, 60 s) · ?item=I-2 · ?cartoes=id1,id2 (testar seção)
+ * Parâmetros: ?min=5|10|15|20 · ?modo=1min (só vencidos, 60 s) · ?modo=inteligente (fila priorizada, TD-29) · ?item=I-2 · ?cartoes=id1,id2 (testar seção)
  */
 export function SessionPage() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const oneMin = params.get('modo') === '1min'
+  const smart = params.get('modo') === 'inteligente'
   const minutes = oneMin ? 1 : Math.min(60, Math.max(1, Number(params.get('min') ?? 10)))
   const cardIds = params.get('cartoes')?.split(',').filter(Boolean)
-  const title = params.get('titulo') ?? (oneMin ? 'Revisão de 1 minuto' : cardIds ? 'Testar seção' : `Revisão de ${minutes} min`)
+  const title = params.get('titulo') ?? (oneMin ? 'Revisão de 1 minuto' : smart ? `Revisão inteligente · ${minutes} min` : cardIds ? 'Testar seção' : `Revisão de ${minutes} min`)
+  const [reasons, setReasons] = useState<Map<string, SmartReason>>(new Map())
 
   const [queue, setQueue] = useState<string[] | null>(null)
   const [card, setCard] = useState<TCard | null>(null)
@@ -49,7 +53,11 @@ export function SessionPage() {
   useEffect(() => {
     void (async () => {
       setRetention((await getSettings()).desiredRetention)
-      setQueue(await sessionQueue({ onlyDue: oneMin, itemCode: params.get('item') ?? undefined, cardIds }))
+      if (smart) {
+        const q = await smartQueue()
+        setReasons(new Map(q.map((e) => [e.id, e.reason])))
+        setQueue(q.map((e) => e.id))
+      } else setQueue(await sessionQueue({ onlyDue: oneMin, itemCode: params.get('item') ?? undefined, cardIds }))
     })()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -161,7 +169,7 @@ export function SessionPage() {
       </div>
 
       <Card className="min-h-[220px] p-5">
-        <p className="mb-3 text-xs font-medium text-muted">{card.itemCode} · {card.source.locator}{(!state || state.state === 'new') && <span className="ml-2 rounded bg-amber/15 px-1.5 py-0.5 text-amber">novo</span>}</p>
+        <p className="mb-3 text-xs font-medium text-muted">{card.itemCode} · {card.source.locator}{(!state || state.state === 'new') && reasons.get(card.id) !== 'novo' && <span className="ml-2 rounded bg-amber/15 px-1.5 py-0.5 text-amber">novo</span>}{reasons.get(card.id) && <span className="ml-2 rounded bg-navy/10 px-1.5 py-0.5 text-navy">{REASON_LABEL[reasons.get(card.id)!]}</span>}</p>
         <CardFront card={card} />
         {phase === 'front' && card.type === 'tf' && (
           <div className="mt-4 grid grid-cols-2 gap-2">

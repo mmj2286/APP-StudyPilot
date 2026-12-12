@@ -117,7 +117,7 @@ function BlockActions({ g }: { g: Guided }) {
   const planItem = items?.find((i) => i.id === first?.itemId)
 
   if (b.key === 'revisao') {
-    return <Link to={`/estudar/sessao?min=${b.plannedMin}&titulo=${encodeURIComponent('Revisão do dia')}`} className={`${action} bg-navy text-paper`}><Layers size={18} aria-hidden /> Revisar cartões vencidos</Link>
+    return <Link to={`/estudar/sessao?modo=inteligente&min=${b.plannedMin}&titulo=${encodeURIComponent('Revisão do dia')}`} className={`${action} bg-navy text-paper`}><Layers size={18} aria-hidden /> Revisão inteligente</Link>
   }
   if (b.key === 'conteudo') {
     if (!first) return <p className="text-sm text-muted">Sem item no plano para hoje. Use o tempo para validar rascunhos ou adiantar o próximo item.</p>

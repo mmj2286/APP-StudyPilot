@@ -59,6 +59,7 @@ export function ProgressPage() {
         <Box value={String(data.sectionsRead)} label="seções de resumo lidas" />
       </div>
 
+      <Link to="/progresso/dominio" className="mb-4 flex min-h-[56px] items-center justify-between rounded-2xl border border-line bg-card px-4 font-medium text-navy">Domínio por item <span aria-hidden>›</span></Link>
       <Card>
         <p className="font-medium">Plano</p>
         <p className="mt-1 text-sm text-muted">{doneItems.length} de {entries.length} itens concluídos · {fmtMin(doneMin)} de {fmtMin(schedule?.totalMin ?? 0)} de conteúdo</p>

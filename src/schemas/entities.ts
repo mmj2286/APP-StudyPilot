@@ -137,6 +137,12 @@ export const Setting = z.object({
   newCardsPerDay: z.number().int().min(0).max(200),
   backupReminderDays: z.number().int().min(1).max(60),
   planStartDate: z.string(),
+  /** critérios do domínio por item (TD-29); ausente = padrão */
+  mastery: z.object({
+    consolidAcc: z.number().min(0.5).max(1), consolidDays: z.number().int().min(1).max(30),
+    masterAcc: z.number().min(0.5).max(1), masterAttempts: z.number().int().min(1).max(200), masterDays: z.number().int().min(1).max(60),
+    masterSpanDays: z.number().int().min(0).max(365), masterRetention: z.number().min(0.5).max(0.99),
+  }).optional(),
   updatedAt: z.string(),
 })
 

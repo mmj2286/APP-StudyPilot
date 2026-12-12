@@ -67,10 +67,24 @@
 
 ## RF-10 Revisão inteligente [V2]
 - Fila única priorizada: vencidos → erros recorrentes → itens de baixo domínio → itens do plano próximos → conteúdo antigo.
+- Entrega 0.12.0 (TD-29), sessão `?modo=inteligente` (Estudar → Revisão inteligente e bloco de revisão da sessão guiada):
+  1. **Vencidos**: cartões com revisão marcada até agora, do mais atrasado ao mais recente.
+  2. **Erros recorrentes**: cartões com 2+ erros ainda abertos no caderno, mesmo que não vençam hoje.
+  3. **Baixo domínio**: cartões já vistos de itens no nível "Revisado" (abaixo de "Em consolidação"), dos menos lembrados para os mais.
+  4. **Próximos do plano**: cartões novos na ordem do plano (respeitando o limite diário) e cartões já vistos dos próximos 3 itens não concluídos.
+  5. **Conteúdo antigo**: cartões não revisados há 21+ dias, dos menos lembrados (retenção FSRS estimada) para os mais.
+  - Cada faixa é intercalada por matéria; cada cartão aparece uma vez (na primeira faixa em que entrar); o cartão mostra o motivo ("vencido", "erro recorrente"…); a sessão termina pelo tempo escolhido.
 
 ## RF-11 Progresso [V2 – básico no MVP]
 - MVP: horas por dia/semana, sequência, cartões revisados, retenção real (acertos/revisões maduras).
 - V2: domínio por item (5 níveis, com explicação), evolução 7/30 dias, taxa de acerto por matéria, erros recorrentes.
+- Domínio por item, entregue 0.12.0 (TD-29) em Progresso → Domínio por item. Usa os cartões do item (aprovados, não suspensos) e as respostas a eles; acerto = qualquer nota exceto "Errei"; conta as últimas 20 respostas.
+  - **Não iniciado**: nenhum estudo registrado nem cartão respondido.
+  - **Estudado**: item concluído/em andamento no plano, sessão de estudo do item ou seção de resumo lida, mas nenhum cartão respondido.
+  - **Revisado**: já respondeu cartões do item, sem atingir "Em consolidação".
+  - **Em consolidação**: acerto ≥ 70% em respostas de ≥ 2 dias diferentes.
+  - **Dominado**: acerto ≥ 85% em ≥ 10 respostas, de ≥ 3 dias, com ≥ 7 dias entre a primeira e a última; retenção FSRS média estimada hoje ≥ 85% nos cartões já vistos; nenhum erro recorrente aberto no item.
+  - O nível é recalculado sempre (pode cair). A tela mostra o porquê do nível e o que falta para o próximo. Os limites ficam em Ajustes → Critérios de domínio.
 
 ## RF-13 Sincronização entre aparelhos [MVP — E1.5]
 - Opcional, em Ajustes → Sincronização: usuário, repositório privado e chave de acesso; "Testar e ativar" recusa repositório público ou chave sem permissão.

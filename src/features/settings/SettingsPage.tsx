@@ -11,6 +11,7 @@ import type { TableName } from '../../schemas/entities'
 import { SyncCard } from './SyncCard'
 import { FolderCard } from './FolderCard'
 import { NumberField } from '../../ui/NumberField'
+import { DEFAULT_CRITERIA, type MasteryCriteria } from '../../domain/mastery'
 export { parseNumberInput } from '../../ui/NumberField'
 import { getDevice } from '../../data/device'
 
@@ -19,6 +20,8 @@ const btn = 'flex min-h-[48px] w-full items-center justify-center gap-2 rounded-
 export function SettingsPage() {
   const meta = useLiveQuery(getMeta, [])
   const settings = useLiveQuery(getSettings, []) ?? DEFAULT_SETTINGS
+  const crit: MasteryCriteria = { ...DEFAULT_CRITERIA, ...(settings.mastery ?? {}) }
+  const setCrit = (patch: Partial<MasteryCriteria>) => saveSettings({ mastery: { ...crit, ...patch } })
   const snapshots = useLiveQuery(listSnapshots, []) ?? []
   const syncOn = useLiveQuery(async () => !!(await getDevice()).sync?.enabled, []) ?? false
   const [persist, setPersist] = useState<string>('')
@@ -139,6 +142,19 @@ export function SettingsPage() {
         <NumberField label="Lembrete de backup (dias)" hint="Aviso na tela Hoje quando o backup estiver antigo." value={settings.backupReminderDays} step={1} min={1} max={60}
           onChange={(v) => saveSettings({ backupReminderDays: v })} />
         <p className="text-sm text-muted">Início do plano: <span className="font-medium text-ink">04/01/2027</span></p>
+      </Card>
+
+      <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">Critérios de domínio</h2>
+      <Card className="mb-6 space-y-4">
+        <p className="text-sm text-muted">Usados em Progresso → Domínio por item e na revisão inteligente. Acerto = qualquer nota exceto "Errei", nas últimas 20 respostas do item.</p>
+        <NumberField label="Em consolidação: acerto mínimo (%)" hint="Padrão 70%." value={Math.round(crit.consolidAcc * 100)} step={5} min={50} max={100} onChange={(v) => setCrit({ consolidAcc: v / 100 })} />
+        <NumberField label="Em consolidação: dias diferentes" hint="Padrão 2." value={crit.consolidDays} step={1} min={1} max={30} onChange={(v) => setCrit({ consolidDays: v })} />
+        <NumberField label="Dominado: acerto mínimo (%)" hint="Padrão 85%." value={Math.round(crit.masterAcc * 100)} step={5} min={50} max={100} onChange={(v) => setCrit({ masterAcc: v / 100 })} />
+        <NumberField label="Dominado: respostas mínimas" hint="Padrão 10." value={crit.masterAttempts} step={1} min={1} max={200} onChange={(v) => setCrit({ masterAttempts: v })} />
+        <NumberField label="Dominado: dias diferentes" hint="Padrão 3." value={crit.masterDays} step={1} min={1} max={60} onChange={(v) => setCrit({ masterDays: v })} />
+        <NumberField label="Dominado: dias entre a primeira e a última" hint="Padrão 7." value={crit.masterSpanDays} step={1} min={0} max={365} onChange={(v) => setCrit({ masterSpanDays: v })} />
+        <NumberField label="Dominado: retenção estimada mínima (%)" hint="Padrão 85% (FSRS, média dos cartões já vistos)." value={Math.round(crit.masterRetention * 100)} step={1} min={50} max={99} onChange={(v) => setCrit({ masterRetention: v / 100 })} />
+        <button type="button" onClick={() => saveSettings({ mastery: undefined })} className="text-sm font-medium text-navy underline">Voltar aos padrões</button>
       </Card>
 
       <p className="flex items-center gap-2 text-xs text-muted">

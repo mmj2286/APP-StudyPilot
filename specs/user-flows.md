@@ -43,6 +43,9 @@ Gerar novo pacote no computador (scripts `tools/`) → importar → o app mostra
 ## F-12 Legislação (0.11.0)
 Estudar → Legislação → escolher a norma → ler a árvore (capítulos recolhíveis) ou buscar → tocar num dispositivo → **Criar cartão de lacuna** → tocar nas palavras a esconder → Salvar. Em qualquer tela de Legislação: **Treino rápido** → escolher Números, Qual artigo? ou Misto → 10 perguntas com correção na hora; erros entram no caderno.
 
+## F-13 Revisão inteligente e domínio (0.12.0)
+Estudar → Revisão inteligente → escolher o tempo → responder cartões (cada um mostra o motivo de estar na fila). Progresso → Domínio por item → ver os níveis por matéria → tocar num item → ver o porquê e o que falta → "Treinar este item".
+
 ## F-11 Alteração normativa (V2)
 Nova versão de dispositivo importada → fica **pendente** → usuário compara anterior × atual → valida → cartões/questões afetados recebem aviso para revisão.
 

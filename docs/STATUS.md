@@ -15,7 +15,8 @@
 | E6 – iPhone e entrega do MVP | ✅ **aprovado no iPhone pelo usuário** (65 testes + 7 fluxos WebKit) — V1 concluída | 12/12/2026 |
 | V2 – E8 caderno de erros | ✅ entregue 0.10.0 (TD-27, F-09) | 12/12/2026 |
 | V2 – E9 legislação (12 normas, árvore, lacunas, treino de números e "qual artigo?", versão pendente) | ✅ entregue 0.11.0 (TD-28, F-12) | 12/12/2026 |
-| V2 – E10 revisão inteligente + E11 domínio por item; E7 questões por último | ⏳ próximo | — |
+| V2 – E10 revisão inteligente + E11 domínio por item | ✅ entregue 0.12.0 (TD-29, F-13) | 12/12/2026 |
+| V2 – E7 questões (provas 2006–2012) | ⏳ próximo | — |
 
 ## E0 — verificação
 - [x] `npm test` (7 testes) e `npm run build` OK; service worker e manifest gerados.

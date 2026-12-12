@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Layers, PauseCircle, PlayCircle, Search } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Card, Page } from '../../ui/Page'
 import { field } from '../../ui/Sheet'
 import { listCards, setSuspended, statesMap, type TCard } from '../../data/cards'
@@ -30,7 +30,8 @@ export function CardsPage() {
   }, [])
   const [f, setF] = useState<F>('validado')
   const [q, setQ] = useState('')
-  const [item, setItem] = useState('')
+  const [sp] = useSearchParams()
+  const [item, setItem] = useState(sp.get('item') ?? '')
   const [open, setOpen] = useState<TCard | null>(null)
   const items = useMemo(() => [...new Set((data?.cards ?? []).map((c) => c.itemCode))].sort(), [data])
   const shown = useMemo(() => {

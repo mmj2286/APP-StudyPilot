@@ -54,3 +54,10 @@ export function fmtInterval(ms: number): string {
   const mo = Math.round(d / 30)
   return mo < 12 ? `${mo} m` : `${(d / 365).toFixed(1).replace('.', ',')} a`
 }
+
+/** Retenção estimada agora (0–1) de um cartão já visto; undefined se novo. */
+export function retrievability(s: SchedState | undefined, now: Date, sch = scheduler()): number | undefined {
+  if (!s || s.state === 'new') return undefined
+  const r = sch.get_retrievability(toFsrs(s, now), now, false)
+  return typeof r === 'number' && Number.isFinite(r) ? r : undefined
+}
