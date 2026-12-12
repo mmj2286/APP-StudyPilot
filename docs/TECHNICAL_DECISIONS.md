@@ -247,3 +247,7 @@ Todas as entidades têm `id` (UUID), `createdAt`, `updatedAt`, `deletedAt?`.
 - Desfazer: só a última nota, para não quebrar a fila nem estados de revisões posteriores do mesmo cartão. `undoReview` restaura o estado FSRS anterior (ou apaga logicamente o estado, se o cartão era novo) e apaga logicamente o registro de revisão — sem exclusão física (TD-16), com `updatedAt` novo para a sincronização.
 - A lista vale enquanto a sessão está aberta; depois, os cartões continuam em Meus cartões.
 - Aprovação em bloco: a pedido do usuário, os cartões v2 em rascunho foram aprovados no repositório de dados; os próximos lotes saem de `publish-cards-b` já aprovados (`--aprovados`).
+
+
+## TD-26 — Treino por item em Meus cartões (12/12/2026)
+O usuário não conseguia estudar só os cartões de um item (ex.: NORMAM-601) para testar. Botão "Treinar <item>" reaproveita a sessão por lista (`?cartoes=`), como "Testar esta seção": até 30 cartões aprovados embaralhados, sem limite de novos. Alternativa descartada: `?item=` na fila FSRS, que respeita o limite diário de novos e podia voltar vazia.

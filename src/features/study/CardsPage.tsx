@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { PauseCircle, PlayCircle, Search } from 'lucide-react'
+import { Layers, PauseCircle, PlayCircle, Search } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { Card, Page } from '../../ui/Page'
 import { field } from '../../ui/Sheet'
 import { listCards, setSuspended, statesMap, type TCard } from '../../data/cards'
+import { listBibItems } from '../../data/library'
 import { parseCloze } from '../../domain/session'
 import { CardEditor } from './CardEditor'
 import { TYPE_LABEL } from './CardView'
@@ -12,8 +14,16 @@ import { fmtDate } from '../../lib/dates'
 type F = 'validado' | 'rascunho' | 'rejeitado' | 'suspenso'
 const FILTERS: [F, string][] = [['validado', 'Aprovados'], ['rascunho', 'Rascunhos'], ['suspenso', 'Suspensos'], ['rejeitado', 'Rejeitados']]
 
+/** Treino por item: até TRAIN_MAX cartões aprovados, embaralhados (não depende do limite diário de novos). */
+export const TRAIN_MAX = 30
+export function trainIds(cards: { id: string }[], rnd: () => number = Math.random): string {
+  const a = cards.map((c) => c.id)
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j]!, a[i]!] }
+  return a.slice(0, TRAIN_MAX).join(',')
+}
+
 export function CardsPage() {
-  const data = useLiveQuery(async () => ({ cards: await listCards(), states: await statesMap() }), [])
+  const data = useLiveQuery(async () => ({ cards: await listCards(), states: await statesMap(), titles: new Map((await listBibItems()).map((b) => [b.itemCode, b.title])) }), [])
   const [f, setF] = useState<F>('validado')
   const [q, setQ] = useState('')
   const [item, setItem] = useState('')
@@ -41,8 +51,14 @@ export function CardsPage() {
       </div>
       <select className={`${field} mb-4`} value={item} onChange={(e) => setItem(e.target.value)} aria-label="Filtrar por item">
         <option value="">Todos os itens</option>
-        {items.map((i) => <option key={i} value={i}>{i}</option>)}
+        {items.map((i) => <option key={i} value={i}>{i}{data?.titles.get(i) ? ` · ${data.titles.get(i)!.slice(0, 50)}` : ''}</option>)}
       </select>
+      {item && f === 'validado' && shown.length > 0 && (
+        <Link to={`/estudar/sessao?cartoes=${trainIds(shown)}&titulo=${encodeURIComponent(`Treinar ${item}`)}`}
+          className="mb-4 flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-navy px-4 font-semibold text-paper">
+          <Layers size={18} aria-hidden /> Treinar {item} ({Math.min(shown.length, TRAIN_MAX)} cartões)
+        </Link>
+      )}
       <Card className="p-0">
         <ul className="divide-y divide-line">
           {shown.map((c) => {

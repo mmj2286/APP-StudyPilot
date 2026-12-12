@@ -50,3 +50,7 @@ Nova versão de dispositivo importada → fica **pendente** → usuário compara
 2. A lista "Cartões desta rodada" abre com o último cartão aberto: frente, verso, dica e a nota dada.
 3. **Desfazer nota** volta o cartão para a frente da fila, no estado de antes; o placar também volta.
 4. Editar e Suspender funcionam em qualquer cartão da lista. No fim da sessão, o botão "Cartões desta rodada" mostra a mesma lista.
+
+
+## F-08 Treinar um item (0.9.1)
+Meus cartões → filtrar por item (lista mostra código e título) → botão **Treinar <item>** → sessão com até 30 cartões aprovados do item, embaralhados, independente do limite diário de novos. As notas entram no FSRS normalmente.

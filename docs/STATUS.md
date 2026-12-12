@@ -89,4 +89,5 @@
 - [x] Lote 2 (11/12/2026): PNA (354), COLREG/RIPEAM + NORMAM-202 cap. 11 (169), NORMAM-601 com IALA B (147) — 670 cartões v2.
 - [x] Sessão: "Anterior" / "Cartões desta rodada" (rever, editar, suspender) e desfazer a última nota (0.9.0, TD-25). Cartões v2 aprovados em bloco a pedido do usuário (12/12/2026); próximos lotes já publicados aprovados.
 - [x] Lotes 3 a 7 (12/12/2026): todos os resumos restantes na v2, publicados aprovados — 3.905 cartões v2 ativos no total; os 81 itens do plano têm cartões (itens secundários de resumos compartilhados distribuídos: II-8, I-5, I-6, III-14, IV-24, IV-25).
+- [x] 0.9.1: "Treinar <item>" em Meus cartões (TD-26, F-08); filtro de item mostra o título.
 - [x] Correções conferidas na fonte: numeração IALA B no Brasil (verde par, encarnado ímpar) e grupos CD/QT/QI do Código Internacional de Sinais (Pub. 102).
