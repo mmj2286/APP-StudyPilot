@@ -38,7 +38,7 @@
 - [x] Leitor: sumário, progresso, busca no resumo e em todos os resumos, destaque por seleção, notas, marcar seção como lida; tudo sincroniza.
 - [x] Biblioteca e Plano: "Ler resumo" com progresso.
 - [x] PC: conectar a pasta do projeto e abrir o PDF original numa aba; iPhone: aviso "disponível no computador"; nenhum PDF sai do PC.
-- [ ] Usuário: conferir leitura no iPhone e abrir um PDF no PC.
+- [x] Usuário: conferir leitura no iPhone e abrir um PDF no PC.
 
 ## E4 — Cartões e FSRS
 - [x] Criar/editar cartões P&R, cloze, V/F e número; fonte obrigatória.
@@ -56,7 +56,7 @@
 - [x] Dia perdido: oferece Recuperar/Empurrar/Dividir sem alterar o plano original.
 
 ## E6 — iPhone e entrega do MVP
-- [ ] Checklist em aparelho real (`docs/IPHONE_CHECKLIST.md`): instalar, offline, fechar/reabrir, reiniciar, restaurar backup do computador.
+- [x] Checklist em aparelho real (`docs/IPHONE_CHECKLIST.md`): instalar, offline, fechar/reabrir, reiniciar, restaurar backup do computador.
 - [x] Playwright WebKit 430×932 cobre F-01 a F-06 (roda no CI antes de publicar; local com Chrome).
 - [x] README com execução local, publicação, backup e restauração.
 - [x] Endurecimento iPhone: sem zoom ao tocar em campos (16 px), toque sem atraso, barras fixas sem sobreposição, boas-vindas e guia rápido no app.

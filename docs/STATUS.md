@@ -12,14 +12,14 @@
 | E3 – Resumos e PDFs originais | ✅ entregue (45 testes) | 11/12/2026 |
 | E4 – Cartões e FSRS | ✅ entregue (55 testes) | 11/12/2026 |
 | E5 – Hoje e sessão guiada | ✅ entregue (60 testes) | 11/12/2026 |
-| E6 – iPhone e entrega do MVP | ✅ entregue (60 testes + 6 fluxos WebKit); falta o checklist no aparelho | 11/12/2026 |
+| E6 – iPhone e entrega do MVP | ✅ **aprovado no iPhone pelo usuário** (65 testes + 7 fluxos WebKit) — V1 concluída | 12/12/2026 |
 | V2 – questões, erros, legislação, revisão inteligente, domínio | ⏳ depois do MVP | — |
 
 ## E0 — verificação
 - [x] `npm test` (7 testes) e `npm run build` OK; service worker e manifest gerados.
 - [x] Telas com título + objetivo em uma frase; barra inferior (iPhone) e lateral (desktop) conferidas em 430×932 e 1280×800.
 - [x] Publicado no GitHub Pages via GitHub Actions (testes + build + deploy).
-- [ ] Instalado e testado em modo avião no iPhone.
+- [x] Instalado e testado em modo avião no iPhone. (12/12/2026)
 
 ## E1 — verificação
 - [x] Esquema Dexie v1 (14 tabelas + cópias automáticas) e esquemas Zod para todas as entidades do MVP.
@@ -29,7 +29,7 @@
 - [x] `navigator.storage.persist()` solicitado e situação exibida; lembrete de backup na tela Hoje (padrão 7 dias, só quando há dados de estudo).
 - [x] Configurações: horas/dia (3), cartões novos/dia (20), retenção (90%), lembrete (7 dias).
 - [x] Fluxo exportar → escolher arquivo → prévia testado no navegador (430×932).
-- [ ] Conferir no iPhone: "Salvar em Arquivos" e restaurar pelo app Arquivos.
+- [x] Conferir no iPhone: "Salvar em Arquivos" (12/12/2026); restaurar fica para quando precisar (substitui também o PC).
 
 ## Correção pós-E1 (10/12/2026)
 - [x] Atualização automática do app instalado (TD-15) e versão visível em Ajustes.
@@ -52,7 +52,7 @@
 - [x] Plano: semanas, ordem (↑↓), situação, horas, mover para semana, incluir/retirar item, reprogramar a partir de hoje, histórico, planilha original intacta, comparação de datas.
 - [x] Conferido em 430×932 com os dados reais (restaurados localmente, sem publicar nada).
 - Observação: com 12 h/semana o conteúdo termina em 03/08/2027 (planilha: 18/07/2027); com 13 h/semana termina em meados de julho — ajuste em Plano.
-- [ ] Usuário: conferir Biblioteca e Plano no iPhone e no PC após a sincronização.
+- [x] Usuário: conferir Biblioteca e Plano no iPhone e no PC após a sincronização. (12/12/2026)
 
 ## E3 — verificação
 - [x] `convert_summaries.py` + `publish-summaries.ts`: 73 resumos, 869 seções, 78 imagens (1,2 MB), ~4 MB de texto; reimportação idempotente.
@@ -79,7 +79,7 @@
 - [x] Playwright F-01…F-06 passam localmente (Chrome 430×932) e no CI (WebKit / iPhone 14 Pro Max) antes do deploy.
 - [x] Ajustes de iPhone (zoom em campos, toque, barras fixas), boas-vindas, guia rápido.
 - [x] README completo; `docs/IPHONE_CHECKLIST.md`.
-- [ ] Usuário: checklist no iPhone real.
+- [x] Usuário: checklist no iPhone real. (12/12/2026)
 
 ## Cartões reescritos (TD-23)
 - [x] Lote 1 (11/12/2026): IV-4, IV-8/9/10/11, IV-2, IV-3, IV-12, IV-18, II-3/4/5/6/7 — 630 cartões; restaurado completo a pedido do usuário (624, sem conteúdo exclusivo da ZP-19).
