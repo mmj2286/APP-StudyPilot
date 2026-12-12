@@ -17,7 +17,7 @@
 | V2 – E9 legislação (12 normas, árvore, lacunas, treino de números e "qual artigo?", versão pendente) | ✅ entregue 0.11.0 (TD-28, F-12) | 12/12/2026 |
 | V2 – E10 revisão inteligente + E11 domínio por item | ✅ entregue 0.12.0 (TD-29, F-13) | 12/12/2026 |
 | V2 – E7 provas 2006–2012 | ❌ cancelado pelo usuário (12/12/2026): provas só como referência de formato | — |
-| E12 simulados + banco de questões inéditas | ✅ motor entregue 0.13.0 (TD-30, F-14); ⏳ lote piloto de questões para validação de estilo | 12/12/2026 |
+| E12 simulados + banco de questões inéditas | ✅ motor entregue 0.13.0 (TD-30, F-14); lote piloto de 40 questões publicado como rascunho (12/12/2026) — ⏳ aguardando aprovação do estilo pelo usuário antes de escrever o restante | 12/12/2026 |
 
 ## E0 — verificação
 - [x] `npm test` (7 testes) e `npm run build` OK; service worker e manifest gerados.
