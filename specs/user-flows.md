@@ -40,6 +40,9 @@ Lembrete após 7 dias → um toque exporta. Restaurar sempre mostra prévia e fa
 ## F-10 Atualizar conteúdo (novo pacote)
 Gerar novo pacote no computador (scripts `tools/`) → importar → o app mostra diferenças (novos resumos, cartões, alterações) → confirmar. Progresso preservado.
 
+## F-12 Legislação (0.11.0)
+Estudar → Legislação → escolher a norma → ler a árvore (capítulos recolhíveis) ou buscar → tocar num dispositivo → **Criar cartão de lacuna** → tocar nas palavras a esconder → Salvar. Em qualquer tela de Legislação: **Treino rápido** → escolher Números, Qual artigo? ou Misto → 10 perguntas com correção na hora; erros entram no caderno.
+
 ## F-11 Alteração normativa (V2)
 Nova versão de dispositivo importada → fica **pendente** → usuário compara anterior × atual → valida → cartões/questões afetados recebem aviso para revisão.
 

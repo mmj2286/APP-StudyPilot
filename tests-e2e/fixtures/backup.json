@@ -1,7 +1,7 @@
 {
  "app": "studypilot",
  "kind": "backup",
- "schemaVersion": 3,
+ "schemaVersion": 4,
  "exportedAt": "2026-12-01T10:00:00.000Z",
  "tables": {
   "disciplines": [
@@ -296,6 +296,88 @@
     "learningSteps": 0,
     "state": "review",
     "lastReview": "2026-11-29T10:00:00.000Z"
+   }
+  ],
+  "norms": [
+   {
+    "id": "lei-ficticia",
+    "itemCode": "I-1",
+    "title": "Lei Fictícia nº 1/2000",
+    "kind": "lei",
+    "versionLabel": "v1",
+    "sourceFile": "x/lei.pdf",
+    "textHash": "h",
+    "status": "vigente",
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z"
+   }
+  ],
+  "provisions": [
+   {
+    "id": "lei-ficticia:c1",
+    "normId": "lei-ficticia",
+    "type": "capitulo",
+    "label": "Capítulo I",
+    "text": "",
+    "order": 1,
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z",
+    "heading": "DISPOSIÇÕES GERAIS"
+   },
+   {
+    "id": "lei-ficticia:art1",
+    "normId": "lei-ficticia",
+    "type": "artigo",
+    "label": "Art. 1º",
+    "text": "O recurso será interposto no prazo de cinco dias úteis, contado da notificação.",
+    "order": 2,
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z",
+    "parentId": "lei-ficticia:c1"
+   },
+   {
+    "id": "lei-ficticia:art2",
+    "normId": "lei-ficticia",
+    "type": "artigo",
+    "label": "Art. 2º",
+    "text": "A multa poderá ser aplicada em dobro no caso de reincidência dentro de dois anos.",
+    "order": 3,
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z",
+    "parentId": "lei-ficticia:c1"
+   },
+   {
+    "id": "lei-ficticia:art3",
+    "normId": "lei-ficticia",
+    "type": "artigo",
+    "label": "Art. 3º",
+    "text": "O certificado poderá ser suspenso por até doze meses pela autoridade competente.",
+    "order": 4,
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z",
+    "parentId": "lei-ficticia:c1"
+   },
+   {
+    "id": "lei-ficticia:art4",
+    "normId": "lei-ficticia",
+    "type": "artigo",
+    "label": "Art. 4º",
+    "text": "Compete à autoridade marítima fiscalizar o cumprimento desta Lei em todo o território.",
+    "order": 5,
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z",
+    "parentId": "lei-ficticia:c1"
+   },
+   {
+    "id": "lei-ficticia:art5",
+    "normId": "lei-ficticia",
+    "type": "artigo",
+    "label": "Art. 5º",
+    "text": "O cancelamento do certificado depende de decisão fundamentada em processo regular.",
+    "order": 6,
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z",
+    "parentId": "lei-ficticia:c1"
    }
   ]
  }

@@ -46,8 +46,9 @@ function startOfToday() {
   return d.toISOString()
 }
 
-export async function logsSince(sinceIso: string): Promise<TReviewLog[]> {
-  return ((await db.reviewLogs.where('reviewedAt').aboveOrEqual(sinceIso).toArray()) as TReviewLog[]).filter((l) => !l.deletedAt)
+/** Respostas de cartões desde a data (os treinos de legislação, stateBefore "drill", ficam de fora). */
+export async function logsSince(sinceIso: string, withDrills = false): Promise<TReviewLog[]> {
+  return ((await db.reviewLogs.where('reviewedAt').aboveOrEqual(sinceIso).toArray()) as TReviewLog[]).filter((l) => !l.deletedAt && (withDrills || l.stateBefore !== 'drill'))
 }
 
 /** Ordem do plano ativo por item (para apresentar novos na ordem de estudo). */

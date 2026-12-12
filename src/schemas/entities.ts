@@ -100,6 +100,22 @@ export const Card = z.object({
   itemCode: z.string(), topicId: z.string().optional(), summarySectionId: z.string().optional(),
   source: Source, origin: z.enum(['usuario', 'gerado', 'importado']),
   validation: z.enum(['rascunho', 'validado', 'rejeitado']), tags: z.array(z.string()).default([]), suspended: z.boolean().default(false),
+  /** cartão de lacuna criado de um dispositivo de norma (Legislação) */
+  provisionId: z.string().optional(),
+})
+
+/** Legislação (RF-07, TD-28): norma e dispositivos do texto oficial vigente; versão nova fica pendente até validar. */
+export const Norm = z.object({
+  ...base, itemCode: z.string(), title: z.string(), kind: z.enum(['lei', 'decreto', 'normam']), versionLabel: z.string(), sourceFile: z.string(),
+  textHash: z.string(), status: z.enum(['vigente', 'pendente']), pendingVersionLabel: z.string().optional(), pendingTextHash: z.string().optional(), validatedAt: z.string().optional(),
+})
+export const Provision = z.object({
+  ...base, normId: z.string(), parentId: z.string().optional(),
+  type: z.enum(['livro', 'titulo', 'capitulo', 'secao', 'subsecao', 'anexo', 'artigo', 'paragrafo', 'inciso', 'alinea', 'item']),
+  label: z.string(), heading: z.string().optional(), text: z.string(), note: z.string().optional(), order: z.number(), revoked: z.boolean().optional(),
+  pendingChange: z.enum(['novo', 'alterado', 'removido']).optional(), pendingText: z.string().optional(), pendingNote: z.string().optional(),
+  /** quando o texto vigente mudou por validação (cartões de lacuna mais antigos recebem aviso) */
+  changedAt: z.string().optional(),
 })
 
 export const CardState = z.object({
@@ -144,6 +160,8 @@ export const TABLE_SCHEMAS = {
   cards: Card,
   cardStates: CardState,
   reviewLogs: ReviewLog,
+  norms: Norm,
+  provisions: Provision,
   settings: Setting,
   meta: BackupMeta,
 } as const

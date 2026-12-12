@@ -51,6 +51,12 @@
 - Normas e dispositivos (Art., §, inciso, alínea, item) extraídos dos PDFs oficiais, com versão.
 - Exercícios: cloze no texto oficial, "qual dispositivo trata de…?", números (prazos, percentuais, limites), comparação, árvore da norma.
 - Controle de alteração: nova versão fica **pendente** até o usuário validar; cartões e questões afetados recebem aviso.
+- Entrega 0.11.0 (TD-28): Lei 9.537 (LESTA, compilada), Lei 14.813, Decreto 2.596 (RLESTA), Lei 2.180, Lei 9.432, Decreto 2.256 (REB), Lei 12.815, Leis 7.642 e 7.652, LC 97, Decreto 12.481 e NORMAM-311 (capítulos 1–5).
+  - Texto vigente extraído no computador (`tools/norm_text.py`: descarta o texto tachado dos compilados do Planalto) e estruturado por `tools/import_norms.py`; publicado só no repositório privado de dados (`tools/publish-norms.ts`).
+  - Tela Legislação: normas por item, com busca no texto, árvore recolhível por capítulo, notas de redação ("Redação dada…", "Incluído…") e dispositivos revogados marcados.
+  - Cartão de lacuna: o usuário toca nas palavras do texto oficial que quer esconder; o cartão guarda o dispositivo de origem (`provisionId`) e entra no FSRS.
+  - Treino rápido (10 perguntas, gerado na hora): **Números** (prazo, quantidade, percentual ou limite escondido; aceita algarismo ou por extenso) e **Qual artigo?** (trecho do texto + 4 opções da mesma norma). Erros vão para o caderno de erros.
+  - Reimportação com texto diferente: a norma fica "nova versão pendente"; o usuário vê anterior × nova por dispositivo e toca em **Validar nova versão**; só então o texto muda. Cartões de lacuna de dispositivos alterados mostram aviso "texto da norma mudou".
 
 ## RF-08 Simulados [V3]
 - Montagem por matérias/itens, quantidade, dificuldade, só vigentes/oficiais, tempo; tela dedicada com marcação para revisão; correção com nota, tempo, desempenho por matéria/item e comparação com anteriores.

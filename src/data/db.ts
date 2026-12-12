@@ -1,7 +1,7 @@
 import Dexie, { type Table } from 'dexie'
 import type { TableName } from '../schemas/entities'
 
-export const SCHEMA_VERSION = 3
+export const SCHEMA_VERSION = 4
 
 type Row = Record<string, unknown> & { id: string }
 
@@ -37,6 +37,8 @@ export class StudyPilotDB extends Dexie {
   cards!: Table<Row, string>
   cardStates!: Table<Row, string>
   reviewLogs!: Table<Row, string>
+  norms!: Table<Row, string>
+  provisions!: Table<Row, string>
   settings!: Table<Row, string>
   meta!: Table<Row, string>
   snapshots!: Table<{ id: string; createdAt: string; reason: string; data: string }, string>
@@ -66,6 +68,8 @@ export class StudyPilotDB extends Dexie {
     this.version(2).stores({ device: 'id' })
     // v3 (E3): imagens dos resumos (por item) e índice por tipo de nota.
     this.version(3).stores({ summaryAssets: 'id, itemCode', userNotes: 'id, summaryId, sectionId, kind' })
+    // v4 (E9): legislação — normas e dispositivos; cartões ganham o índice provisionId.
+    this.version(4).stores({ norms: 'id, itemCode', provisions: 'id, normId, parentId', cards: 'id, itemCode, validation, origin, provisionId' })
   }
 
   table_(name: TableName): Table<Row, string> {

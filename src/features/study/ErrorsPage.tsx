@@ -9,6 +9,25 @@ import { errorBook, errorNotes, saveErrorNote } from '../../data/errors'
 import { openSince, RESOLVE_DAYS, type ErrorEntry } from '../../domain/errors'
 import { addDays, fmtDate, todayISO } from '../../lib/dates'
 import { CardBack, CardExtras, CardFront } from './CardView'
+import { allProvisions, listNorms } from '../../data/legis'
+import { drillFromLogId, LEG_PREFIX, type TProvision } from '../../domain/legis'
+
+/** Erro de treino de legislação mostrado como cartão (pergunta reconstruída do texto vigente). */
+function drillCards(ids: string[], ps: TProvision[], normInfo: Map<string, { title: string; itemCode: string }>): TCard[] {
+  const byNorm = new Map<string, TProvision[]>()
+  for (const p of ps) byNorm.set(p.normId, [...(byNorm.get(p.normId) ?? []), p])
+  const out: TCard[] = []
+  for (const id of ids) {
+    const normId = id.slice(LEG_PREFIX.length).split(':')[0]!
+    const d = drillFromLogId(id, byNorm.get(normId) ?? [], () => 0.5)
+    const n = normInfo.get(normId)
+    if (!d || !n) continue
+    const front = d.kind === 'numeros' ? `Complete o número (${d.where}):\n${d.before}____${d.after}` : `Qual artigo trata disso? (${n.title})\n${d.text}`
+    const back = d.kind === 'numeros' ? `${d.slot.answer} — ${d.where}, ${n.title}` : `${d.answer} — ${n.title}`
+    out.push({ id, type: 'qa', front, back, itemCode: n.itemCode, source: { itemCode: n.itemCode, locator: n.title }, origin: 'gerado', validation: 'validado', tags: ['legislacao', 'treino'], suspended: false, createdAt: '', updatedAt: '' } as TCard)
+  }
+  return out
+}
 
 type Tab = 'aberto' | 'recorrente' | 'resolvido'
 const TABS: [Tab, string][] = [['aberto', 'Abertos'], ['recorrente', 'Recorrentes'], ['resolvido', 'Resolvidos']]
@@ -18,7 +37,13 @@ const MAX = 40
 export function ErrorsPage() {
   const data = useLiveQuery(async () => {
     const [book, cards, notes] = await Promise.all([errorBook(), listCards(), errorNotes()])
-    return { book, cards: new Map(cards.map((c) => [c.id, c])), notes }
+    const legIds = book.filter((e) => e.cardId.startsWith(LEG_PREFIX)).map((e) => e.cardId)
+    let leg: TCard[] = []
+    if (legIds.length) {
+      const [ps, norms] = await Promise.all([allProvisions(), listNorms()])
+      leg = drillCards(legIds, ps, new Map(norms.map((n) => [n.id, { title: n.title, itemCode: n.itemCode }])))
+    }
+    return { book, cards: new Map([...cards, ...leg].map((c) => [c.id, c])), notes }
   }, [])
   const [tab, setTab] = useState<Tab>('aberto')
   const [open, setOpen] = useState<string | null>(null)
@@ -29,17 +54,20 @@ export function ErrorsPage() {
     return c && c.validation === 'validado' && !c.suspended
   }), [data])
   const shown = valid.filter((e) => (tab === 'recorrente' ? e.recurrent : e.status === tab))
-  const todayIds = openSince(valid, today).map((e) => e.cardId)
-  const weekIds = openSince(valid, addDays(today, -6)).map((e) => e.cardId)
-  const recurIds = valid.filter((e) => e.recurrent).map((e) => e.cardId)
+  const isLeg = (id: string) => id.startsWith(LEG_PREFIX)
+  const todayIds = openSince(valid, today).map((e) => e.cardId).filter((id) => !isLeg(id))
+  const weekIds = openSince(valid, addDays(today, -6)).map((e) => e.cardId).filter((id) => !isLeg(id))
+  const recurIds = valid.filter((e) => e.recurrent && !isLeg(e.cardId)).map((e) => e.cardId)
+  const legOpen = valid.filter((e) => e.status === 'aberto' && isLeg(e.cardId)).map((e) => e.cardId)
 
   if (!data) return <Page title="Caderno de erros" purpose="Carregando…" />
   return (
-    <Page title="Caderno de erros" purpose="Tudo o que você errou nos cartões, para entender o porquê e refazer até acertar.">
+    <Page title="Caderno de erros" purpose="Tudo o que você errou nos cartões e nos treinos de legislação, para entender o porquê e refazer até acertar.">
       <div className="mb-4 grid gap-2 sm:grid-cols-3">
         <Redo ids={todayIds} label="Refazer erros de hoje" title="Erros de hoje" primary />
         <Redo ids={weekIds} label="Refazer erros da semana" title="Erros da semana" />
         <Redo ids={recurIds} label="Refazer recorrentes" title="Erros recorrentes" />
+        {legOpen.length > 0 && <Redo ids={legOpen} label="Refazer erros de legislação" title="" legis />}
       </div>
       <p className="mb-3 text-xs text-muted">Um erro sai do caderno quando você acerta (Bom ou Fácil) em {RESOLVE_DAYS} dias diferentes depois dele. Recorrente = errou 2 vezes ou mais e ainda está aberto.</p>
 
@@ -66,14 +94,14 @@ export function ErrorsPage() {
   )
 }
 
-function Redo({ ids, label, title, primary }: { ids: string[]; label: string; title: string; primary?: boolean }) {
-  const list = ids.slice(0, MAX)
+function Redo({ ids, label, title, primary, legis }: { ids: string[]; label: string; title: string; primary?: boolean; legis?: boolean }) {
+  const list = ids.slice(0, legis ? 10 : MAX)
   const on = list.length > 0
   const Icon = primary ? Undo2 : Repeat2
   return (
-    <Link to={on ? `/estudar/sessao?cartoes=${list.join(',')}&titulo=${encodeURIComponent(title)}` : '#'} aria-disabled={!on}
+    <Link to={!on ? '#' : legis ? `/legislacao/treino?refazer=${encodeURIComponent(list.join(','))}` : `/estudar/sessao?cartoes=${list.join(',')}&titulo=${encodeURIComponent(title)}`} aria-disabled={!on}
       className={`flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold ${!on ? 'pointer-events-none bg-line text-muted' : primary ? 'bg-navy text-paper' : 'border border-line bg-card text-navy'}`}>
-      <Icon size={18} aria-hidden /> {label} ({Math.min(ids.length, MAX)})
+      <Icon size={18} aria-hidden /> {label} ({Math.min(ids.length, legis ? 10 : MAX)})
     </Link>
   )
 }
@@ -108,7 +136,7 @@ function Entry({ e, card, note, open, onToggle }: { e: ErrorEntry; card: TCard; 
             <div className="mt-2 flex items-center gap-2">
               <button type="button" onClick={async () => { await saveErrorNote(card.id, text); setSaved(true) }}
                 className="min-h-[44px] rounded-xl bg-navy px-4 text-sm font-semibold text-paper">Salvar nota</button>
-              <Link to={`/estudar/sessao?cartoes=${card.id}&titulo=${encodeURIComponent('Refazer este cartão')}`} className="flex min-h-[44px] items-center rounded-xl border border-line bg-card px-4 text-sm font-medium text-navy">Refazer agora</Link>
+              <Link to={card.id.startsWith(LEG_PREFIX) ? `/legislacao/treino?refazer=${encodeURIComponent(card.id)}` : `/estudar/sessao?cartoes=${card.id}&titulo=${encodeURIComponent('Refazer este cartão')}`} className="flex min-h-[44px] items-center rounded-xl border border-line bg-card px-4 text-sm font-medium text-navy">Refazer agora</Link>
               {saved && <span className="text-xs text-ok">Salva</span>}
             </div>
           </div>

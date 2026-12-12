@@ -13,6 +13,9 @@ import { CardsPage } from '../features/study/CardsPage'
 import { ErrorsPage } from '../features/study/ErrorsPage'
 import { GuidedPage } from '../features/today/GuidedPage'
 import { HelpPage } from '../features/help/HelpPage'
+import { LegisPage } from '../features/legis/LegisPage'
+import { NormPage } from '../features/legis/NormPage'
+import { DrillPage } from '../features/legis/DrillPage'
 
 export function AppRoutes() {
   return (
@@ -26,6 +29,9 @@ export function AppRoutes() {
         <Route path="estudar/validar" element={<ValidatePage />} />
         <Route path="estudar/cartoes" element={<CardsPage />} />
         <Route path="estudar/erros" element={<ErrorsPage />} />
+        <Route path="legislacao" element={<LegisPage />} />
+        <Route path="legislacao/treino" element={<DrillPage />} />
+        <Route path="legislacao/:id" element={<NormPage />} />
         <Route path="hoje/sessao" element={<GuidedPage />} />
         <Route path="ajuda" element={<HelpPage />} />
         <Route path="progresso" element={<ProgressPage />} />

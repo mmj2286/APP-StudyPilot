@@ -10,6 +10,7 @@ import { parseCloze } from '../../domain/session'
 import { CardEditor } from './CardEditor'
 import { TYPE_LABEL } from './CardView'
 import { fmtDate } from '../../lib/dates'
+import { cardsNeedingReview } from '../../data/legis'
 
 type F = 'validado' | 'rascunho' | 'rejeitado' | 'suspenso'
 const FILTERS: [F, string][] = [['validado', 'Aprovados'], ['rascunho', 'Rascunhos'], ['suspenso', 'Suspensos'], ['rejeitado', 'Rejeitados']]
@@ -23,7 +24,10 @@ export function trainIds(cards: { id: string }[], rnd: () => number = Math.rando
 }
 
 export function CardsPage() {
-  const data = useLiveQuery(async () => ({ cards: await listCards(), states: await statesMap(), titles: new Map((await listBibItems()).map((b) => [b.itemCode, b.title])) }), [])
+  const data = useLiveQuery(async () => {
+    const cards = await listCards()
+    return { cards, states: await statesMap(), titles: new Map((await listBibItems()).map((b) => [b.itemCode, b.title])), stale: await cardsNeedingReview(cards) }
+  }, [])
   const [f, setF] = useState<F>('validado')
   const [q, setQ] = useState('')
   const [item, setItem] = useState('')
@@ -67,7 +71,7 @@ export function CardsPage() {
               <li key={c.id} className="flex items-center gap-2 pr-2">
                 <button type="button" onClick={() => setOpen(c)} className="min-w-0 flex-1 px-4 py-3 text-left">
                   <span className="block truncate text-[0.95rem]">{c.type === 'cloze' ? parseCloze(c.front).front : c.front}</span>
-                  <span className="mt-0.5 block truncate text-xs text-muted">{c.itemCode} · {TYPE_LABEL[c.type]}{s && s.state !== 'new' ? ` · próxima: ${fmtDate(s.due.slice(0, 10), true)}` : ''}</span>
+                  <span className="mt-0.5 block truncate text-xs text-muted">{c.itemCode} · {TYPE_LABEL[c.type]}{s && s.state !== 'new' ? ` · próxima: ${fmtDate(s.due.slice(0, 10), true)}` : ''}{data?.stale.has(c.id) ? <b className="text-amber"> · texto da norma mudou — revise</b> : null}</span>
                 </button>
                 {c.validation === 'validado' && (
                   <button type="button" aria-label={c.suspended ? 'Reativar' : 'Suspender'} onClick={() => setSuspended(c, !c.suspended)} className="flex h-11 w-11 items-center justify-center rounded-lg text-muted">

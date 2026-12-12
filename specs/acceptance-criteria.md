@@ -64,7 +64,7 @@
 ## V2 (resumo)
 - [ ] Provas 2006–2012 importadas com gabarito oficial e marcação de desatualizadas.
 - [x] Todo erro gera registro no caderno; "refazer erros" funciona (cartões; questões quando existirem).
-- [ ] Legislação: cloze só com texto oficial cadastrado; versão pendente exige validação.
+- [x] Legislação: cloze só com texto oficial cadastrado; versão pendente exige validação. (0.11.0: lacuna só a partir das palavras do dispositivo; reimportação diferente não altera o texto até "Validar nova versão".)
 - [ ] Domínio em 5 níveis com explicação do porquê.
 
 ## V3 (resumo)

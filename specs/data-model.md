@@ -52,6 +52,8 @@
 | `ProvisionVersion` | `provisionId`, `text`, `versionLabel`, `changedAt`, `source`, `status` (pendente, validada) | `provisionId` |
 | `ChangeNotice` | `entityType`, `entityId`, `message`, `status` (pendente, resolvido) | `status` |
 
+Implementado em 0.11.0 (TD-28), de forma enxuta: tabelas `norms` (`itemCode`, `title`, `kind`, `versionLabel`, `sourceFile`, `textHash`, `status` vigente/pendente, `pendingVersionLabel?`, `validatedAt?`) e `provisions` (`normId`, `parentId?`, `type`, `label`, `heading?`, `text`, `note?`, `order`, `revoked?`, `pendingChange?` novo/alterado/removido, `pendingText?`, `pendingNote?`, `changedAt?`). A versão pendente fica no próprio dispositivo (`pending*`) em vez de `ProvisionVersion`; o aviso de cartão afetado é derivado (`changedAt` do dispositivo > `updatedAt` do cartão) em vez de `ChangeNotice`. `Card.provisionId?` liga o cartão de lacuna ao dispositivo. Índices: `norms: id, itemCode`; `provisions: id, normId, parentId`. Sincronização: `provisions` por norma (`sync/v1/provisions/<normId>.json`).
+
 ### Sistema
 | Entidade | Campos |
 |---|---|

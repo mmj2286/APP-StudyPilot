@@ -14,6 +14,8 @@ export const TABLE_LABELS: Record<TableName, string> = {
   cards: 'Cartões',
   cardStates: 'Agendamentos de cartões',
   reviewLogs: 'Revisões feitas',
+  norms: 'Normas (legislação)',
+  provisions: 'Dispositivos das normas',
   settings: 'Configurações',
   meta: 'Informações de backup',
 }
