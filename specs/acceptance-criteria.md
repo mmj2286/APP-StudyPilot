@@ -3,17 +3,17 @@
 > Versão 1.0 · 10/12/2026 · Cada etapa só termina com testes automatizados verdes **e** checklist no iPhone aprovado.
 
 ## E0 — Esqueleto e PWA
-- [ ] `npm run dev`, `npm test`, `npm run build` funcionam; CI (GitHub Actions) roda testes a cada push.
-- [ ] Navegação inferior (iPhone) e lateral (desktop) com as 5 seções.
-- [ ] Publicado no GitHub Pages com HTTPS; instalável no iPhone; abre em tela cheia com ícone.
-- [ ] Funciona em modo avião após o primeiro acesso.
+- [x] `npm run dev`, `npm test`, `npm run build` funcionam; CI (GitHub Actions) roda testes a cada push.
+- [x] Navegação inferior (iPhone) e lateral (desktop) com as 5 seções.
+- [x] Publicado no GitHub Pages com HTTPS; instalável no iPhone; abre em tela cheia com ícone.
+- [x] Funciona em modo avião após o primeiro acesso.
 
 ## E1 — Dados e backup
-- [ ] Esquema Dexie v1 com todas as tabelas do MVP; validação Zod.
-- [ ] Exportar → apagar banco → restaurar devolve registros idênticos (teste automatizado).
-- [ ] Restaurar mostra prévia e exige confirmação; backup automático do estado atual antes.
-- [ ] Arquivo inválido é recusado com mensagem clara, sem alterar dados.
-- [ ] `navigator.storage.persist()` solicitado; lembrete de backup após 7 dias.
+- [x] Esquema Dexie v1 com todas as tabelas do MVP; validação Zod.
+- [x] Exportar → apagar banco → restaurar devolve registros idênticos (teste automatizado).
+- [x] Restaurar mostra prévia e exige confirmação; backup automático do estado atual antes.
+- [x] Arquivo inválido é recusado com mensagem clara, sem alterar dados.
+- [x] `navigator.storage.persist()` solicitado; lembrete de backup após 7 dias.
 
 ## E1.5 — Sincronização entre aparelhos
 - [x] Alteração feita num aparelho aparece no outro após sincronizar (teste com dois bancos e GitHub simulado).
