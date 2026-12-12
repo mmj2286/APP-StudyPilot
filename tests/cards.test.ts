@@ -1,7 +1,7 @@
 import { review, previews, fmtInterval, type SchedState } from '../src/domain/fsrs'
 import { buildQueue, interleave, parseCloze, requeue } from '../src/domain/session'
 import { useTestDb } from '../src/data/db'
-import { recordReview, saveCard, sessionQueue, studyCounts, statesMap } from '../src/data/cards'
+import { recordReview, saveCard, sessionQueue, studyCounts, statesMap, undoReview } from '../src/data/cards'
 import { saveSettings } from '../src/data/settings'
 
 const T0 = new Date('2027-01-04T10:00:00Z')
@@ -75,5 +75,22 @@ describe('cartões no banco', () => {
     await recordReview(a.id, 3, 4000, 's1')
     expect((await statesMap()).get(a.id)?.state).toBe('learning')
     expect(await studyCounts()).toMatchObject({ newToday: 1, freshLimitLeft: 0, reviewedToday: 1 })
+  })
+
+  it('desfazer a nota: o cartão volta ao estado anterior e a resposta some das contas', async () => {
+    useTestDb(`undo-${Math.random()}`)
+    const a = await saveCard({ type: 'qa', front: 'P1', back: 'R1', itemCode: 'I-1', source: { itemCode: 'I-1', locator: 't' } })
+    const r1 = await recordReview(a.id, 3, 1000, 's1')
+    await undoReview(r1.undo)
+    expect((await statesMap()).get(a.id)).toBeUndefined()
+    expect(await studyCounts()).toMatchObject({ reviewedToday: 0, newToday: 0, freshLimitLeft: 1 })
+    await recordReview(a.id, 3, 1000, 's1')
+    const before = (await statesMap()).get(a.id)
+    const r2 = await recordReview(a.id, 1, 1000, 's1')
+    await undoReview(r2.undo)
+    const after = (await statesMap()).get(a.id)
+    expect(after?.state).toBe(before?.state)
+    expect(after?.due).toBe(before?.due)
+    expect((await studyCounts()).reviewedToday).toBe(1)
   })
 })

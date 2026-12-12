@@ -24,6 +24,8 @@ try {
   if (behind > 0) { console.error(`O repositório de dados está ${behind} commit(s) atrás (sincronizações do app). Rode git pull antes de publicar.`); process.exit(1) }
 } catch { /* sem git/remoto (testes locais) */ }
 const now = new Date().toISOString()
+// --aprovados: publica já aprovados (decisão do usuário, TD-25); sem a opção, chegam como rascunho
+const APPROVED = process.argv.includes('--aprovados')
 const summaries = new Map(JSON.parse(readFileSync('tools/out/summaries.json', 'utf8')).summaries.map((s: { id: string }) => [s.id, s]))
 const files = readdirSync('tools/out/cards-b').filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(`tools/out/cards-b/${f}`, 'utf8')) as File)
 
@@ -48,7 +50,7 @@ for (const file of files) {
       id, createdAt: now, updatedAt: now, importedAt: now, type: c.t, front: c.f.trim(), back: back.trim(), itemCode: item,
       explanation: c.e?.trim() || (c.t === 'cloze' && c.b ? c.b.trim() : undefined), mnemonic: c.m?.trim() || undefined, visual: c.v?.trim() || undefined,
       summarySectionId: `${s.id}#${c.s}`, source: { itemCode: item, locator: `${s.title} › ${sec.title}`.slice(0, 200), file: s.sourceFile },
-      origin: 'gerado', validation: 'rascunho', tags: ['reescrito', ...(c.tags ?? [])], suspended: false,
+      origin: 'gerado', validation: APPROVED ? 'validado' : 'rascunho', tags: ['reescrito', ...(c.tags ?? [])], suspended: false,
     }
     const old = existing.get(id)
     if (!old) { existing.set(id, row); added++ }

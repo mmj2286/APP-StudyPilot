@@ -88,18 +88,35 @@ export async function sessionQueue(opts: { onlyDue?: boolean; itemCode?: string;
 }
 
 /** Registra a resposta: novo estado FSRS + log (histórico nunca apagado). */
-export async function recordReview(cardId: string, grade: Grade4, responseMs: number, sessionId: string, typedAnswer?: string): Promise<SchedState> {
+/** Dados para desfazer uma resposta (estado do cartão antes e o registro criado). */
+export type UndoToken = { cardId: string; logId: string; before?: TCardState }
+
+export async function recordReview(cardId: string, grade: Grade4, responseMs: number, sessionId: string, typedAnswer?: string): Promise<{ next: SchedState; undo: UndoToken }> {
   const settings = await getSettings()
   const now = new Date()
   const old = (await db.cardStates.get(stateId(cardId))) as TCardState | undefined
-  const next = review(old && !old.deletedAt ? old : undefined, grade, now, settings.desiredRetention)
+  const before = old && !old.deletedAt ? old : undefined
+  const next = review(before, grade, now, settings.desiredRetention)
   const nowIso = now.toISOString()
+  const logId = uid('rl')
   await db.transaction('rw', db.cardStates, db.reviewLogs, async () => {
     await db.cardStates.put(CardState.parse({ ...next, id: stateId(cardId), cardId, createdAt: old?.createdAt ?? nowIso, updatedAt: nowIso }))
     await db.reviewLogs.put(ReviewLog.parse({
-      id: uid('rl'), createdAt: nowIso, updatedAt: nowIso, cardId, reviewedAt: nowIso, rating: grade, responseMs: Math.round(responseMs),
-      typedAnswer: typedAnswer || undefined, stateBefore: old?.state ?? 'new', sessionId,
+      id: logId, createdAt: nowIso, updatedAt: nowIso, cardId, reviewedAt: nowIso, rating: grade, responseMs: Math.round(responseMs),
+      typedAnswer: typedAnswer || undefined, stateBefore: before?.state ?? 'new', sessionId,
     }))
   })
-  return next
+  return { next, undo: { cardId, logId, before } }
+}
+
+/** Desfaz uma resposta: o cartão volta ao estado anterior e o registro é apagado logicamente (TD-16, sem apagar fisicamente). */
+export async function undoReview(u: UndoToken): Promise<void> {
+  const nowIso = iso()
+  await db.transaction('rw', db.cardStates, db.reviewLogs, async () => {
+    const log = (await db.reviewLogs.get(u.logId)) as TReviewLog | undefined
+    if (log) await db.reviewLogs.put({ ...log, deletedAt: nowIso, updatedAt: nowIso })
+    const cur = (await db.cardStates.get(stateId(u.cardId))) as TCardState | undefined
+    if (u.before) await db.cardStates.put({ ...u.before, deletedAt: undefined, updatedAt: nowIso })
+    else if (cur) await db.cardStates.put({ ...cur, deletedAt: nowIso, updatedAt: nowIso })
+  })
 }

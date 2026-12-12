@@ -51,6 +51,21 @@ test('F-04 revisão de 1 minuto com cartão vencido', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Sessão concluída' })).toBeVisible()
 })
 
+test('F-07 rever a rodada e desfazer a última nota', async ({ page }) => {
+  await restore(page)
+  await page.goto('./')
+  await page.getByRole('link', { name: 'Revisão de 1 minuto' }).click()
+  await page.getByRole('button', { name: /Mostrar resposta/ }).click()
+  await page.getByRole('button', { name: /^Errei/ }).click()
+  await page.getByRole('button', { name: /Anterior|Cartões desta rodada/ }).first().click()
+  const sheet = page.getByRole('dialog', { name: 'Cartões desta rodada' })
+  await expect(sheet.getByText('Pergunta vencida?').first()).toBeVisible()
+  await sheet.getByRole('button', { name: /Desfazer nota/ }).click()
+  await expect(sheet).toBeHidden()
+  await expect(page.getByText('Pergunta vencida?')).toBeVisible()
+  await expect(page.getByText(/^0 feitos/)).toBeVisible()
+})
+
 test('F-05 validar rascunhos: aprovar e rejeitar', async ({ page }) => {
   await restore(page)
   await page.goto('#/estudar/validar')

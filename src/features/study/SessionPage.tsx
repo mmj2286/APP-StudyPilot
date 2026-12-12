@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Eye, Pencil, PauseCircle, X } from 'lucide-react'
+import { Eye, History, Pencil, PauseCircle, Undo2, X } from 'lucide-react'
 import { Page, Card } from '../../ui/Page'
-import { btnPrimary, btnSecondary, field } from '../../ui/Sheet'
-import { getCard, recordReview, sessionQueue, setSuspended, statesMap, type TCard, type TCardState } from '../../data/cards'
+import { Sheet, btnPrimary, btnSecondary, field } from '../../ui/Sheet'
+import { getCard, recordReview, sessionQueue, setSuspended, statesMap, undoReview, type TCard, type TCardState, type UndoToken } from '../../data/cards'
 import { previews, GRADE_LABEL, type Grade4 } from '../../domain/fsrs'
 import { requeue } from '../../domain/session'
 import { getSettings } from '../../data/settings'
 import { CardBack, CardExtras, CardFront } from './CardView'
 import { CardEditor } from './CardEditor'
+
+/** Uma resposta dada nesta rodada (para rever e desfazer). */
+type Done = { card: TCard; grade: Grade4; undo: UndoToken; queueBefore: string[]; statsBefore: { done: number; good: number } }
 
 const GRADE_STYLE: Record<Grade4, string> = {
   1: 'bg-bad text-white', 2: 'bg-warn text-white', 3: 'bg-ok text-white', 4: 'bg-navy text-paper',
@@ -37,6 +40,8 @@ export function SessionPage() {
   const [retention, setRetention] = useState(0.9)
   const [editing, setEditing] = useState(false)
   const [ended, setEnded] = useState(false)
+  const [done, setDone] = useState<Done[]>([])
+  const [showRound, setShowRound] = useState(false)
   const started = useRef(Date.now())
   const shownAt = useRef(Date.now())
   const sessionId = useRef(`ses-${Date.now().toString(36)}`)
@@ -71,7 +76,8 @@ export function SessionPage() {
 
   async function rate(g: Grade4) {
     if (!card || !queue) return
-    const next = await recordReview(card.id, g, Date.now() - shownAt.current, sessionId.current, typed)
+    const { next, undo } = await recordReview(card.id, g, Date.now() - shownAt.current, sessionId.current, typed)
+    setDone((d) => [...d, { card, grade: g, undo, queueBefore: queue, statsBefore: stats }])
     setStats((s) => ({ done: s.done + 1, good: s.good + (g >= 3 ? 1 : 0) }))
     advance(requeue(queue, card.id, new Date(next.due), new Date()))
   }
@@ -84,10 +90,28 @@ export function SessionPage() {
     setQueue(q)
   }
 
+  /** Desfaz a última resposta: o cartão volta à frente da fila, no estado de antes. */
+  async function undoLast() {
+    const last = done[done.length - 1]
+    if (!last) return
+    await undoReview(last.undo)
+    setDone((d) => d.slice(0, -1))
+    setStats(last.statsBefore)
+    setShowRound(false)
+    setEnded(false)
+    setQueue(last.queueBefore)
+    void load(last.queueBefore)
+  }
+  function updateDone(c: TCard) {
+    setDone((d) => d.map((x) => (x.card.id === c.id ? { ...x, card: c } : x)))
+  }
+  const round = showRound && <RoundSheet done={done} onClose={() => setShowRound(false)} onUndo={undoLast} onChange={updateDone} />
+
   // atalhos no computador: espaço vira; 1–4 dá a nota
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.tagName === 'INPUT' || (e.target as HTMLElement)?.tagName === 'TEXTAREA' || editing || ended) return
+      if ((e.target as HTMLElement)?.tagName === 'INPUT' || (e.target as HTMLElement)?.tagName === 'TEXTAREA' || editing || ended || showRound) return
+      if (e.key === 'Backspace' && done.length) { e.preventDefault(); setShowRound(true); return }
       if (phase === 'front' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); setPhase('back') }
       else if (phase === 'back' && ['1', '2', '3', '4'].includes(e.key)) void rate(Number(e.key) as Grade4)
     }
@@ -114,7 +138,11 @@ export function SessionPage() {
         {!empty && queue.length > 0 && !cardIds && (
           <button type="button" onClick={() => { started.current = Date.now(); setEnded(false); void load(queue) }} className={`${btnPrimary} mb-2`}>Mais {minutes} min ({queue.length} na fila)</button>
         )}
+        {done.length > 0 && (
+          <button type="button" onClick={() => setShowRound(true)} className={`${btnSecondary} mb-2`}><History size={18} aria-hidden /> Cartões desta rodada ({done.length})</button>
+        )}
         <Link to="/estudar" className={btnSecondary}>Voltar para Estudar</Link>
+        {round}
       </Page>
     )
   }
@@ -126,6 +154,9 @@ export function SessionPage() {
     <Page title={title} purpose="Tente lembrar a resposta antes de virar o cartão.">
       <div className="mb-3 flex items-center justify-between text-sm text-muted">
         <span>{stats.done} feitos · {queue.length} na fila{!cardIds && ` · ~${Math.ceil(remaining / 60)} min`}</span>
+        {done.length > 0 && (
+          <button type="button" onClick={() => setShowRound(true)} className="flex h-10 items-center gap-1 rounded-lg px-2 font-medium text-navy"><History size={18} aria-hidden /> Anterior</button>
+        )}
         <button type="button" onClick={() => navigate('/estudar')} className="flex h-10 items-center gap-1 rounded-lg px-2 text-muted"><X size={18} aria-hidden /> Encerrar</button>
       </div>
 
@@ -181,7 +212,46 @@ export function SessionPage() {
         <button type="button" onClick={async () => { await setSuspended(card, true); advance(queue.slice(1)) }} className="flex min-h-[44px] items-center gap-1.5 text-muted"><PauseCircle size={16} aria-hidden /> Suspender</button>
       </div>
       {editing && <CardEditor initial={card} onClose={() => setEditing(false)} onSaved={(c) => setCard(c)} />}
+      {round}
     </Page>
+  )
+}
+
+/** Cartões respondidos nesta rodada, do mais recente para o mais antigo. Só a última resposta pode ser desfeita. */
+function RoundSheet({ done, onClose, onUndo, onChange }: { done: Done[]; onClose: () => void; onUndo: () => void; onChange: (c: TCard) => void }) {
+  const [open, setOpen] = useState<string | null>(done.length ? `${done.length - 1}` : null)
+  const [editing, setEditing] = useState<TCard | null>(null)
+  const list = done.map((d, i) => ({ ...d, i })).reverse()
+  return (
+    <Sheet title="Cartões desta rodada" onClose={onClose}>
+      <p className="mb-3 text-sm text-muted">Toque num cartão para ver a resposta. A última nota pode ser desfeita: o cartão volta para você responder de novo.</p>
+      <ul className="space-y-2">
+        {list.map((d) => {
+          const isOpen = open === `${d.i}`
+          const isLast = d.i === done.length - 1
+          return (
+            <li key={d.i} className="rounded-xl border border-line bg-card">
+              <button type="button" onClick={() => setOpen(isOpen ? null : `${d.i}`)} aria-expanded={isOpen} className="flex w-full items-start gap-2 p-3 text-left">
+                <span className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-xs font-semibold ${GRADE_STYLE[d.grade]}`}>{GRADE_LABEL[d.grade]}</span>
+                <span className="line-clamp-2 text-sm">{d.card.front.replace(/\{\{(.+?)\}\}/g, '___')}</span>
+              </button>
+              {isOpen && (
+                <div className="border-t border-line p-3">
+                  <CardFront card={d.card} />
+                  <div className="mt-3 border-t border-line pt-3"><CardBack card={d.card} /><CardExtras card={d.card} /></div>
+                  <div className="mt-3 flex flex-wrap gap-3 text-sm">
+                    {isLast && <button type="button" onClick={onUndo} className="flex min-h-[44px] items-center gap-1.5 font-semibold text-navy"><Undo2 size={16} aria-hidden /> Desfazer nota</button>}
+                    <button type="button" onClick={() => setEditing(d.card)} className="flex min-h-[44px] items-center gap-1.5 text-muted"><Pencil size={16} aria-hidden /> Editar</button>
+                    <button type="button" onClick={async () => { const c = { ...d.card, suspended: !d.card.suspended }; await setSuspended(d.card, c.suspended); onChange(c) }} className="flex min-h-[44px] items-center gap-1.5 text-muted"><PauseCircle size={16} aria-hidden /> {d.card.suspended ? 'Reativar' : 'Suspender'}</button>
+                  </div>
+                </div>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+      {editing && <CardEditor initial={editing} onClose={() => setEditing(null)} onSaved={(c) => { onChange(c); setEditing(null) }} />}
+    </Sheet>
   )
 }
 

@@ -87,4 +87,5 @@
 - [x] Validar rascunhos mostra o título do conteúdo ao lado do item (0.8.1).
 - [x] Lote 1 inteiro na v2 (11/12/2026): 755 cartões — casos práticos, contrastes, 17 esquemas para esboçar e mnemônicos; 46 cartões já validados ganharam dica/esquema sem mudar o texto.
 - [x] Lote 2 (11/12/2026): PNA (354), COLREG/RIPEAM + NORMAM-202 cap. 11 (169), NORMAM-601 com IALA B (147) — 670 cartões v2.
+- [x] Sessão: "Anterior" / "Cartões desta rodada" (rever, editar, suspender) e desfazer a última nota (0.9.0, TD-25). Cartões v2 aprovados em bloco a pedido do usuário (12/12/2026); próximos lotes já publicados aprovados.
 - [ ] Lote 3 em diante, na ordem do plano.

@@ -42,3 +42,11 @@ Gerar novo pacote no computador (scripts `tools/`) → importar → o app mostra
 
 ## F-11 Alteração normativa (V2)
 Nova versão de dispositivo importada → fica **pendente** → usuário compara anterior × atual → valida → cartões/questões afetados recebem aviso para revisão.
+
+
+## F-07 — Rever a rodada e desfazer a última nota (TD-25)
+
+1. Na sessão, depois de responder, toque em **Anterior** (no computador: Backspace).
+2. A lista "Cartões desta rodada" abre com o último cartão aberto: frente, verso, dica e a nota dada.
+3. **Desfazer nota** volta o cartão para a frente da fila, no estado de antes; o placar também volta.
+4. Editar e Suspender funcionam em qualquer cartão da lista. No fim da sessão, o botão "Cartões desta rodada" mostra a mesma lista.

@@ -239,3 +239,11 @@ Todas as entidades têm `id` (UUID), `createdAt`, `updatedAt`, `deletedAt?`.
 - Publicação: `publish-cards-b` acrescenta dica/esquema/"por quê" aos cartões já validados pelo usuário só quando o campo está vazio, sem mudar o texto; cartões arquivados pela própria ferramenta voltam quando reaparecem nos arquivos.
 - O app sincroniza no mesmo repositório de dados: `publish-cards-b` recusa publicar se o clone local estiver atrás do remoto (evita sobrescrever validações feitas no celular).
 - Navio da memória: 12 estações fixas (`SHIP_LOCI` no Guia) usadas pelos mnemônicos de listas ordenadas.
+
+## TD-25 — Rever a rodada e desfazer a nota (12/12/2026)
+
+- Contexto: o usuário quer voltar ao cartão anterior e ver os cartões já feitos na rodada.
+- Decisão: a sessão guarda, em memória, os cartões respondidos (com a nota, a fila e o placar de antes). O botão "Anterior" (e "Cartões desta rodada" no resumo final) abre a lista, do mais recente ao mais antigo, com frente, verso, Editar e Suspender.
+- Desfazer: só a última nota, para não quebrar a fila nem estados de revisões posteriores do mesmo cartão. `undoReview` restaura o estado FSRS anterior (ou apaga logicamente o estado, se o cartão era novo) e apaga logicamente o registro de revisão — sem exclusão física (TD-16), com `updatedAt` novo para a sincronização.
+- A lista vale enquanto a sessão está aberta; depois, os cartões continuam em Meus cartões.
+- Aprovação em bloco: a pedido do usuário, os cartões v2 em rascunho foram aprovados no repositório de dados; os próximos lotes saem de `publish-cards-b` já aprovados (`--aprovados`).
