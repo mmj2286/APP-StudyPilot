@@ -28,7 +28,7 @@ export function QuestionsPage() {
   const approvedIds = (data?.qs ?? []).filter((q) => q.validation === 'validado' && (!item || q.itemCode === item)).map((q) => q.id)
 
   return (
-    <Page wide title="Questões" purpose="Confira cada questão inédita (gabarito e comentário) antes de ela entrar nos simulados.">
+    <Page wide title="Questões" purpose="Questões inéditas no estilo da banca, já conferidas contra a fonte; rejeite ou corrija qualquer uma que achar errada.">
       <Link to={approvedIds.length ? `/questoes/treino?ids=${approvedIds.slice(0, 40).join(',')}` : '#'} aria-disabled={!approvedIds.length}
         className={`${btnPrimary} mb-3 ${approvedIds.length ? '' : 'pointer-events-none opacity-50'}`}><Dumbbell size={20} aria-hidden /> Treinar aprovadas{item ? ` deste item` : ''} ({Math.min(40, approvedIds.length)})</Link>
       <label className="mb-3 block text-sm font-medium">Item
