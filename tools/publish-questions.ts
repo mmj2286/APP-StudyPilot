@@ -30,6 +30,9 @@ for (const q of input) {
   const parsed = Question.safeParse(row)
   if (!parsed.success) { errors.push(`${q.itemCode} "${q.stem.slice(0, 50)}…": ${parsed.error.issues[0]?.message}`); continue }
   // atualizável: rascunho, ou (com --conferidas) questão aprovada pelo próprio Claude; nunca se o usuário editou, aprovou por conta própria ou rejeitou
+  // mesmo enunciado com afirmativas diferentes = outra questão (colisão de id): não sobrescrever
+  const sameSt = JSON.stringify(old?.statements ?? []) === JSON.stringify(q.statements ?? [])
+  if (old && !sameSt && !process.argv.includes('--afirmativas-editadas')) { errors.push(`${q.itemCode} "${q.stem.slice(0, 50)}…": enunciado igual a outra questão com afirmativas diferentes — mude o enunciado`); continue }
   const mine = checked && old?.validation === 'validado' && Array.isArray(old?.tags) && (old!.tags as string[]).includes('conferida-claude')
   if (old && ((old.validation !== 'rascunho' && !mine) || (old.importedAt && String(old.updatedAt) > String(old.importedAt)))) { kept++; continue }
   rows.set(id, { ...parsed.data, importedAt: now } as Row)
