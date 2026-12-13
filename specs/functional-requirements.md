@@ -63,7 +63,8 @@
 - Montagem por matérias/itens, quantidade, dificuldade, só vigentes/oficiais, tempo; tela dedicada com marcação para revisão; correção com nota, tempo, desempenho por matéria/item e comparação com anteriores.
 - Entrega 0.13.0 (TD-30), formato de referência das provas PSCPP 2008/2011/2012 (editais: objetiva, 5 opções, 0–70 pontos, eliminado abaixo de 35, 4 h):
   - **Prova completa**: 60 questões, 4 h, nota em escala 0–70, distribuídas entre as matérias na proporção dos itens do edital. **Personalizado**: matérias, quantidade (10–100) e tempo.
-  - Questões aprovadas do banco têm prioridade; complementam só cartões com pergunta e resposta numérica (opções da mesma unidade, em ordem crescente). Faltando questões, o simulado sai menor, com tempo proporcional (0.13.1).
+  - Só questões aprovadas do banco (0.13.2): estilo da banca — enunciado com contexto e bibliografia (autor, obra, edição ou norma); nada de enunciado de uma linha (isso é para os cartões). Faltando questões, o simulado sai menor, com tempo proporcional.
+  - Interface: nunca mostrar código romano da matéria nem código do item; usar nome da matéria e título do item (0.13.2). Resumos e simulados são usados no computador; cartões, no iPhone.
   - No computador, cada questão cabe na tela sem rolar (enunciado à esquerda, opções à direita); escolha de matérias mostra o nome de cada uma (0.13.1).
   - Liberado sempre; a tela inicial mostra a prontidão por matéria (% dos itens em "Em consolidação" ou "Dominado").
   - Durante a prova: cronômetro, grade de navegação, marcar para revisar, trocar resposta; o tempo esgotado entrega a prova. A prova em andamento fica salva (pode fechar e voltar).

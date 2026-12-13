@@ -30,7 +30,7 @@ export function ExamHomePage() {
   const open = data.sims.find((s) => !s.finishedAt)
   const done = data.sims.filter((s) => s.finishedAt)
   const chosen = disc ?? data.ready.map((r) => r.discipline)
-  const totalAvail = data.ready.reduce((a, r) => a + r.bank + r.fromCards, 0)
+  const totalAvail = data.ready.reduce((a, r) => a + r.bank, 0)
 
   return (
     <Page title="Simulados" purpose={`Prova no formato do PSCPP: 5 opções, nota de 0 a ${SCALE}, corte de eliminação em ${CUT} pontos.`}>
@@ -47,11 +47,11 @@ export function ExamHomePage() {
           <div className="grid gap-2">
             {data.ready.map((r) => {
               const on = chosen.includes(r.discipline)
-              const avail = r.bank + r.fromCards
+              const avail = r.bank
               return <button key={r.discipline} type="button" aria-pressed={on} onClick={() => setDisc(on ? chosen.filter((d) => d !== r.discipline) : [...chosen, r.discipline])}
                 className={`flex min-h-[48px] items-center gap-3 rounded-xl px-3 py-2 text-left text-sm ${on ? 'bg-navy text-paper' : 'border border-line bg-card'}`}>
                 <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded border text-xs ${on ? 'border-paper' : 'border-line'}`} aria-hidden>{on ? '✓' : ''}</span>
-                <span className="flex-1"><b>{r.discipline}</b> – {r.name}</span>
+                <span className="flex-1 font-medium">{r.name}</span>
                 <span className={`shrink-0 text-xs ${on ? 'text-paper/80' : 'text-muted'}`}>{avail} {avail === 1 ? 'questão' : 'questões'}</span>
               </button>
             })}
@@ -73,14 +73,14 @@ export function ExamHomePage() {
         <ul className="divide-y divide-line">
           {data.ready.map((r) => (
             <li key={r.discipline} className="px-4 py-3">
-              <div className="flex items-baseline justify-between gap-2"><span className="text-sm"><b>{r.discipline}</b> {r.name}</span><span className="shrink-0 text-sm font-semibold text-navy">{Math.round(r.pct * 100)}%</span></div>
+              <div className="flex items-baseline justify-between gap-2"><span className="text-sm font-medium">{r.name}</span><span className="shrink-0 text-sm font-semibold text-navy">{Math.round(r.pct * 100)}%</span></div>
               <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-line"><div className="h-full bg-ok" style={{ width: `${r.pct * 100}%` }} /></div>
-              <p className="mt-1 text-xs text-muted">{r.ready} de {r.items} itens em consolidação ou dominados · {r.bank} questões aprovadas no banco + {r.fromCards} de cartões numéricos</p>
+              <p className="mt-1 text-xs text-muted">{r.ready} de {r.items} itens em consolidação ou dominados · {r.bank} {r.bank === 1 ? 'questão aprovada' : 'questões aprovadas'} no banco</p>
             </li>
           ))}
         </ul>
       </Card>
-      <p className="mb-4 text-xs text-muted">Dá para fazer quando quiser. Além do banco, entram só cartões cuja resposta é um número (prazo, medida, percentual), com opções da mesma grandeza. Se faltarem questões numa matéria, o simulado sai menor — aprove questões em Estudar → Questões para completar.</p>
+      <p className="mb-4 text-xs text-muted">Dá para fazer quando quiser. O simulado usa só questões aprovadas do banco, no estilo da banca (com contexto e bibliografia); se faltarem questões numa matéria, ele sai menor e o tempo é proporcional. Aprove questões em Estudar → Questões.</p>
 
       {done.length > 0 && (
         <>
@@ -90,7 +90,7 @@ export function ExamHomePage() {
               {done.map((s) => (
                 <li key={s.id}>
                   <Link to={`/simulados/${s.id}`} className="flex min-h-[56px] items-center gap-3 px-4 py-2">
-                    <span className="flex-1"><span className="block font-medium">{fmtDate(s.startedAt.slice(0, 10), true)} · {s.config.mode === 'completa' ? 'Prova completa' : `Personalizado (${s.config.disciplines.join(', ')})`}</span>
+                    <span className="flex-1"><span className="block font-medium">{fmtDate(s.startedAt.slice(0, 10), true)} · {s.config.mode === 'completa' ? 'Prova completa' : `Personalizado (${s.config.disciplines.map((d) => data.ready.find((r) => r.discipline === d)?.name ?? '').join(', ')})`}</span>
                       <span className="block text-xs text-muted">{s.score!.correct}/{s.items.length} acertos · {Math.round(s.score!.durationSec / 60)} min</span></span>
                     <span className={`text-lg font-semibold ${s.score!.grade70 >= CUT ? 'text-ok' : 'text-bad'}`}>{fmtPts(s.score!.grade70)}</span>
                     <ChevronRight size={18} className="text-muted" aria-hidden />

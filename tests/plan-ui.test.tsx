@@ -32,7 +32,7 @@ describe('Biblioteca (E2)', () => {
     const db = await seed()
     wrap(<LibraryPage />)
     expect(await screen.findByText('AUTOR – Livro A')).toBeInTheDocument()
-    expect(screen.getByText('I · Matéria Um')).toBeInTheDocument()
+    expect(screen.getByText('Matéria Um')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('tab', { name: 'Sem resumo' }))
     await waitFor(() => expect(screen.queryByText('AUTOR – Livro A')).not.toBeInTheDocument())
     fireEvent.click(screen.getByRole('tab', { name: 'Todos' }))
@@ -62,13 +62,13 @@ describe('Plano (E2)', () => {
     expect(await screen.findByText(/Semana 1/)).toBeInTheDocument()
     expect(screen.getByText('04/01/27')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('tab', { name: 'Ordem' }))
-    fireEvent.click(await screen.findByRole('button', { name: 'Subir II-1' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Subir Livro B' }))
     await waitFor(async () => {
       const items = (await db.planItems.where('planVersionId').equals('plan-ativo').toArray()).sort((a, b) => (a.order as number) - (b.order as number))
       expect(items.map((i) => i.itemCode)).toEqual(['I-1', 'II-1', 'I-2'])
     })
     const plan = await db.planVersions.get('plan-ativo')
-    expect((plan!.history as { text: string }[]).at(-1)!.text).toMatch(/II-1 subiu/)
+    expect((plan!.history as { text: string }[]).at(-1)!.text).toMatch(/Livro B subiu/)
     expect((await db.planItems.where('planVersionId').equals('plan-original').count())).toBe(3) // original intacto
   })
 

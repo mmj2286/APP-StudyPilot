@@ -42,11 +42,10 @@ describe('simulado — domínio', () => {
     expect(variants(80, '%').every((v) => v <= 100)).toBe(true)
   })
 
-  it('montagem: banco aprovado primeiro, completa com cartões; ordem por matéria', () => {
-    const items = assemble({ bank: [bankQ('q1', 'IV-9'), { ...bankQ('q2', 'IV-8'), validation: 'rascunho' }], cards: POOL, weights: new Map([['IV', 1]]), disciplines: ['IV'], count: 3, rnd: seq() })
-    expect(items).toHaveLength(3)
-    expect(items.filter((i) => i.from === 'banco').map((i) => i.ref)).toEqual(['q:q1'])
-    expect(items.every((i) => i.itemCode.startsWith('IV'))).toBe(true)
+  it('montagem: só questões aprovadas do banco, ordem por matéria (cartões não entram)', () => {
+    const items = assemble({ bank: [bankQ('q1', 'IV-9'), bankQ('q3', 'I-1'), { ...bankQ('q2', 'IV-8'), validation: 'rascunho' }], cards: POOL, weights: new Map([['IV', 1], ['I', 1]]), disciplines: ['IV', 'I'], count: 4, rnd: seq() })
+    expect(items.map((i) => i.ref)).toEqual(['q:q3', 'q:q1'])
+    expect(items.every((i) => i.from === 'banco')).toBe(true)
   })
 
   it('correção: pontos, escala 0–70, corte de 35, por matéria e item', () => {
@@ -62,7 +61,8 @@ describe('simulado — banco', () => {
     useTestDb(`sim-${Math.random()}`)
     for (const c of POOL) await saveCard({ ...c, type: 'qa', origin: 'gerado', validation: 'validado', source: { itemCode: c.itemCode, locator: c.source.locator } } as never)
     const now = new Date().toISOString()
-    await saveQuestion({ ...bankQ('q1', 'IV-9'), kind: 'unica', validation: 'validado', source: { itemCode: 'IV-9', locator: 'Lei 9.537, art. 1º' }, origin: 'gerado', tags: [], createdAt: now, updatedAt: now })
+    for (const [id, item] of [['q1', 'IV-9'], ['q2', 'IV-8'], ['q3', 'IV-9']] as const)
+      await saveQuestion({ ...bankQ(id, item), kind: 'unica', validation: 'validado', source: { itemCode: item, locator: 'Lei 9.537, art. 1º' }, origin: 'gerado', tags: [], createdAt: now, updatedAt: now })
     const s = await createSimulation({ mode: 'personalizado', disciplines: ['IV'], count: 3, minutes: 10 })
     expect(s.items.length).toBeGreaterThan(0)
     const qi = s.items.findIndex((i) => i.ref === 'q:q1')

@@ -13,8 +13,10 @@ import { CardEditor } from '../study/CardEditor'
 import { listCards, type TCard } from '../../data/cards'
 import { Layers } from 'lucide-react'
 import type { TBib } from '../../data/library'
+import { useNames } from '../../data/names'
 
 export function ReaderPage() {
+  const names = useNames()
   const { id = '' } = useParams()
   const [params] = useSearchParams()
   const summary = useLiveQuery(async () => (await getSummary(id)) ?? null, [id])
@@ -126,7 +128,7 @@ export function ReaderPage() {
       }
     >
       <p className="-mt-3 mb-3 text-sm text-muted">
-        {(summary.itemCodes.length ? summary.itemCodes : [summary.itemCode]).join(', ')} · {total} seções · ~{minutes} min de leitura
+        {[...new Set((summary.itemCodes.length ? summary.itemCodes : [summary.itemCode]).map((c) => names.discOf(c)))].join(', ')} · {total} seções · ~{minutes} min de leitura
       </p>
 
       <div className="sticky-under-bar sticky z-20 -mx-5 mb-4 border-b border-line bg-paper/95 px-5 py-2 backdrop-blur md:-mx-8 md:px-8">

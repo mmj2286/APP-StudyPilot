@@ -5,9 +5,11 @@ import { Card, Page } from '../../ui/Page'
 import { btnPrimary, btnSecondary } from '../../ui/Sheet'
 import { getQuestion, logQuestion, type TQuestion } from '../../data/exam'
 import { QuestionView } from './QuestionView'
+import { useNames } from '../../data/names'
 
 /** Treino de questões do banco com correção na hora (refazer do caderno de erros ou por item). */
 export function QuestionTrainPage() {
+  const names = useNames()
   const [sp] = useSearchParams()
   const ids = (sp.get('ids') ?? '').split(',').map((x) => x.replace(/^q:/, '')).filter(Boolean)
   const qs = useLiveQuery(async () => (await Promise.all(ids.map((id) => getQuestion(id)))).filter((q): q is TQuestion => !!q && !q.deletedAt), [sp.get('ids')])
@@ -25,9 +27,9 @@ export function QuestionTrainPage() {
   )
   const q = qs[i]!
   return (
-    <Page title="Treino de questões" purpose={`Questão ${i + 1} de ${qs.length} · ${q.itemCode}`}>
+    <Page wide title="Treino de questões" purpose={`Questão ${i + 1} de ${qs.length} · ${names.full(q.itemCode)}`}>
       <Card className="mb-3">
-        <QuestionView q={{ ...q, sourceLabel: q.source.locator }} chosen={chosen} reveal={chosen >= 0}
+        <QuestionView q={{ ...q, sourceLabel: q.source.locator }} chosen={chosen} reveal={chosen >= 0} split biblio={names.item(q.itemCode)}
           onChoose={chosen >= 0 ? undefined : async (c) => { setChosen(c); if (c === q.answer) setScore((s) => s + 1); await logQuestion(q, c, Date.now() - t0.current) }} />
       </Card>
       {chosen >= 0 && <button type="button" onClick={() => { setI(i + 1); setChosen(-1); t0.current = Date.now() }} className={btnPrimary}>Próxima</button>}

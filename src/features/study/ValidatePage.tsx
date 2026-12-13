@@ -56,7 +56,7 @@ export function ValidatePage() {
           {card ? (
             <>
               <Card className="p-5">
-                <p className="mb-1 text-sm font-semibold text-navy">{card.itemCode}{titleOf(card.itemCode) ? ` · ${titleOf(card.itemCode)}` : ''}</p>
+                <p className="mb-1 text-sm font-semibold text-navy">{titleOf(card.itemCode) ?? ''}</p>
                 <p className="mb-3 text-xs font-medium text-muted">{TYPE_LABEL[card.type]} · {card.source.locator}{card.tags.includes('mudança') && <span className="ml-2 font-semibold text-bad">★ mudança</span>}</p>
                 <CardFront card={card} />
                 <div className="mt-4 border-t border-line pt-4"><CardBack card={card} /><CardExtras card={card} /></div>

@@ -16,7 +16,7 @@ const LEVEL_STYLE: Record<MasteryLevel, string> = {
 export function MasteryPage() {
   const data = useLiveQuery(async () => {
     const [m, ds] = await Promise.all([masteryAll(), db.disciplines.toArray()])
-    return { ...m, disc: new Map(ds.filter((d) => !d.deletedAt).map((d) => [d.code as string, `${d.code} – ${d.name}`])) }
+    return { ...m, disc: new Map(ds.filter((d) => !d.deletedAt).map((d) => [d.code as string, d.name as string])) }
   }, [])
   const [open, setOpen] = useState<string | null>(null)
   const [filter, setFilter] = useState<MasteryLevel | ''>('')
@@ -47,7 +47,7 @@ export function MasteryPage() {
                 return (
                   <li key={it.itemCode}>
                     <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : it.itemCode)} className="flex min-h-[56px] w-full items-center gap-3 px-4 py-2 text-left">
-                      <span className="min-w-0 flex-1"><span className="block text-[0.95rem] leading-snug"><b className="font-semibold">{it.itemCode}</b> {data.titles.get(it.itemCode) ?? ''}</span></span>
+                      <span className="min-w-0 flex-1"><span className="block text-[0.95rem] leading-snug">{data.titles.get(it.itemCode) ?? ''}</span></span>
                       <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-[0.7rem] font-semibold ${LEVEL_STYLE[it.level]}`}>{LEVEL_LABEL[it.level]}</span>
                       <ChevronDown size={16} className={`shrink-0 text-muted transition ${isOpen ? 'rotate-180' : ''}`} aria-hidden />
                     </button>

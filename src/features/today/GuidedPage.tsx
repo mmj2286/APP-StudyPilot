@@ -123,11 +123,11 @@ function BlockActions({ g }: { g: Guided }) {
     if (!first) return <p className="text-sm text-muted">Sem item no plano para hoje. Use o tempo para validar rascunhos ou adiantar o próximo item.</p>
     return (
       <div className="space-y-2">
-        <p className="text-sm"><span className="text-muted">Item de hoje:</span> <b>{first.itemCode}</b> {first.title}{first.minutes ? ` · ${fmtMin(first.minutes)} previstos` : ''}</p>
+        <p className="text-sm"><span className="text-muted">Item de hoje:</span> <b>{first.title}</b>{first.minutes ? ` · ${fmtMin(first.minutes)} previstos` : ''}</p>
         {todays.slice(1).map((t) => <p key={t.itemId} className="text-sm text-muted">e {t.itemCode} {t.title} · {fmtMin(t.minutes)}</p>)}
         {sums.map((s) => <Link key={s.id} to={`/resumo/${s.id}`} className={`${action} bg-navy text-paper`}><BookOpen size={18} aria-hidden /> <span className="truncate">Ler: {s.title}</span></Link>)}
         {planItem && planItem.status !== 'concluido' && (
-          <button type="button" onClick={() => setItemStatus(planItem, 'concluido', planItem.itemCode ?? 'Item')} className={`${action} border border-line`}><Check size={18} aria-hidden /> Terminei o item {planItem.itemCode}</button>
+          <button type="button" onClick={() => setItemStatus(planItem, 'concluido', planItem.title ?? 'Item')} className={`${action} border border-line`}><Check size={18} aria-hidden /> Terminei este item</button>
         )}
       </div>
     )
@@ -136,7 +136,7 @@ function BlockActions({ g }: { g: Guided }) {
     return (
       <div className="space-y-2">
         <Link to={`/estudar/sessao?min=${b.plannedMin}&titulo=${encodeURIComponent('Prática do dia')}`} className={`${action} bg-navy text-paper`}><Layers size={18} aria-hidden /> Cartões intercalados</Link>
-        {first?.itemCode && <Link to={`/estudar/validar?item=${first.itemCode}`} className={`${action} border border-line`}><ListChecks size={18} aria-hidden /> Validar rascunhos de {first.itemCode}</Link>}
+        {first?.itemCode && <Link to={`/estudar/validar?item=${first.itemCode}`} className={`${action} border border-line`}><ListChecks size={18} aria-hidden /> Validar rascunhos deste item</Link>}
         <p className="text-xs text-muted">Questões das provas entram aqui na V2.</p>
       </div>
     )
@@ -154,7 +154,7 @@ function BlockActions({ g }: { g: Guided }) {
   const next = schedule?.entries.find((e) => e.item.status !== 'concluido' && e.item.itemCode !== first?.itemCode)
   return (
     <div className="space-y-2">
-      {next?.item.itemCode && <Link to={`/estudar/validar?item=${next.item.itemCode}`} className={`${action} bg-navy text-paper`}><ListChecks size={18} aria-hidden /> Adiantar: rascunhos de {next.item.itemCode}</Link>}
+      {next?.item.itemCode && <Link to={`/estudar/validar?item=${next.item.itemCode}`} className={`${action} bg-navy text-paper`}><ListChecks size={18} aria-hidden /> Adiantar: rascunhos de {next.item.title}</Link>}
       <Link to="/estudar/sessao?min=15" className={`${action} border border-line`}><Layers size={18} aria-hidden /> Mais 15 min de cartões</Link>
     </div>
   )

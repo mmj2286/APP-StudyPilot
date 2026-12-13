@@ -59,7 +59,7 @@ export function TodayPage() {
   const alerts: { icon: typeof AlertTriangle; text: string; to: string }[] = []
   if (data?.reminder.due) alerts.push({ icon: HardDriveDownload, text: data.reminder.daysSince === null ? 'Você ainda não fez backup.' : `Último backup há ${data.reminder.daysSince} dias.`, to: '/ajustes' })
   if ((data?.counts.due ?? 0) > 0) alerts.push({ icon: Layers, text: `${data!.counts.due} cartões vencidos para revisar.`, to: '/estudar' })
-  if (draftsToday > 0) alerts.push({ icon: ListChecks, text: `${draftsToday} rascunhos de ${nextItem!.itemCode} para validar.`, to: `/estudar/validar?item=${nextItem!.itemCode}` })
+  if (draftsToday > 0) alerts.push({ icon: ListChecks, text: `${draftsToday} rascunhos de ${nextItem!.title} para validar.`, to: `/estudar/validar?item=${nextItem!.itemCode}` })
 
   function start() {
     startGuided(minutes, { itemCode: nextItem?.itemCode, planItemId: nextItem?.itemId })
@@ -137,7 +137,7 @@ export function TodayPage() {
         {nextItem && (
           <p className="mt-3 text-sm opacity-90">
             {todays.length ? 'Item de hoje: ' : status.kind === 'before' ? `Primeiro item (${fmtDate(plan?.startDate ?? today)}): ` : 'Próximo item: '}
-            <b>{nextItem.itemCode}</b> {nextItem.title}{nextItem.minutes ? ` · ${fmtMin(nextItem.minutes)}` : ''}
+            <b>{nextItem.title}</b>{nextItem.minutes ? ` · ${fmtMin(nextItem.minutes)}` : ''}
           </p>
         )}
       </Card>

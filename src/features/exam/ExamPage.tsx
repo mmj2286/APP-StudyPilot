@@ -8,6 +8,7 @@ import { answer, discardSimulation, finish, getSimulation, listSimulations, togg
 import { CUT, SCALE, fmtPts, grade, type TExamItem } from '../../domain/exam'
 import { QuestionView } from './QuestionView'
 import { listBibItems } from '../../data/library'
+import { useNames } from '../../data/names'
 
 const fmtClock = (ms: number) => {
   const s = Math.max(0, Math.floor(ms / 1000))
@@ -25,6 +26,7 @@ export function ExamPage() {
 }
 
 function Run({ sim }: { sim: TSimulation }) {
+  const names = useNames()
   const navigate = useNavigate()
   const [i, setI] = useState(() => Math.max(0, sim.answers.findIndex((a) => a < 0)))
   const [now, setNow] = useState(Date.now())
@@ -51,17 +53,17 @@ function Run({ sim }: { sim: TSimulation }) {
 
   return (
     <section className="mx-auto flex w-full max-w-6xl flex-col px-5 pb-8 pt-1 md:px-8 lg:h-[calc(100dvh-4.5rem)] lg:pb-4">
-      <header className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+      <header className="mb-3 flex flex-wrap lg:mb-2 items-center gap-x-4 gap-y-1">
         <h1 className="text-[1.4rem] font-semibold tracking-tight text-ink lg:text-[1.25rem]">Questão {i + 1} de {sim.items.length}</h1>
-        <span className="text-sm text-muted">{it.itemCode} · {it.points === 1 ? '1,0 ponto' : `${fmtPts(it.points)} pontos`}{it.from === 'cartao' ? ' · de cartão' : ''}</span>
+        <span className="text-sm text-muted">{names.discOf(it.itemCode)} · {it.points === 1 ? '1,0 ponto' : `${fmtPts(it.points)} pontos`}</span>
         <span className="ml-auto flex items-center gap-3 text-sm">
           <span className={`font-semibold tabular-nums ${left < 10 * 60_000 ? 'text-bad' : 'text-navy'}`} aria-label="Tempo restante">⏱ {fmtClock(left)}</span>
           <span className="hidden text-muted sm:inline">{sim.items.length - blank} respondidas{marks ? ` · ${marks} marcadas` : ''}</span>
           <button type="button" onClick={() => setGrid(true)} className="flex h-10 items-center gap-1 rounded-lg px-2 font-medium text-navy"><Grid3x3 size={18} aria-hidden /> Grade</button>
         </span>
       </header>
-      <div className="mb-3 rounded-2xl border border-line bg-card p-5 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:p-6 [&>div]:lg:min-h-0 [&>div]:lg:flex-1">
-        <QuestionView q={it} chosen={sim.answers[i] ?? -1} onChoose={(c) => void answer(sim.id, i, c)} split />
+      <div className="mb-3 rounded-2xl border border-line bg-card p-5 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:px-6 lg:py-4 [&>div]:lg:min-h-0 [&>div]:lg:flex-1">
+        <QuestionView q={it} chosen={sim.answers[i] ?? -1} onChoose={(c) => void answer(sim.id, i, c)} split biblio={names.item(it.itemCode)} />
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => void toggleMark(sim.id, i)} aria-pressed={sim.marked[i]}
@@ -103,6 +105,7 @@ function Run({ sim }: { sim: TSimulation }) {
 }
 
 function Result({ sim }: { sim: TSimulation }) {
+  const names = useNames()
   const g = useMemo(() => grade(sim.items as TExamItem[], sim.answers), [sim])
   const extra = useLiveQuery(async () => ({ titles: new Map((await listBibItems()).map((b) => [b.itemCode, b.title])), prev: (await listSimulations()).filter((s) => s.finishedAt && s.id !== sim.id && s.startedAt < sim.startedAt) }), [sim.id])
   const [filter, setFilter] = useState<'erradas' | 'marcadas' | 'todas'>('erradas')
@@ -112,7 +115,7 @@ function Result({ sim }: { sim: TSimulation }) {
   const shown = sim.items.map((it, k) => ({ it: it as TExamItem, k })).filter(({ it, k }) => filter === 'todas' || (filter === 'marcadas' ? sim.marked[k] : sim.answers[k] !== it.answer))
 
   return (
-    <Page title="Resultado do simulado" purpose={`${s.correct} de ${sim.items.length} acertos em ${Math.round(s.durationSec / 60)} min.`}>
+    <Page wide title="Resultado do simulado" purpose={`${s.correct} de ${sim.items.length} acertos em ${Math.round(s.durationSec / 60)} min.`}>
       <Card className="mb-4 text-center">
         <p className={`text-5xl font-semibold ${s.grade70 >= CUT ? 'text-ok' : 'text-bad'}`}>{fmtPts(s.grade70)}<span className="text-xl text-muted"> / {SCALE}</span></p>
         <p className="mt-1 text-sm">{s.grade70 >= CUT ? `Acima da linha de eliminação (${CUT} pontos).` : `Abaixo da linha de eliminação (${CUT} pontos).`}</p>
@@ -124,7 +127,7 @@ function Result({ sim }: { sim: TSimulation }) {
         <ul className="divide-y divide-line">
           {g.byDiscipline.map((b) => (
             <li key={b.key} className="px-4 py-2.5">
-              <div className="flex justify-between text-sm"><b>{b.key}</b><span>{b.correct}/{b.n} · {Math.round((b.correct / b.n) * 100)}%</span></div>
+              <div className="flex justify-between text-sm"><b>{names.disc(b.key)}</b><span>{b.correct}/{b.n} · {Math.round((b.correct / b.n) * 100)}%</span></div>
               <div className="mt-1 h-2 overflow-hidden rounded-full bg-line"><div className={`h-full ${b.correct / b.n >= 0.5 ? 'bg-ok' : 'bg-bad'}`} style={{ width: `${(b.correct / b.n) * 100}%` }} /></div>
             </li>
           ))}
@@ -137,7 +140,7 @@ function Result({ sim }: { sim: TSimulation }) {
             <ul className="divide-y divide-line">
               {weak.map((b) => (
                 <li key={b.key}><Link to={`/estudar/cartoes?item=${encodeURIComponent(b.key)}`} className="flex min-h-[48px] items-center gap-2 px-4 py-2 text-sm">
-                  <span className="flex-1"><b>{b.key}</b> {extra?.titles.get(b.key) ?? ''}</span><span className="text-bad">{b.correct}/{b.n}</span><ChevronRight size={16} className="text-muted" aria-hidden /></Link></li>
+                  <span className="flex-1"><b>{names.discOf(b.key)}</b> · {names.item(b.key)}</span><span className="text-bad">{b.correct}/{b.n}</span><ChevronRight size={16} className="text-muted" aria-hidden /></Link></li>
               ))}
             </ul>
           </Card>
@@ -154,8 +157,8 @@ function Result({ sim }: { sim: TSimulation }) {
       <ul className="grid gap-3">
         {shown.map(({ it, k }) => (
           <li key={k}><Card>
-            <p className="mb-2 text-xs font-semibold text-muted">Questão {k + 1} · {it.itemCode} · {sim.answers[k]! < 0 ? 'em branco' : sim.answers[k] === it.answer ? 'acertou' : 'errou'}</p>
-            <QuestionView q={it} chosen={sim.answers[k] ?? -1} reveal />
+            <p className="mb-2 text-xs font-semibold text-muted">Questão {k + 1} · {names.full(it.itemCode)} · {sim.answers[k]! < 0 ? 'em branco' : sim.answers[k] === it.answer ? 'acertou' : 'errou'}</p>
+            <QuestionView q={it} chosen={sim.answers[k] ?? -1} reveal split biblio={names.item(it.itemCode)} />
           </Card></li>
         ))}
         {!shown.length && <li className="text-center text-sm text-muted">Nenhuma questão aqui.</li>}

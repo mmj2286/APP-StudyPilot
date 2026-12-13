@@ -3,7 +3,7 @@ import { ReviewLog, Question, Simulation } from '../schemas/entities'
 import { listCards } from './cards'
 import { listBibItems } from './library'
 import { masteryAll } from './mastery'
-import { assemble, cardAnswer, grade, FULL_COUNT, FULL_MINUTES, type BankQ, type ExamCard, type TExamItem } from '../domain/exam'
+import { assemble, grade, FULL_COUNT, FULL_MINUTES, type BankQ, type ExamCard, type TExamItem } from '../domain/exam'
 import { disciplineOf } from '../domain/session'
 import type { z } from 'zod'
 
@@ -38,7 +38,7 @@ export async function disciplineWeights(): Promise<Map<string, number>> {
 export type Readiness = { discipline: string; name: string; items: number; ready: number; pct: number; bank: number; fromCards: number }
 /** Prontidão por matéria: % dos itens em "Em consolidação" ou "Dominado"; questões aprovadas no banco. */
 export async function readiness(): Promise<Readiness[]> {
-  const [m, ds, qs, cards] = await Promise.all([masteryAll(), db.disciplines.toArray(), listQuestions(), listCards()])
+  const [m, ds, qs] = await Promise.all([masteryAll(), db.disciplines.toArray(), listQuestions()])
   const names = new Map(ds.filter((d) => !d.deletedAt).map((d) => [d.code as string, d.name as string]))
   const by = new Map<string, Readiness>()
   for (const it of m.list) {
@@ -49,7 +49,6 @@ export async function readiness(): Promise<Readiness[]> {
     by.set(d, r)
   }
   for (const q of qs) if (q.validation === 'validado') { const r = by.get(disciplineOf(q.itemCode)); if (r) r.bank++ }
-  for (const c of cards) if (c.validation === 'validado' && !c.suspended && cardAnswer(c as unknown as ExamCard)) { const r = by.get(disciplineOf(c.itemCode)); if (r) r.fromCards++ }
   return [...by.values()].map((r) => ({ ...r, pct: r.items ? r.ready / r.items : 0 })).sort((a, b) => a.discipline.localeCompare(b.discipline, 'pt', { numeric: true }))
 }
 

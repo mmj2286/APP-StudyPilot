@@ -46,7 +46,7 @@ export function NormPage() {
   return (
     <Page title={norm.title} purpose="Leia o texto oficial vigente; toque num dispositivo para criar um cartão de lacuna.">
       <Link to={`/legislacao/treino?norma=${encodeURIComponent(norm.id)}`} className={`${btnPrimary} mb-3`}><Dumbbell size={20} aria-hidden /> Treinar esta norma</Link>
-      <p className="mb-3 text-xs text-muted">{norm.itemCode} · {norm.versionLabel} · fonte: {norm.sourceFile.split('/').pop()}</p>
+      <p className="mb-3 text-xs text-muted">{norm.versionLabel} · fonte: {norm.sourceFile.split('/').pop()}</p>
 
       {norm.status === 'pendente' && (
         <Card className="mb-4 border-amber/50 bg-amber/10 p-4">

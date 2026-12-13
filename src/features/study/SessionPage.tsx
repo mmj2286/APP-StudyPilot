@@ -11,6 +11,7 @@ import { requeue } from '../../domain/session'
 import { getSettings } from '../../data/settings'
 import { CardBack, CardExtras, CardFront } from './CardView'
 import { CardEditor } from './CardEditor'
+import { useNames } from '../../data/names'
 
 /** Uma resposta dada nesta rodada (para rever e desfazer). */
 type Done = { card: TCard; grade: Grade4; undo: UndoToken; queueBefore: string[]; statsBefore: { done: number; good: number } }
@@ -24,6 +25,7 @@ const GRADE_STYLE: Record<Grade4, string> = {
  * Parâmetros: ?min=5|10|15|20 · ?modo=1min (só vencidos, 60 s) · ?modo=inteligente (fila priorizada, TD-29) · ?item=I-2 · ?cartoes=id1,id2 (testar seção)
  */
 export function SessionPage() {
+  const names = useNames()
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const oneMin = params.get('modo') === '1min'
@@ -169,7 +171,7 @@ export function SessionPage() {
       </div>
 
       <Card className="min-h-[220px] p-5">
-        <p className="mb-3 text-xs font-medium text-muted">{card.itemCode} · {card.source.locator}{(!state || state.state === 'new') && reasons.get(card.id) !== 'novo' && <span className="ml-2 rounded bg-amber/15 px-1.5 py-0.5 text-amber">novo</span>}{reasons.get(card.id) && <span className="ml-2 rounded bg-navy/10 px-1.5 py-0.5 text-navy">{REASON_LABEL[reasons.get(card.id)!]}</span>}</p>
+        <p className="mb-3 text-xs font-medium text-muted">{names.discOf(card.itemCode)} · {card.source.locator}{(!state || state.state === 'new') && reasons.get(card.id) !== 'novo' && <span className="ml-2 rounded bg-amber/15 px-1.5 py-0.5 text-amber">novo</span>}{reasons.get(card.id) && <span className="ml-2 rounded bg-navy/10 px-1.5 py-0.5 text-navy">{REASON_LABEL[reasons.get(card.id)!]}</span>}</p>
         <CardFront card={card} />
         {phase === 'front' && card.type === 'tf' && (
           <div className="mt-4 grid grid-cols-2 gap-2">

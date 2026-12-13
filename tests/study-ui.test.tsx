@@ -35,7 +35,7 @@ describe('Estudar (E4)', () => {
     await db.bibItems.put({ id: 'bib-I-1', createdAt: now, updatedAt: now, itemCode: 'I-1', disciplineCode: 'I', title: 'AUTOR – Livro A' } as never)
     at('/estudar/validar', <ValidatePage />, '/estudar/validar')
     expect(await screen.findByText('P1?')).toBeInTheDocument()
-    expect(await screen.findByText('I-1 · AUTOR – Livro A')).toBeInTheDocument()
+    expect(await screen.findByText('AUTOR – Livro A')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Aprovar/ }))
     expect(await screen.findByText('P2?')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Rejeitar/ }))

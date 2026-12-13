@@ -8,6 +8,7 @@ import { listQuestions, saveQuestion, setQuestionValidation, type TQuestion } fr
 import { listBibItems } from '../../data/library'
 import { LETTERS } from '../../domain/exam'
 import { QuestionView } from './QuestionView'
+import { useNames } from '../../data/names'
 
 type F = 'rascunho' | 'validado' | 'rejeitado'
 const TABS: [F, string][] = [['rascunho', 'Rascunhos'], ['validado', 'Aprovadas'], ['rejeitado', 'Rejeitadas']]
@@ -15,6 +16,7 @@ const KIND: Record<string, string> = { unica: 'opção única', afirmativas: 'af
 
 /** Banco de questões (RF-06): aprovar, rejeitar ou corrigir as questões inéditas antes de entrarem nos simulados. */
 export function QuestionsPage() {
+  const names = useNames()
   const [sp] = useSearchParams()
   const data = useLiveQuery(async () => ({ qs: await listQuestions(), titles: new Map((await listBibItems()).map((b) => [b.itemCode, b.title])) }), [])
   const [tab, setTab] = useState<F>('rascunho')
@@ -26,13 +28,13 @@ export function QuestionsPage() {
   const approvedIds = (data?.qs ?? []).filter((q) => q.validation === 'validado' && (!item || q.itemCode === item)).map((q) => q.id)
 
   return (
-    <Page title="Questões" purpose="Confira cada questão inédita (gabarito e comentário) antes de ela entrar nos simulados.">
+    <Page wide title="Questões" purpose="Confira cada questão inédita (gabarito e comentário) antes de ela entrar nos simulados.">
       <Link to={approvedIds.length ? `/questoes/treino?ids=${approvedIds.slice(0, 40).join(',')}` : '#'} aria-disabled={!approvedIds.length}
-        className={`${btnPrimary} mb-3 ${approvedIds.length ? '' : 'pointer-events-none opacity-50'}`}><Dumbbell size={20} aria-hidden /> Treinar aprovadas{item ? ` de ${item}` : ''} ({Math.min(40, approvedIds.length)})</Link>
+        className={`${btnPrimary} mb-3 ${approvedIds.length ? '' : 'pointer-events-none opacity-50'}`}><Dumbbell size={20} aria-hidden /> Treinar aprovadas{item ? ` deste item` : ''} ({Math.min(40, approvedIds.length)})</Link>
       <label className="mb-3 block text-sm font-medium">Item
         <select value={item} onChange={(e) => setItem(e.target.value)} className={`${field} text-base`}>
           <option value="">Todos os itens</option>
-          {items.map((c) => <option key={c} value={c}>{c} – {data?.titles.get(c) ?? ''}</option>)}
+          {items.map((c) => <option key={c} value={c}>{names.full(c)}</option>)}
         </select>
       </label>
       <div className="mb-4 grid grid-cols-3 gap-2" role="tablist">
@@ -44,8 +46,8 @@ export function QuestionsPage() {
       <ul className="grid gap-3">
         {shown.map((q) => (
           <li key={q.id}><Card>
-            <p className="mb-2 text-xs font-semibold text-muted">{q.itemCode} · {data?.titles.get(q.itemCode) ?? ''} · {KIND[q.kind] ?? q.kind} · {String(q.points).replace('.', ',')} pt</p>
-            <QuestionView q={{ ...q, sourceLabel: q.source.locator }} chosen={q.answer} reveal />
+            <p className="mb-2 text-xs font-semibold text-muted">{names.full(q.itemCode)} · {KIND[q.kind] ?? q.kind} · {String(q.points).replace('.', ',')} pt</p>
+            <QuestionView q={{ ...q, sourceLabel: q.source.locator }} chosen={q.answer} reveal split biblio={names.item(q.itemCode)} />
             <div className="mt-3 grid grid-cols-3 gap-2">
               {q.validation !== 'validado' && <button type="button" onClick={() => setQuestionValidation(q, 'validado')} className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl bg-ok/15 text-sm font-semibold text-ok"><Check size={16} aria-hidden /> Aprovar</button>}
               {q.validation !== 'rejeitado' && <button type="button" onClick={() => setQuestionValidation(q, 'rejeitado')} className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl bg-bad/10 text-sm font-semibold text-bad"><X size={16} aria-hidden /> Rejeitar</button>}
@@ -55,16 +57,16 @@ export function QuestionsPage() {
         ))}
         {!shown.length && <li><Card><p className="text-center text-sm text-muted">{tab === 'rascunho' ? 'Nenhum rascunho para conferir.' : 'Nada aqui.'}</p></Card></li>}
       </ul>
-      {edit && <Editor q={edit} onClose={() => setEdit(null)} />}
+      {edit && <Editor q={edit} title={names.item(edit.itemCode)} onClose={() => setEdit(null)} />}
     </Page>
   )
 }
 
-function Editor({ q, onClose }: { q: TQuestion; onClose: () => void }) {
+function Editor({ q, title, onClose }: { q: TQuestion; title: string; onClose: () => void }) {
   const [d, setD] = useState<TQuestion>(q)
   const [err, setErr] = useState('')
   return (
-    <Sheet title={`Editar questão · ${q.itemCode}`} onClose={onClose}>
+    <Sheet title={`Editar questão · ${title}`} onClose={onClose}>
       <label className="block text-sm font-medium">Enunciado<textarea rows={4} value={d.stem} onChange={(e) => setD({ ...d, stem: e.target.value })} className={`${field} text-base`} /></label>
       {(d.statements?.length ?? 0) > 0 && (
         <label className="mt-3 block text-sm font-medium">Afirmativas (uma por linha)

@@ -106,7 +106,7 @@ export function quotas(weights: Map<string, number>, n: number): Map<string, num
 }
 
 /**
- * Monta o simulado: por matéria, primeiro questões aprovadas do banco, depois geradas de cartões.
+ * Monta o simulado só com questões aprovadas do banco, por matéria (cards: mantido na assinatura, não usado).
  * itemsPerDiscipline = peso de cada matéria (itens do edital). Ordem final por matéria, como na prova.
  */
 export function assemble(o: {
@@ -116,24 +116,12 @@ export function assemble(o: {
   const w = new Map([...o.weights].filter(([d]) => o.disciplines.includes(d)))
   const q = quotas(w, o.count)
   const bank = o.bank.filter((b) => b.validation === 'validado' && !b.deletedAt)
-  const cards = o.cards.filter((c) => c.validation === 'validado' && !c.suspended && !c.deletedAt)
   const out: TExamItem[] = []
   const order = [...q.keys()].sort((a, b) => a.localeCompare(b, 'pt', { numeric: true }))
   for (const d of order) {
     const want = q.get(d) ?? 0
     const mine: TExamItem[] = shuffle(bank.filter((b) => disciplineOf(b.itemCode) === d), rnd).slice(0, want).map(bankItem)
-    const usedItems = new Map<string, number>()
-    for (const x of mine) usedItems.set(x.itemCode, (usedItems.get(x.itemCode) ?? 0) + 1)
-    // cartões: espalha pelos itens (no máximo 3 por item numa rodada, se houver alternativa)
-    const pool = cards.filter((c) => disciplineOf(c.itemCode) === d)
-    for (const c of shuffle(pool, rnd)) {
-      if (mine.length >= want) break
-      if ((usedItems.get(c.itemCode) ?? 0) >= 3 && pool.length > want * 3) continue
-      const it = cardQuestion(c, pool, rnd)
-      if (!it) continue
-      mine.push(it)
-      usedItems.set(c.itemCode, (usedItems.get(c.itemCode) ?? 0) + 1)
-    }
+    // 0.13.2: só questões do banco (pedido do usuário — questões de cartão são diretas demais; cartões ficam para memorizar)
     out.push(...mine.sort((a, b) => a.itemCode.localeCompare(b.itemCode, 'pt', { numeric: true })))
   }
   return out

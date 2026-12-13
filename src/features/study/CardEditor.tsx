@@ -61,7 +61,7 @@ export function CardEditor({ initial, onClose, onSaved, title }: { initial: Draf
       <label className="mt-3 block text-sm font-medium">Item da bibliografia (fonte)
         <select className={field} value={f.itemCode} onChange={set('itemCode')}>
           <option value="">Escolha…</option>
-          {bib.filter((b) => !b.deletedAt).map((b) => <option key={b.id} value={b.itemCode}>{b.itemCode} · {b.title}</option>)}
+          {bib.filter((b) => !b.deletedAt).map((b) => <option key={b.id} value={b.itemCode}>{b.title}</option>)}
         </select>
       </label>
       {initial.source?.locator && initial.source.itemCode === f.itemCode && <p className="mt-1 text-xs text-muted">Trecho: {initial.source.locator}</p>}

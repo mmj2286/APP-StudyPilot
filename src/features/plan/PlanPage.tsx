@@ -125,8 +125,7 @@ function WeeksView({ schedule, today, onOpen }: { schedule: Schedule; today: str
               return (
                 <li key={itemId}>
                   <button type="button" onClick={() => onOpen(it)} className="flex min-h-[40px] w-full items-center gap-2 rounded-lg px-1 text-left text-[0.92rem]">
-                    <span className="w-12 shrink-0 font-semibold text-navy">{it.itemCode ?? '—'}</span>
-                    <span className={`min-w-0 flex-1 truncate ${it.status === 'concluido' ? 'text-muted line-through' : ''}`}>{it.title}</span>
+                                        <span className={`min-w-0 flex-1 truncate ${it.status === 'concluido' ? 'text-muted line-through' : ''}`}>{it.title}</span>
                     <span className="shrink-0 text-xs text-muted">{fmtH(minutes)}</span>
                   </button>
                 </li>
@@ -163,15 +162,15 @@ function ListView({ schedule, items, onOpen, onAdd }: { schedule: Schedule; item
             return (
               <li key={it.id} className="flex items-center gap-1 py-1 pl-3 pr-1">
                 <button type="button" onClick={() => onOpen(it)} className="min-w-0 flex-1 py-2 text-left">
-                  <span className="flex items-baseline gap-2"><span className="w-12 shrink-0 text-sm font-semibold text-navy">{it.itemCode ?? '—'}</span><span className="truncate text-[0.92rem]">{it.title}</span></span>
-                  <span className="mt-0.5 flex flex-wrap items-center gap-1.5 pl-14 text-xs text-muted">
+                  <span className="flex items-baseline gap-2"><span className="truncate text-[0.92rem]">{it.title}</span></span>
+                  <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted">
                     {fmtDate(e.start)}–{fmtDate(e.end)} · {fmtH(e.minutes)}
                     {it.status !== 'nao_iniciado' && <Badge tone={STATUS_TONE[it.status]}>{statusLabel[it.status]}</Badge>}
                   </span>
                 </button>
-                <button type="button" aria-label={`Subir ${it.itemCode}`} disabled={k === 0} onClick={() => reorder(moveItem(items, it.id, -1), `${it.itemCode} subiu na ordem.`)}
+                <button type="button" aria-label={`Subir ${it.title}`} disabled={k === 0} onClick={() => reorder(moveItem(items, it.id, -1), `${it.title} subiu na ordem.`)}
                   className="flex h-11 w-10 items-center justify-center rounded-lg text-navy disabled:opacity-25"><ArrowUp size={18} /></button>
-                <button type="button" aria-label={`Descer ${it.itemCode}`} disabled={k === live.length - 1} onClick={() => reorder(moveItem(items, it.id, 1), `${it.itemCode} desceu na ordem.`)}
+                <button type="button" aria-label={`Descer ${it.title}`} disabled={k === live.length - 1} onClick={() => reorder(moveItem(items, it.id, 1), `${it.title} desceu na ordem.`)}
                   className="flex h-11 w-10 items-center justify-center rounded-lg text-navy disabled:opacity-25"><ArrowDown size={18} /></button>
               </li>
             )
@@ -203,7 +202,7 @@ function OriginalView({ weeks }: { weeks: Record<string, unknown>[] }) {
 function PlanItemSheet({ item: initial, schedule, originalStart, items, onClose }: { item: TPlanItem; schedule: Schedule; originalStart?: string; items: TPlanItem[]; onClose: () => void }) {
   const item = items.find((i) => i.id === initial.id) ?? initial
   const entry = schedule.entries.find((e) => e.item.id === item.id)
-  const label = `${item.itemCode ?? ''} ${item.title ?? ''}`.trim()
+  const label = item.title ?? ''
   const weeks = schedule.weeks.filter((w) => w.phase === 'conteudo')
   const [confirmRemove, setConfirmRemove] = useState(false)
   const diff = entry && originalStart ? daysBetween(originalStart, entry.start) : null
@@ -211,16 +210,16 @@ function PlanItemSheet({ item: initial, schedule, originalStart, items, onClose 
 
   async function setHours(h: number) {
     await savePlanItem(item.id, { estimatedMin: Math.round(h * 60) })
-    await changePlan({}, `${item.itemCode}: ${String(h).replace('.', ',')} h previstas.`)
+    await changePlan({}, `${item.title}: ${String(h).replace('.', ',')} h previstas.`)
   }
   async function moveTo(weekStart: string) {
     const w = weeks.find((x) => x.start === weekStart)
-    await reorder(moveItemToWeek(items, schedule, item.id, weekStart), `${item.itemCode} movido para a semana ${w?.number ?? ''} (${fmtDate(weekStart)}).`)
+    await reorder(moveItemToWeek(items, schedule, item.id, weekStart), `${item.title} movido para a semana ${w?.number ?? ''} (${fmtDate(weekStart)}).`)
     onClose()
   }
   async function remove() {
     await savePlanItem(item.id, { deletedAt: new Date().toISOString() })
-    await changePlan({}, `${item.itemCode} retirado do plano (continua na Biblioteca).`)
+    await changePlan({}, `${item.title} retirado do plano (continua na Biblioteca).`)
     onClose()
   }
 
@@ -239,7 +238,7 @@ function PlanItemSheet({ item: initial, schedule, originalStart, items, onClose 
       <p className="mb-2 mt-4 text-sm font-medium">Situação</p>
       <div className="mb-4 grid grid-cols-2 gap-2">
         {(['nao_iniciado', 'em_andamento', 'concluido', 'revisao_necessaria'] as const).map((s) => (
-          <button key={s} type="button" aria-pressed={item.status === s} onClick={() => setItemStatus(item, s, item.itemCode ?? 'Item')}
+          <button key={s} type="button" aria-pressed={item.status === s} onClick={() => setItemStatus(item, s, item.title ?? 'Item')}
             className={`min-h-[44px] rounded-xl px-3 text-sm font-medium ${item.status === s ? 'bg-navy text-paper' : 'border border-line bg-card'}`}>{statusLabel[s]}</button>
         ))}
       </div>
@@ -259,7 +258,7 @@ function PlanItemSheet({ item: initial, schedule, originalStart, items, onClose 
         <button type="button" onClick={() => setConfirmRemove(true)} className="mt-5 min-h-[44px] w-full text-sm font-medium text-bad">Retirar do plano</button>
       ) : (
         <div className="mt-5 rounded-xl border border-bad/30 bg-bad/5 p-3">
-          <p className="text-sm">Retirar <b>{item.itemCode}</b> do plano? Ele continua na Biblioteca e pode ser incluído de novo.</p>
+          <p className="text-sm">Retirar <b>{item.title}</b> do plano? Ele continua na Biblioteca e pode ser incluído de novo.</p>
           <div className="mt-3 flex gap-2">
             <button type="button" onClick={() => setConfirmRemove(false)} className={btnSecondary}>Cancelar</button>
             <button type="button" onClick={remove} className="flex min-h-[48px] w-full items-center justify-center rounded-xl bg-bad px-4 text-[0.95rem] font-semibold text-white">Retirar</button>
@@ -289,7 +288,7 @@ function AddToPlanSheet({ items, onClose }: { items: TPlanItem[]; onClose: () =>
       plannedDate: now.slice(0, 10), estimatedMin: Math.round(hours * 60), status: 'nao_iniciado', order,
     })
     await db.planItems.put(row)
-    await changePlan({}, `${chosen.itemCode} incluído no fim do plano (${hours} h).`)
+    await changePlan({}, `${chosen.title} incluído no fim do plano (${hours} h).`)
     onClose()
   }
 
@@ -300,7 +299,7 @@ function AddToPlanSheet({ items, onClose }: { items: TPlanItem[]; onClose: () =>
           <label className="block text-sm font-medium">Item da Biblioteca
             <select className={field} value={code} onChange={(e) => setCode(e.target.value)}>
               <option value="">Escolha…</option>
-              {candidates.map((c) => <option key={c.id} value={c.itemCode}>{c.itemCode} · {c.title}</option>)}
+              {candidates.map((c) => <option key={c.id} value={c.itemCode}>{c.title}</option>)}
             </select>
           </label>
           <div className="mt-4"><NumberField label="Horas previstas" value={hours} step={0.5} min={0.5} max={200} onChange={setHours} /></div>

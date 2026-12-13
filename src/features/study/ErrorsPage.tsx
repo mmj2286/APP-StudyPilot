@@ -13,6 +13,7 @@ import { allProvisions, listNorms } from '../../data/legis'
 import { drillFromLogId, LEG_PREFIX, type TProvision } from '../../domain/legis'
 import { listQuestions } from '../../data/exam'
 import { LETTERS } from '../../domain/exam'
+import { useNames } from '../../data/names'
 
 const Q_PREFIX = 'q:'
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI']
@@ -120,6 +121,7 @@ function Redo({ ids, label, title, primary, legis }: { ids: string[]; label: str
 }
 
 function Entry({ e, card, note, open, onToggle }: { e: ErrorEntry; card: TCard; note: string; open: boolean; onToggle: () => void }) {
+  const names = useNames()
   const [text, setText] = useState(note)
   const [saved, setSaved] = useState(false)
   return (
@@ -129,7 +131,7 @@ function Entry({ e, card, note, open, onToggle }: { e: ErrorEntry; card: TCard; 
           <span className="min-w-0 flex-1">
             <span className="line-clamp-2 block font-medium">{card.type === 'cloze' ? card.front.replace(/\{\{(.+?)\}\}/g, '[…]') : card.front}</span>
             <span className="mt-1 block text-xs text-muted">
-              {card.itemCode} · errou {e.count}× · último {fmtDate(e.lastErrAt.slice(0, 10))}
+              {names.full(card.itemCode)} · errou {e.count}× · último {fmtDate(e.lastErrAt.slice(0, 10))}
               {e.status === 'aberto' && e.okDaysAfter > 0 ? ` · acertou em ${e.okDaysAfter} de ${RESOLVE_DAYS} dias` : ''}
               {note ? ' · com nota' : ''}
             </span>

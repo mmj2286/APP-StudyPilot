@@ -72,14 +72,13 @@ export function LibraryPage() {
             if (!list.length) return null
             return (
               <section key={d.id} className="mb-5">
-                <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">{d.code} · {d.name}</h2>
+                <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">{d.name}</h2>
                 <Card className="p-0">
                   <ul className="divide-y divide-line">
                     {list.map((i) => (
                       <li key={i.id}>
                         <button type="button" onClick={() => setOpen(i)} className="flex w-full items-start gap-3 px-4 py-3 text-left">
-                          <span className="mt-0.5 w-12 shrink-0 text-sm font-semibold text-navy">{i.itemCode}</span>
-                          <span className="min-w-0 flex-1">
+                                                    <span className="min-w-0 flex-1">
                             <span className="block text-[0.95rem] leading-snug">{i.title}</span>
                             {i.chaptersRequired && <span className="mt-0.5 block truncate text-xs text-muted">{i.chaptersRequired}</span>}
                             <span className="mt-1 flex flex-wrap gap-1.5">
@@ -105,7 +104,7 @@ export function LibraryPage() {
                   {hits.map((h) => (
                     <li key={h.summaryId + h.sectionId}>
                       <Link to={`/resumo/${h.summaryId}?s=${h.sectionId}&q=${encodeURIComponent(dq.trim())}`} className="block px-4 py-3">
-                        <span className="block text-xs font-medium text-navy">{h.itemCode} · {h.summaryTitle}</span>
+                        <span className="block text-xs font-medium text-navy">{h.summaryTitle}</span>
                         <span className="block text-[0.92rem] font-medium">{h.sectionTitle}</span>
                         <span className="mt-0.5 block text-xs text-muted">{h.snippet}</span>
                       </Link>
@@ -162,7 +161,7 @@ function ItemSheet({ item, onClose }: { item: TBib; onClose: () => void }) {
   }
 
   return (
-    <Sheet title={`${item.itemCode} · editar item`} onClose={onClose}>
+    <Sheet title={`Editar item · ${item.title}`} onClose={onClose}>
       <Card className="mb-4 space-y-1 p-4 text-sm">
         <p><span className="text-muted">No plano atual:</span> {entry ? `${fmtDate(entry.start, true)} → ${fmtDate(entry.end, true)} (${fmtH(entry.minutes)})` : 'fora do plano'}</p>
         {orig && <p><span className="text-muted">Na planilha original:</span> semana de {fmtDate(orig, true)}</p>}
@@ -212,7 +211,7 @@ function AddSheet({ discs, onClose }: { discs: { code: string; name: string }[];
   return (
     <Sheet title="Incluir item na bibliografia" onClose={onClose}>
       <label className="block text-sm font-medium">Matéria
-        <select className={field} value={disc} onChange={(e) => setDisc(e.target.value)}>{discs.map((d) => <option key={d.code} value={d.code}>{d.code} · {d.name}</option>)}</select>
+        <select className={field} value={disc} onChange={(e) => setDisc(e.target.value)}>{discs.map((d) => <option key={d.code} value={d.code}>{d.name}</option>)}</select>
       </label>
       <label className="mt-3 block text-sm font-medium">Obra / referência<input className={field} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex.: AUTOR – Título, edição" /></label>
       <label className="mt-3 block text-sm font-medium">Capítulos / itens cobrados<input className={field} value={chapters} onChange={(e) => setChapters(e.target.value)} /></label>
