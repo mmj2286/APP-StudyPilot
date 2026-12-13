@@ -33,31 +33,49 @@ function Run({ sim }: { sim: TSimulation }) {
   const left = Date.parse(sim.deadline) - now
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t) }, [])
   useEffect(() => { if (left <= 0) void finish(sim.id) }, [left, sim.id])
+  // computador: letras a–e respondem, setas navegam
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (grid || confirm || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement)?.tagName === 'INPUT') return
+      const idx = 'abcde'.indexOf(e.key.toLowerCase())
+      if (idx >= 0 && e.key.length === 1) void answer(sim.id, i, idx)
+      else if (e.key === 'ArrowRight' && i < sim.items.length - 1) setI(i + 1)
+      else if (e.key === 'ArrowLeft' && i > 0) setI(i - 1)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [grid, confirm, i, sim.id, sim.items.length])
   const it = sim.items[i] as TExamItem
   const blank = sim.answers.filter((a) => a < 0).length
   const marks = sim.marked.filter(Boolean).length
 
   return (
-    <Page title={`Questão ${i + 1} de ${sim.items.length}`} purpose={`${it.itemCode} · ${it.points === 1 ? '1,0 ponto' : `${fmtPts(it.points)} pontos`}`}>
-      <div className="sticky top-0 z-10 -mx-1 mb-3 flex items-center justify-between rounded-xl bg-paper/95 px-1 py-1 text-sm backdrop-blur">
-        <span className={`font-semibold tabular-nums ${left < 10 * 60_000 ? 'text-bad' : 'text-navy'}`} aria-label="Tempo restante">⏱ {fmtClock(left)}</span>
-        <span className="text-muted">{sim.items.length - blank} respondidas{marks ? ` · ${marks} marcadas` : ''}</span>
-        <button type="button" onClick={() => setGrid(true)} className="flex h-10 items-center gap-1 rounded-lg px-2 font-medium text-navy"><Grid3x3 size={18} aria-hidden /> Grade</button>
+    <section className="mx-auto flex w-full max-w-6xl flex-col px-5 pb-8 pt-1 md:px-8 lg:h-[calc(100dvh-4.5rem)] lg:pb-4">
+      <header className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+        <h1 className="text-[1.4rem] font-semibold tracking-tight text-ink lg:text-[1.25rem]">Questão {i + 1} de {sim.items.length}</h1>
+        <span className="text-sm text-muted">{it.itemCode} · {it.points === 1 ? '1,0 ponto' : `${fmtPts(it.points)} pontos`}{it.from === 'cartao' ? ' · de cartão' : ''}</span>
+        <span className="ml-auto flex items-center gap-3 text-sm">
+          <span className={`font-semibold tabular-nums ${left < 10 * 60_000 ? 'text-bad' : 'text-navy'}`} aria-label="Tempo restante">⏱ {fmtClock(left)}</span>
+          <span className="hidden text-muted sm:inline">{sim.items.length - blank} respondidas{marks ? ` · ${marks} marcadas` : ''}</span>
+          <button type="button" onClick={() => setGrid(true)} className="flex h-10 items-center gap-1 rounded-lg px-2 font-medium text-navy"><Grid3x3 size={18} aria-hidden /> Grade</button>
+        </span>
+      </header>
+      <div className="mb-3 rounded-2xl border border-line bg-card p-5 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:p-6 [&>div]:lg:min-h-0 [&>div]:lg:flex-1">
+        <QuestionView q={it} chosen={sim.answers[i] ?? -1} onChoose={(c) => void answer(sim.id, i, c)} split />
       </div>
-      <Card className="mb-3">
-        <QuestionView q={it} chosen={sim.answers[i] ?? -1} onChoose={(c) => void answer(sim.id, i, c)} />
-      </Card>
-      <button type="button" onClick={() => void toggleMark(sim.id, i)} aria-pressed={sim.marked[i]}
-        className={`mb-3 flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-sm font-semibold ${sim.marked[i] ? 'bg-amber/15 text-amber' : 'text-muted'}`}>
-        <Bookmark size={18} aria-hidden /> {sim.marked[i] ? 'Marcada para revisar' : 'Marcar para revisar'}
-      </button>
-      <div className="grid grid-cols-2 gap-2">
-        <button type="button" disabled={i === 0} onClick={() => setI(i - 1)} className={btnSecondary}><ChevronLeft size={18} aria-hidden /> Anterior</button>
-        {i < sim.items.length - 1
-          ? <button type="button" onClick={() => setI(i + 1)} className={btnPrimary}>Próxima <ChevronRight size={18} aria-hidden /></button>
-          : <button type="button" onClick={() => setConfirm(true)} className={btnPrimary}><Send size={18} aria-hidden /> Entregar</button>}
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" onClick={() => void toggleMark(sim.id, i)} aria-pressed={sim.marked[i]}
+          className={`flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-sm font-semibold ${sim.marked[i] ? 'bg-amber/15 text-amber' : 'text-muted'}`}>
+          <Bookmark size={18} aria-hidden /> {sim.marked[i] ? 'Marcada para revisar' : 'Marcar para revisar'}
+        </button>
+        <button type="button" onClick={() => setConfirm(true)} className="min-h-[44px] px-2 text-sm font-medium text-navy underline">Entregar prova</button>
+        <div className="grid w-full grid-cols-2 gap-2 sm:ml-auto sm:w-auto sm:min-w-[22rem]">
+          <button type="button" disabled={i === 0} onClick={() => setI(i - 1)} className={btnSecondary}><ChevronLeft size={18} aria-hidden /> Anterior</button>
+          {i < sim.items.length - 1
+            ? <button type="button" onClick={() => setI(i + 1)} className={btnPrimary}>Próxima <ChevronRight size={18} aria-hidden /></button>
+            : <button type="button" onClick={() => setConfirm(true)} className={btnPrimary}><Send size={18} aria-hidden /> Entregar</button>}
+        </div>
       </div>
-      <button type="button" onClick={() => setConfirm(true)} className="mt-4 w-full text-center text-sm font-medium text-navy underline">Entregar prova</button>
 
       {grid && (
         <Sheet title="Grade de respostas" onClose={() => setGrid(false)}>
@@ -80,7 +98,7 @@ function Run({ sim }: { sim: TSimulation }) {
           <button type="button" onClick={async () => { await discardSimulation(sim.id); navigate('/simulados') }} className="w-full text-center text-sm text-bad underline">Descartar este simulado</button>
         </Sheet>
       )}
-    </Page>
+    </section>
   )
 }
 

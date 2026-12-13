@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { assemble, cardQuestion, grade, quotas, type BankQ, type ExamCard, type TExamItem } from '../src/domain/exam'
+import { assemble, cardQuestion, grade, quotas, variants, type BankQ, type ExamCard, type TExamItem } from '../src/domain/exam'
 import { useTestDb } from '../src/data/db'
 import { saveCard, logsSince } from '../src/data/cards'
 import { answer, createSimulation, finish, getSimulation, saveQuestion, toggleMark } from '../src/data/exam'
@@ -7,13 +7,14 @@ import { errorBook } from '../src/data/errors'
 
 const card = (id: string, itemCode: string, front: string, back: string): ExamCard => ({ id, type: 'qa', front, back, itemCode, source: { locator: 'Livro, cap. 1' }, validation: 'validado' })
 const POOL: ExamCard[] = [
-  card('c1', 'IV-9', 'LESTA: prazo de recurso da decisão?', 'Cinco dias úteis.'),
-  card('c2', 'IV-9', 'LESTA: prazo de suspensão máximo?', 'Doze meses.'),
-  card('c3', 'IV-9', 'LESTA: reincidência em quanto tempo?', 'Dois anos.'),
-  card('c4', 'IV-9', 'LESTA: multa aplicada por quem?', 'Autoridade marítima.'),
-  card('c5', 'IV-8', 'Tribunal Marítimo: prazo de defesa?', 'Quinze dias.'),
-  card('c6', 'IV-8', 'Tribunal Marítimo: quantos juízes?', 'Sete juízes.'),
-  card('c7', 'I-1', 'Hélice de passo direito dando atrás: popa para?', 'Bombordo.'),
+  card('c1', 'IV-9', 'LESTA: em quantos dias úteis cabe recurso da decisão?', '5 dias'),
+  card('c2', 'IV-9', 'LESTA: qual o máximo da suspensão?', '12 meses'),
+  card('c3', 'IV-9', 'LESTA: após quantos anos do cancelamento cabe reabilitação?', '2 anos'),
+  card('c4', 'IV-9', 'Quem aplica a multa da LESTA?', 'Autoridade marítima.'),
+  card('c5', 'IV-8', 'Tribunal Marítimo: prazo da defesa escrita?', '15 dias'),
+  card('c6', 'IV-8', 'Tribunal Marítimo: prazo do agravo?', '5 dias'),
+  card('c7', 'I-1', 'Regra do cubo: dobrando a velocidade, quantas vezes a potência?', '8 vezes'),
+  card('c8', 'IV-8', 'Tribunal Marítimo: comparação × diferença.', '10 dias'),
 ]
 const bankQ = (id: string, itemCode: string, points = 1.3): BankQ => ({
   id, itemCode, kind: 'unica', stem: `Questão ${id}`, options: ['A', 'B', 'C', 'D', 'E'], answer: 2, explanation: 'porque C', points, source: { locator: 'Lei 9.537, art. 1º' }, validation: 'validado',
@@ -28,13 +29,17 @@ describe('simulado — domínio', () => {
     expect(q.get('VI')).toBe(2)
   })
 
-  it('questão de cartão: 5 opções distintas, correta presente, distratores da mesma matéria', () => {
-    const q = cardQuestion(POOL[0]!, POOL, seq())!
+  it('questão de cartão: só pergunta com resposta numérica; opções da mesma grandeza, em ordem crescente', () => {
+    const q = cardQuestion(POOL[4]!, POOL, seq())!
     expect(q.options).toHaveLength(5)
     expect(new Set(q.options).size).toBe(5)
-    expect(q.options[q.answer]).toBe('Cinco dias úteis.')
-    expect(q.options).not.toContain('Bombordo.') // outra matéria
-    expect(cardQuestion(card('x', 'I-1', 'Pergunta', 'Resposta longa demais '.repeat(10)), POOL)).toBeNull()
+    expect(q.options[q.answer]).toBe('15 dias')
+    expect(q.options.every((o) => / dias$/.test(o))).toBe(true)
+    const nums = q.options.map((o) => parseFloat(o))
+    expect([...nums].sort((a, b) => a - b)).toEqual(nums)
+    expect(cardQuestion(POOL[3]!, POOL)).toBeNull() // resposta em texto: não vira questão
+    expect(cardQuestion(POOL[7]!, POOL)).toBeNull() // frente não é pergunta
+    expect(variants(80, '%').every((v) => v <= 100)).toBe(true)
   })
 
   it('montagem: banco aprovado primeiro, completa com cartões; ordem por matéria', () => {

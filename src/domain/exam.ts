@@ -3,7 +3,6 @@
  * Formato de referência: provas PSCPP 2008/2011/2012 — objetiva, 5 opções, 0–70 pontos, eliminado abaixo de 35, 4 h.
  */
 import { disciplineOf } from './session'
-import { parseCloze } from './session'
 import { shuffle } from './legis'
 
 export const LETTERS = ['a', 'b', 'c', 'd', 'e'] as const
@@ -24,60 +23,68 @@ export type ExamCard = { id: string; type: string; front: string; back: string; 
 
 const clean = (s: string) => s.replace(/\s+/g, ' ').trim()
 
-/** Resposta curta do cartão (o que vira a opção correta), ou null se o cartão não serve para múltipla escolha. */
-export function cardAnswer(c: ExamCard): { stem: string; answer: string } | null {
-  if (c.type === 'cloze') {
-    const p = parseCloze(c.front)
-    const a = clean(p.answers.join(' / '))
-    return a && a.length <= 120 ? { stem: `Complete a lacuna: ${p.front}`, answer: a } : null
-  }
-  if (c.type !== 'qa' && c.type !== 'number') return null
-  const first = clean(c.back.split(/\n/)[0] ?? '')
-  if (!first || first.length > 140 || first.length < 1) return null
-  if (/^(sim|não|v|f|verdadeiro|falso)\.?$/i.test(first)) return null
-  return { stem: clean(c.front), answer: first }
+/**
+ * Só cartões com pergunta completa (termina em "?") e resposta numérica única ("15 dias", "2,5 L", "95%") viram questão:
+ * as opções erradas são números da MESMA grandeza — de outros cartões do item/matéria com a mesma unidade, ou variações
+ * do próprio valor — e ficam em ordem crescente, como na prova. Cartões de texto livre não viram questão (as opções
+ * ficariam desconexas); para eles existe o banco de questões inéditas.
+ */
+const NUM_RE = /^\s*(até |cerca de |pelo menos |no mínimo |no máximo |aprox\. )?(\d{1,3}(?:\.\d{3})*(?:,\d+)?|\d+(?:,\d+)?)\s*(%|°|[a-zA-Zçãéêíóú]+(?:\s[a-zA-Zçãéêíóú]+){0,2})?\.?\s*$/
+
+export function numericAnswer(back: string): { prefix: string; value: number; unit: string } | null {
+  const first = clean(back.split(/\n/)[0] ?? '')
+  if (first.length > 40) return null
+  const m = NUM_RE.exec(first)
+  if (!m) return null
+  const value = Number(m[2]!.replace(/\./g, '').replace(',', '.'))
+  if (!Number.isFinite(value) || value <= 0) return null
+  return { prefix: m[1] ?? '', value, unit: (m[3] ?? '').trim() }
 }
 
-/** Questão de opção única a partir de um cartão: 4 distratores de respostas de outros cartões (mesmo item, depois mesma matéria). */
+const fmtNum = (v: number) => (Number.isInteger(v) ? v.toLocaleString('pt-BR') : v.toLocaleString('pt-BR', { maximumFractionDigits: 2 }))
+const show = (prefix: string, v: number, unit: string) => `${prefix}${fmtNum(v)}${unit ? (unit === '%' || unit === '°' ? unit : ` ${unit}`) : ''}`
+
+export function cardAnswer(c: ExamCard): { stem: string; answer: string } | null {
+  if (c.type !== 'qa' && c.type !== 'number') return null
+  if (!clean(c.front).endsWith('?')) return null
+  const n = numericAnswer(c.back)
+  return n ? { stem: clean(c.front), answer: show(n.prefix, n.value, n.unit) } : null
+}
+
+/** Variações plausíveis de um valor (mesma ordem de grandeza, números "redondos"; percentuais até 100%). */
+export function variants(v: number, unit = ''): number[] {
+  const nice = (x: number) => {
+    const step = v >= 1000 ? 100 : v >= 100 ? 10 : v >= 20 ? 5 : v >= 1 ? (Number.isInteger(v) ? 1 : 0.5) : 0.05
+    return Math.round(Math.round(x / step) * step * 100) / 100
+  }
+  const steps = Number.isInteger(v) && v <= 12 ? [v - 2, v - 1, v + 1, v + 2, v + 3, v * 2] : [v * 0.5, v * 0.75, v * 1.25, v * 1.5, v * 2, v * 0.6]
+  const max = unit === '%' ? 100 : Infinity
+  return [...new Set(steps.map(nice))].filter((x) => x > 0 && x !== v && x <= max)
+}
+
 export function cardQuestion(c: ExamCard, pool: ExamCard[], rnd: () => number = Math.random): TExamItem | null {
   const me = cardAnswer(c)
-  if (!me) return null
-  const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '')
-  const mine = norm(me.answer)
-  const isNum = /^\s*[\d.,/%]+/.test(me.answer)
-  const fits = (x: ExamCard) => {
+  const n = numericAnswer(c.back)
+  if (!me || !n) return null
+  const sameUnit = (x: ExamCard) => {
     if (x.id === c.id) return null
-    const a = cardAnswer(x)
-    if (!a) return null
-    const n = norm(a.answer)
-    if (!n || n === mine || mine.includes(n) || n.includes(mine)) return null
-    if (/^\s*[\d.,/%]+/.test(a.answer) !== isNum) return null
-    const ratio = a.answer.length / me.answer.length
-    return ratio >= 0.35 && ratio <= 2.8 ? a.answer : null
+    const o = numericAnswer(x.back)
+    return o && o.unit.toLowerCase() === n.unit.toLowerCase() && o.value !== n.value && (n.unit !== '%' || o.value <= 100) ? o.value : null
   }
-  // distratores parecidos: mais palavras em comum com a pergunta e a resposta (mesmo item, depois mesma matéria)
-  const STOP = new Set('a o e de da do das dos em no na nos nas um uma para por com que se ao à as os é ou mais qual quais quando como onde quem sua seu the of and to in is'.split(' '))
-  const words = (t: string) => new Set(t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP.has(w)))
-  const qW = words(me.stem)
-  const aW = words(me.answer)
-  const overlap = (a: Set<string>, b: Set<string>) => { let n = 0; for (const w of a) if (b.has(w)) n++; return n }
-  const picked: string[] = []
-  const take = (list: ExamCard[]) => {
-    const scored = list.map((x) => ({ x, a: fits(x) })).filter((y): y is { x: ExamCard; a: string } => !!y.a)
-      .map((y) => ({ ...y, s: 2 * overlap(qW, words(y.x.front)) + overlap(aW, words(y.a)) + rnd() * 0.5 }))
-      .sort((p, q) => q.s - p.s)
-    for (const y of scored) {
-      if (picked.length >= 4) return
-      if (!picked.some((p) => norm(p) === norm(y.a))) picked.push(y.a)
-    }
-  }
-  take(pool.filter((x) => x.itemCode === c.itemCode))
-  take(pool.filter((x) => x.itemCode !== c.itemCode && disciplineOf(x.itemCode) === disciplineOf(c.itemCode)))
-  if (picked.length < 4) return null
-  const options = shuffle([me.answer, ...picked], rnd)
+  const values = new Set<number>()
+  const add = (list: number[]) => { for (const v of shuffle(list, rnd)) if (values.size < 4 && v !== n.value) values.add(v) }
+  // 1) números reais do conteúdo, mesma unidade, mesmo item e depois mesma matéria (no máximo 2, para não virar "decoreba de lista")
+  const real = (xs: ExamCard[]) => xs.map(sameUnit).filter((v): v is number => v !== null && v / n.value <= 6 && n.value / v <= 6)
+  add(real(pool.filter((x) => x.itemCode === c.itemCode)).slice(0, 2))
+  if (values.size < 2) add(real(pool.filter((x) => x.itemCode !== c.itemCode && disciplineOf(x.itemCode) === disciplineOf(c.itemCode))).slice(0, 2 - values.size))
+  // 2) variações do próprio valor
+  add(variants(n.value, n.unit))
+  if (values.size < 4) return null
+  const nums = [n.value, ...values].sort((a, b) => a - b)
+  const options = nums.map((v) => show(n.prefix, v, n.unit))
   return {
-    ref: c.id, from: 'cartao', itemCode: c.itemCode, kind: 'unica', stem: me.stem, options, answer: options.indexOf(me.answer),
-    explanation: c.explanation ?? (c.back.includes('\n') ? c.back : ''), points: 1, sourceLabel: c.source.locator,
+    ref: c.id, from: 'cartao', itemCode: c.itemCode, kind: 'unica', stem: me.stem, options, answer: nums.indexOf(n.value),
+    explanation: c.explanation ?? clean(c.back), points: 1, sourceLabel: c.source.locator,
   }
 }
 

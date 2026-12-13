@@ -30,6 +30,7 @@ export function ExamHomePage() {
   const open = data.sims.find((s) => !s.finishedAt)
   const done = data.sims.filter((s) => s.finishedAt)
   const chosen = disc ?? data.ready.map((r) => r.discipline)
+  const totalAvail = data.ready.reduce((a, r) => a + r.bank + r.fromCards, 0)
 
   return (
     <Page title="Simulados" purpose={`Prova no formato do PSCPP: 5 opções, nota de 0 a ${SCALE}, corte de eliminação em ${CUT} pontos.`}>
@@ -38,16 +39,21 @@ export function ExamHomePage() {
           <Play size={20} aria-hidden /> <span className="flex-1">Continuar simulado em andamento ({open.answers.filter((a) => a >= 0).length}/{open.items.length})</span><ChevronRight size={18} aria-hidden />
         </Link>
       )}
-      <button type="button" disabled={busy} onClick={() => start('completa')} className={`${btnPrimary} mb-2`}><FileCheck2 size={20} aria-hidden /> Prova completa ({FULL_COUNT} questões, {FULL_MINUTES / 60} h)</button>
+      <button type="button" disabled={busy} onClick={() => start('completa')} className={`${btnPrimary} mb-2`}><FileCheck2 size={20} aria-hidden /> Prova completa ({Math.min(FULL_COUNT, totalAvail)} questões{totalAvail < FULL_COUNT ? ` de ${FULL_COUNT}` : ''}, {FULL_MINUTES / 60} h)</button>
       <button type="button" onClick={() => setCustom(!custom)} className={`${btnSecondary} mb-4`}><SlidersHorizontal size={18} aria-hidden /> Personalizado</button>
       {custom && (
         <Card className="mb-4 space-y-3">
           <p className="text-sm font-medium">Matérias</p>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid gap-2">
             {data.ready.map((r) => {
               const on = chosen.includes(r.discipline)
+              const avail = r.bank + r.fromCards
               return <button key={r.discipline} type="button" aria-pressed={on} onClick={() => setDisc(on ? chosen.filter((d) => d !== r.discipline) : [...chosen, r.discipline])}
-                className={`min-h-[40px] rounded-lg px-3 text-sm font-medium ${on ? 'bg-navy text-paper' : 'border border-line bg-card'}`}>{r.discipline}</button>
+                className={`flex min-h-[48px] items-center gap-3 rounded-xl px-3 py-2 text-left text-sm ${on ? 'bg-navy text-paper' : 'border border-line bg-card'}`}>
+                <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded border text-xs ${on ? 'border-paper' : 'border-line'}`} aria-hidden>{on ? '✓' : ''}</span>
+                <span className="flex-1"><b>{r.discipline}</b> – {r.name}</span>
+                <span className={`shrink-0 text-xs ${on ? 'text-paper/80' : 'text-muted'}`}>{avail} {avail === 1 ? 'questão' : 'questões'}</span>
+              </button>
             })}
           </div>
           <label className="block text-sm font-medium">Questões
@@ -69,12 +75,12 @@ export function ExamHomePage() {
             <li key={r.discipline} className="px-4 py-3">
               <div className="flex items-baseline justify-between gap-2"><span className="text-sm"><b>{r.discipline}</b> {r.name}</span><span className="shrink-0 text-sm font-semibold text-navy">{Math.round(r.pct * 100)}%</span></div>
               <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-line"><div className="h-full bg-ok" style={{ width: `${r.pct * 100}%` }} /></div>
-              <p className="mt-1 text-xs text-muted">{r.ready} de {r.items} itens em consolidação ou dominados · {r.bank} questões aprovadas no banco</p>
+              <p className="mt-1 text-xs text-muted">{r.ready} de {r.items} itens em consolidação ou dominados · {r.bank} questões aprovadas no banco + {r.fromCards} de cartões numéricos</p>
             </li>
           ))}
         </ul>
       </Card>
-      <p className="mb-4 text-xs text-muted">Dá para fazer quando quiser. Faltando questões aprovadas no banco, o simulado completa com questões geradas dos seus cartões.</p>
+      <p className="mb-4 text-xs text-muted">Dá para fazer quando quiser. Além do banco, entram só cartões cuja resposta é um número (prazo, medida, percentual), com opções da mesma grandeza. Se faltarem questões numa matéria, o simulado sai menor — aprove questões em Estudar → Questões para completar.</p>
 
       {done.length > 0 && (
         <>

@@ -3,7 +3,7 @@ import { ReviewLog, Question, Simulation } from '../schemas/entities'
 import { listCards } from './cards'
 import { listBibItems } from './library'
 import { masteryAll } from './mastery'
-import { assemble, grade, FULL_COUNT, FULL_MINUTES, type BankQ, type ExamCard, type TExamItem } from '../domain/exam'
+import { assemble, cardAnswer, grade, FULL_COUNT, FULL_MINUTES, type BankQ, type ExamCard, type TExamItem } from '../domain/exam'
 import { disciplineOf } from '../domain/session'
 import type { z } from 'zod'
 
@@ -35,20 +35,21 @@ export async function disciplineWeights(): Promise<Map<string, number>> {
   return w
 }
 
-export type Readiness = { discipline: string; name: string; items: number; ready: number; pct: number; bank: number }
+export type Readiness = { discipline: string; name: string; items: number; ready: number; pct: number; bank: number; fromCards: number }
 /** Prontidão por matéria: % dos itens em "Em consolidação" ou "Dominado"; questões aprovadas no banco. */
 export async function readiness(): Promise<Readiness[]> {
-  const [m, ds, qs] = await Promise.all([masteryAll(), db.disciplines.toArray(), listQuestions()])
+  const [m, ds, qs, cards] = await Promise.all([masteryAll(), db.disciplines.toArray(), listQuestions(), listCards()])
   const names = new Map(ds.filter((d) => !d.deletedAt).map((d) => [d.code as string, d.name as string]))
   const by = new Map<string, Readiness>()
   for (const it of m.list) {
     const d = disciplineOf(it.itemCode)
-    const r = by.get(d) ?? { discipline: d, name: names.get(d) ?? d, items: 0, ready: 0, pct: 0, bank: 0 }
+    const r = by.get(d) ?? { discipline: d, name: names.get(d) ?? d, items: 0, ready: 0, pct: 0, bank: 0, fromCards: 0 }
     r.items++
     if (it.level === 'consolidacao' || it.level === 'dominado') r.ready++
     by.set(d, r)
   }
   for (const q of qs) if (q.validation === 'validado') { const r = by.get(disciplineOf(q.itemCode)); if (r) r.bank++ }
+  for (const c of cards) if (c.validation === 'validado' && !c.suspended && cardAnswer(c as unknown as ExamCard)) { const r = by.get(disciplineOf(c.itemCode)); if (r) r.fromCards++ }
   return [...by.values()].map((r) => ({ ...r, pct: r.items ? r.ready / r.items : 0 })).sort((a, b) => a.discipline.localeCompare(b.discipline, 'pt', { numeric: true }))
 }
 
@@ -71,11 +72,13 @@ export async function createSimulation(cfg: { mode: 'completa' | 'personalizado'
   const minutes = cfg.mode === 'completa' ? FULL_MINUTES : cfg.minutes
   const disciplines = cfg.mode === 'completa' ? [...weights.keys()] : cfg.disciplines
   const items = assemble({ bank: bank as unknown as BankQ[], cards: cards as unknown as ExamCard[], weights, disciplines, count })
-  if (!items.length) throw new Error('Não há questões suficientes para montar o simulado.')
+  if (!items.length) throw new Error('Ainda não há questões para estas matérias. Aprove questões em Estudar → Questões.')
+  // prova menor que o pedido: o tempo acompanha a proporção (≈ 4 min por questão na prova completa)
+  const realMinutes = items.length < count ? Math.max(5, Math.round((minutes * items.length) / count)) : minutes
   const now = new Date()
   return putSim({
-    id: uid('sim'), createdAt: now.toISOString(), updatedAt: now.toISOString(), config: { mode: cfg.mode, disciplines, count, minutes },
-    items, answers: items.map(() => -1), marked: items.map(() => false), startedAt: now.toISOString(), deadline: new Date(now.getTime() + minutes * 60_000).toISOString(),
+    id: uid('sim'), createdAt: now.toISOString(), updatedAt: now.toISOString(), config: { mode: cfg.mode, disciplines, count: items.length, minutes: realMinutes },
+    items, answers: items.map(() => -1), marked: items.map(() => false), startedAt: now.toISOString(), deadline: new Date(now.getTime() + realMinutes * 60_000).toISOString(),
   })
 }
 
