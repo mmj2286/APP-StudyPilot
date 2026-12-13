@@ -29,7 +29,9 @@ for (const q of input) {
     tags: q.tags ?? [], createdAt: (old?.createdAt as string) ?? now, updatedAt: now, importedAt: now }
   const parsed = Question.safeParse(row)
   if (!parsed.success) { errors.push(`${q.itemCode} "${q.stem.slice(0, 50)}…": ${parsed.error.issues[0]?.message}`); continue }
-  if (old && (old.validation !== 'rascunho' || (old.importedAt && String(old.updatedAt) > String(old.importedAt)))) { kept++; continue }
+  // atualizável: rascunho, ou (com --conferidas) questão aprovada pelo próprio Claude; nunca se o usuário editou, aprovou por conta própria ou rejeitou
+  const mine = checked && old?.validation === 'validado' && Array.isArray(old?.tags) && (old!.tags as string[]).includes('conferida-claude')
+  if (old && ((old.validation !== 'rascunho' && !mine) || (old.importedAt && String(old.updatedAt) > String(old.importedAt)))) { kept++; continue }
   rows.set(id, { ...parsed.data, importedAt: now } as Row)
   if (old) updated++
   else added++

@@ -3,7 +3,7 @@ import { ReviewLog, Question, Simulation } from '../schemas/entities'
 import { listCards } from './cards'
 import { listBibItems } from './library'
 import { masteryAll } from './mastery'
-import { assemble, grade, FULL_COUNT, FULL_MINUTES, type BankQ, type ExamCard, type TExamItem } from '../domain/exam'
+import { assemble, examHistory, grade, FULL_COUNT, FULL_MINUTES, type BankQ, type ExamCard, type TExamItem } from '../domain/exam'
 import { disciplineOf } from '../domain/session'
 import type { z } from 'zod'
 
@@ -66,11 +66,11 @@ async function putSim(s: TSimulation) {
 }
 
 export async function createSimulation(cfg: { mode: 'completa' | 'personalizado'; disciplines: string[]; count: number; minutes: number }): Promise<TSimulation> {
-  const [bank, cards, weights] = await Promise.all([listQuestions(), listCards(), disciplineWeights()])
+  const [bank, cards, weights, sims] = await Promise.all([listQuestions(), listCards(), disciplineWeights(), listSimulations()])
   const count = cfg.mode === 'completa' ? FULL_COUNT : cfg.count
   const minutes = cfg.mode === 'completa' ? FULL_MINUTES : cfg.minutes
   const disciplines = cfg.mode === 'completa' ? [...weights.keys()] : cfg.disciplines
-  const items = assemble({ bank: bank as unknown as BankQ[], cards: cards as unknown as ExamCard[], weights, disciplines, count })
+  const items = assemble({ bank: bank as unknown as BankQ[], cards: cards as unknown as ExamCard[], weights, disciplines, count, history: examHistory(sims) })
   if (!items.length) throw new Error('Ainda não há questões para estas matérias. Aprove questões em Estudar → Questões.')
   // prova menor que o pedido: o tempo acompanha a proporção (≈ 4 min por questão na prova completa)
   const realMinutes = items.length < count ? Math.max(5, Math.round((minutes * items.length) / count)) : minutes

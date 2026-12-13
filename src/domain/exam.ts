@@ -109,10 +109,37 @@ export function quotas(weights: Map<string, number>, n: number): Map<string, num
  * Monta o simulado só com questões aprovadas do banco, por matéria (cards: mantido na assinatura, não usado).
  * itemsPerDiscipline = peso de cada matéria (itens do edital). Ordem final por matéria, como na prova.
  */
+export type History = Map<string, { n: number; last: string }>
+
+/** Embaralha as alternativas mantendo o gabarito (usado quando a questão já apareceu em simulado anterior). */
+export function shuffleOptions(it: TExamItem, rnd: () => number = Math.random): TExamItem {
+  const idx = shuffle([0, 1, 2, 3, 4], rnd)
+  return { ...it, options: idx.map((i) => it.options[i]!), answer: idx.indexOf(it.answer) }
+}
+
+/** Histórico de uso das questões nos simulados anteriores: quantas vezes e quando por último. */
+export function examHistory(sims: { items: { ref: string }[]; startedAt: string; deletedAt?: string }[]): History {
+  const h: History = new Map()
+  for (const s of sims) {
+    if (s.deletedAt) continue
+    for (const it of s.items) {
+      const cur = h.get(it.ref)
+      h.set(it.ref, { n: (cur?.n ?? 0) + 1, last: cur && cur.last > s.startedAt ? cur.last : s.startedAt })
+    }
+  }
+  return h
+}
+
+/**
+ * Monta o simulado só com questões aprovadas do banco, por matéria (cards: mantido na assinatura, não usado).
+ * Sem repetição enquanto houver questão inédita na matéria (TD-32): primeiro as nunca usadas, depois as usadas
+ * há mais tempo e menos vezes; questão repetida entra com as alternativas reordenadas.
+ */
 export function assemble(o: {
-  bank: BankQ[]; cards: ExamCard[]; weights: Map<string, number>; disciplines: string[]; count: number; rnd?: () => number
+  bank: BankQ[]; cards: ExamCard[]; weights: Map<string, number>; disciplines: string[]; count: number; rnd?: () => number; history?: History
 }): TExamItem[] {
   const rnd = o.rnd ?? Math.random
+  const hist = o.history ?? new Map()
   const w = new Map([...o.weights].filter(([d]) => o.disciplines.includes(d)))
   const q = quotas(w, o.count)
   const bank = o.bank.filter((b) => b.validation === 'validado' && !b.deletedAt)
@@ -120,8 +147,10 @@ export function assemble(o: {
   const order = [...q.keys()].sort((a, b) => a.localeCompare(b, 'pt', { numeric: true }))
   for (const d of order) {
     const want = q.get(d) ?? 0
-    const mine: TExamItem[] = shuffle(bank.filter((b) => disciplineOf(b.itemCode) === d), rnd).slice(0, want).map(bankItem)
-    // 0.13.2: só questões do banco (pedido do usuário — questões de cartão são diretas demais; cartões ficam para memorizar)
+    const pool = shuffle(bank.filter((b) => disciplineOf(b.itemCode) === d), rnd)
+    const use = (b: BankQ) => hist.get(`q:${b.id}`)
+    pool.sort((a, b) => (use(a)?.n ?? 0) - (use(b)?.n ?? 0) || (use(a)?.last ?? '').localeCompare(use(b)?.last ?? ''))
+    const mine: TExamItem[] = pool.slice(0, want).map((b) => (use(b) ? shuffleOptions(bankItem(b), rnd) : bankItem(b)))
     out.push(...mine.sort((a, b) => a.itemCode.localeCompare(b.itemCode, 'pt', { numeric: true })))
   }
   return out

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { assemble, cardQuestion, grade, quotas, variants, type BankQ, type ExamCard, type TExamItem } from '../src/domain/exam'
+import { assemble, cardQuestion, examHistory, grade, quotas, shuffleOptions, variants, type BankQ, type ExamCard, type TExamItem } from '../src/domain/exam'
 import { useTestDb } from '../src/data/db'
 import { saveCard, logsSince } from '../src/data/cards'
 import { answer, createSimulation, finish, getSimulation, saveQuestion, toggleMark } from '../src/data/exam'
@@ -46,6 +46,20 @@ describe('simulado — domínio', () => {
     const items = assemble({ bank: [bankQ('q1', 'IV-9'), bankQ('q3', 'I-1'), { ...bankQ('q2', 'IV-8'), validation: 'rascunho' }], cards: POOL, weights: new Map([['IV', 1], ['I', 1]]), disciplines: ['IV', 'I'], count: 4, rnd: seq() })
     expect(items.map((i) => i.ref)).toEqual(['q:q3', 'q:q1'])
     expect(items.every((i) => i.from === 'banco')).toBe(true)
+  })
+
+  it('não repete enquanto houver inédita; repetida vem com alternativas reordenadas e gabarito mantido', () => {
+    const bank = ['a', 'b', 'c', 'd'].map((id) => ({ ...bankQ(id, 'IV-9'), options: ['A', 'B', 'C', 'D', 'E'], answer: 2 }))
+    const hist = examHistory([{ startedAt: '2027-01-01', items: [{ ref: 'q:a' }, { ref: 'q:b' }] }, { startedAt: '2027-01-08', items: [{ ref: 'q:c' }] }])
+    expect(hist.get('q:a')).toEqual({ n: 1, last: '2027-01-01' })
+    const items = assemble({ bank, cards: [], weights: new Map([['IV', 1]]), disciplines: ['IV'], count: 3, history: hist, rnd: seq() })
+    const refs = items.map((i) => i.ref)
+    expect(refs).toContain('q:d') // a inédita entra
+    expect(refs).not.toContain('q:c') // a usada mais recentemente fica de fora
+    for (const it of items) expect(it.options[it.answer]).toBe('C')
+    const sh = shuffleOptions({ ref: 'x', from: 'banco', itemCode: 'IV-9', kind: 'unica', stem: '', options: ['A', 'B', 'C', 'D', 'E'], answer: 2, explanation: '', points: 1, sourceLabel: '' }, () => 0)
+    expect(sh.options).not.toEqual(['A', 'B', 'C', 'D', 'E'])
+    expect(sh.options[sh.answer]).toBe('C')
   })
 
   it('correção: pontos, escala 0–70, corte de 35, por matéria e item', () => {
