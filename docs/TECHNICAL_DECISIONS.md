@@ -284,3 +284,9 @@ Em vez de uma tabela ErrorRecord que duplicaria os ReviewLogs (e poderia divergi
 - Conferência no PDF da NORMAM-311 e da LESTA: média quadrimestral = (fainas em A-2 + fainas em A-1) / (6 × práticos habilitados), tolerância de 40% (item 2.27.2) — confirmada; fixação de preço pela AM por até 12 meses, prorrogável por igual período — confirmada, mas o fundamento é o art. 15-A, § 3º da LESTA (não o art. 14); questão corrigida.
 
 > **TD-32, nota (13/12/2026):** o id da questão é `sha1(itemCode|stem)`. Duas questões de afirmativas com a mesma introdução colidiam e a segunda sobrescrevia a primeira. Agora o publicador recusa a gravação quando o enunciado já existe com afirmativas diferentes. A exceção é a flag `--afirmativas-editadas`. As duas questões afetadas foram restauradas.
+
+## TD-33 — Posição de leitura do resumo (14/12/2026)
+- **Contexto:** o usuário não conseguia retomar a leitura no dia seguinte. O botão "Continuar" só levava à primeira seção não marcada como lida, e ele nem sempre marca as seções.
+- **Decisão:** guardar `{seção no topo, fração rolada}` no `localStorage` (`studypilot:leitura:<id>`), com gravação após 400 ms parado e ao ocultar a aba. A restauração acontece ao abrir, salvo quando há `?s=` ou `?q=`, e é repetida aos 350 ms e aos 1,2 s, para compensar imagens que mudam a altura. A gravação só começa 1,5 s depois de abrir, para não sobrescrever a posição antiga.
+- **Por que local e não sincronizado:** resumos são lidos no PC (decisão do usuário, 13/12). Isso evita uma tabela nova, que pediria uma nova versão do esquema, e gravações a cada rolagem na sincronização. Se a leitura passar a ser feita em mais de um aparelho, migrar para uma tabela sincronizada.
+- **Teste:** F-15.

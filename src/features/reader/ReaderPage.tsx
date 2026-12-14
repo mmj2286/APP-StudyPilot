@@ -14,6 +14,7 @@ import { listCards, type TCard } from '../../data/cards'
 import { Layers } from 'lucide-react'
 import type { TBib } from '../../data/library'
 import { useNames } from '../../data/names'
+import { currentPos, loadPos, savePos, scrollToPos, type ReadingPos } from '../../lib/readingPos'
 
 export function ReaderPage() {
   const names = useNames()
@@ -49,14 +50,49 @@ export function ReaderPage() {
     return m
   }, [notes])
 
-  // pular para a seção pedida (busca global) uma vez
+  // abrir: seção pedida (busca global) ou o ponto onde a leitura parou, uma vez
   const jumped = useRef(false)
+  const [resumed, setResumed] = useState<ReadingPos | null>(null)
+  const [saved, setSaved] = useState<ReadingPos | null>(() => loadPos(id))
   useEffect(() => {
-    const s = params.get('s')
-    if (!summary || jumped.current || !s) return
+    if (!summary || jumped.current) return
     jumped.current = true
-    requestAnimationFrame(() => document.getElementById(`sec-${s}`)?.scrollIntoView({ block: 'start' }))
+    const s = params.get('s')
+    if (s) { requestAnimationFrame(() => document.getElementById(`sec-${s}`)?.scrollIntoView({ block: 'start' })); return }
+    if (params.get('q')) return
+    const pos = loadPos(summary.id)
+    if (!pos || !summary.sections.some((x) => x.id === pos.s) || (pos.s === summary.sections[0]?.id && pos.r < 0.02)) return
+    // repete após imagens e destaques ajustarem a altura das seções
+    const go = () => scrollToPos(pos)
+    requestAnimationFrame(go)
+    const t1 = setTimeout(go, 350)
+    const t2 = setTimeout(go, 1200)
+    setResumed(pos)
+    return () => { clearTimeout(t1); clearTimeout(t2) }
   }, [summary, params])
+
+  // guardar a posição enquanto lê (neste aparelho)
+  useEffect(() => {
+    if (!summary) return
+    let t: ReturnType<typeof setTimeout> | undefined
+    const save = () => {
+      const els = [...(container.current?.querySelectorAll<HTMLElement>('section[id^="sec-"]') ?? [])]
+      const p = currentPos(els)
+      const pos = p ? { ...p, at: new Date().toISOString() } : null
+      savePos(summary.id, pos)
+      setSaved(pos)
+    }
+    const onScroll = () => { clearTimeout(t); t = setTimeout(save, 400) }
+    const onHide = () => { if (document.visibilityState === 'hidden') save() }
+    // só começa a gravar depois da restauração, para não apagar a posição antiga
+    const start = setTimeout(() => { window.addEventListener('scroll', onScroll, { passive: true }); document.addEventListener('visibilitychange', onHide) }, 1500)
+    return () => { clearTimeout(start); clearTimeout(t); window.removeEventListener('scroll', onScroll); document.removeEventListener('visibilitychange', onHide) }
+  }, [summary?.id])
+  useEffect(() => {
+    if (!resumed) return
+    const t = setTimeout(() => setResumed(null), 8000)
+    return () => clearTimeout(t)
+  }, [resumed])
 
   // seleção de texto → botão "Destacar"
   useEffect(() => {
@@ -119,10 +155,10 @@ export function ReaderPage() {
       title={summary.title}
       purpose="Leia uma seção, feche os olhos e tente lembrar o essencial; depois confira e marque como lida."
       action={
-        firstUnread ? (
-          <button type="button" onClick={() => document.getElementById(`sec-${firstUnread.id}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' })}
+        saved || firstUnread ? (
+          <button type="button" onClick={() => { if (!(saved && scrollToPos(saved)) && firstUnread) document.getElementById(`sec-${firstUnread.id}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }) }}
             className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-navy px-3.5 text-sm font-semibold text-paper">
-            <BookOpen size={18} aria-hidden /> {done ? 'Continuar' : 'Começar'}
+            <BookOpen size={18} aria-hidden /> {done || saved ? 'Continuar' : 'Começar'}
           </button>
         ) : undefined
       }
@@ -171,6 +207,16 @@ export function ReaderPage() {
           </div>
         ))}
       </div>
+
+      {resumed && (
+        <div role="status" className="fixed inset-x-0 top-[calc(env(safe-area-inset-top)+64px)] z-40 flex justify-center px-5">
+          <div className="flex max-w-xl items-center gap-2 rounded-full bg-navy py-1.5 pl-4 pr-1.5 text-sm text-paper shadow-lg">
+            <span className="min-w-0 truncate">Continuando onde você parou: <b>{summary.sections.find((x) => x.id === resumed.s)?.title}</b></span>
+            <button type="button" onClick={() => { window.scrollTo({ top: 0 }); setResumed(null) }} className="min-h-[36px] shrink-0 rounded-full bg-paper/15 px-3 font-semibold">Ir ao início</button>
+            <button type="button" aria-label="Fechar aviso" onClick={() => setResumed(null)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"><X size={16} /></button>
+          </div>
+        </div>
+      )}
 
       {sel && (
         <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+72px)] z-40 flex justify-center px-5 md:bottom-6">

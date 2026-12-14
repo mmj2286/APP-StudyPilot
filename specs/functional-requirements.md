@@ -33,6 +33,8 @@
 - Destacar trecho → **criar cartão** (frente/verso pré-preenchidos, fonte automática).
 - Notas pessoais; nunca sobrescreve o texto derivado (edições do usuário ficam em camada própria).
 
+- **Continuar de onde parou (0.14.0):** o leitor guarda, neste aparelho, a seção que está no topo da tela e quanto dela já foi lida. Ao reabrir o resumo, volta exatamente a esse ponto e mostra o aviso "Continuando onde você parou", com o botão "Ir ao início". O botão "Continuar" leva ao ponto salvo; sem ponto salvo, leva à primeira seção não lida.
+
 ## RF-05 Flashcards [MVP: P&R, cloze, V/F, números · V2: associação, sequência, imagem com oclusão]
 - Campos: frente, verso, tipo, item/assunto, **fonte**, dica mnemônica (exibida após erro), tags, origem (usuário/gerado/importado), validação (rascunho/validado/rejeitado).
 - Fila de **validação de rascunhos** (aprovar, editar, rejeitar) com atalhos de um toque.

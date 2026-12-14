@@ -189,3 +189,22 @@ test('F-14 simulado: aprovar questão, fazer prova, entregar e revisar', async (
   await page.goto('#/simulados')
   await expect(page.getByText('Histórico')).toBeVisible()
 })
+
+test('F-15 resumo reabre onde a leitura parou', async ({ page }) => {
+  await restore(page)
+  // seções altas para haver rolagem
+  await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+    const st = document.createElement('style'); st.textContent = '.summary{min-height:1400px}'; document.head.appendChild(st)
+  }))
+  await page.goto('#/resumo/sum-ficticio')
+  await page.reload()
+  await expect(page.locator('[data-section="s02"]')).toContainText('Outra informação')
+  await page.waitForTimeout(1700)
+  await page.evaluate(() => { const el = document.getElementById('sec-s02')!; window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - 128 + 300 }) })
+  await page.waitForTimeout(800)
+  await page.reload()
+  await expect(page.getByRole('status')).toContainText('Continuando onde você parou: SEÇÃO B')
+  await expect.poll(async () => page.evaluate(() => Math.round(document.getElementById('sec-s02')!.getBoundingClientRect().top))).toBeLessThan(0)
+  await page.getByRole('button', { name: 'Ir ao início' }).click()
+  await expect.poll(async () => page.evaluate(() => window.scrollY)).toBe(0)
+})
