@@ -297,3 +297,9 @@ Em vez de uma tabela ErrorRecord que duplicaria os ReviewLogs (e poderia divergi
 > - **Ajuste junto:** "Ir ao início" cancela as reposições programadas da restauração.
 > - **Compatibilidade:** um aparelho ainda na 0.14.0 recusaria o registro `posicao` na validação da sincronização (TD-18) e não alteraria nada; o PWA se atualiza sozinho ao abrir (`autoUpdate`).
 > - **Testes:** `tests/readingpos.test.ts` e F-15 (posição recuperada só pela sincronização, sem a cópia local).
+
+## TD-34 — Navegação fixa no computador (0.14.2, 14/12/2026)
+- **Pedido do usuário:** no PC, a barra lateral e o botão Ajustes devem ficar visíveis durante a leitura; só o texto rola.
+- **Decisão:** a partir de 768 px, a barra lateral fica `sticky` com altura da tela e rolagem própria, e a barra de Ajustes fica `sticky` no topo, com 60 px de altura (`--settings-h`) e abaixo da barra da sessão guiada. As barras fixas internas (`.sticky-under-bar`) passam a usar `top: calc(var(--guided-h) + var(--settings-h))`.
+- **Ajustes junto:** a posição de leitura (TD-33) mede o topo útil pela base da barra de progresso do resumo (`topOffset()`), e não mais por um valor fixo. As seções ganharam `md:scroll-mt-44`.
+- **No celular:** nada muda; a barra inferior já era fixa.

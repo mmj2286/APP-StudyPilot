@@ -9,7 +9,8 @@ export function Layout() {
   return (
     <div className="flex min-h-full flex-col md:flex-row">
       {/* Desktop: navegação lateral */}
-      <aside className="hidden w-60 shrink-0 border-r border-line bg-card px-4 py-6 md:flex md:flex-col">
+      {/* no computador fica fixa; só o conteúdo rola */}
+      <aside className="hidden w-60 shrink-0 border-r border-line bg-card px-4 py-6 md:sticky md:top-0 md:flex md:h-dvh md:flex-col md:self-start md:overflow-y-auto">
         <div className="mb-8 px-3">
           <p className="text-lg font-semibold tracking-tight text-navy">StudyPilot</p>
           <p className="text-xs text-muted">PSCPP 2027 · ZP-19</p>
@@ -24,10 +25,10 @@ export function Layout() {
         </nav>
       </aside>
 
-      <main className="safe-top flex-1 pb-24 md:pb-0">
+      <main className="safe-top min-w-0 flex-1 pb-24 md:pb-0">
         <GuidedBar />
-        {/* Ajustes no canto superior direito (celular e computador) */}
-        <div className="flex justify-end px-5 pt-3 md:px-8 md:pt-4">
+        {/* Ajustes no canto superior direito (celular e computador); no computador fica fixo no topo */}
+        <div className="settings-bar flex justify-end px-5 pt-3 md:sticky md:z-30 md:h-[var(--settings-h)] md:bg-paper/95 md:px-8 md:pt-2 md:backdrop-blur">
           <NavLink to="/ajustes" aria-label="Ajustes e backup" title="Ajustes e backup"
             className={({ isActive }) => `flex min-h-[44px] items-center gap-2 rounded-full p-2 text-muted active:bg-line md:px-3 md:hover:bg-card ${isActive ? 'text-navy md:bg-navy-soft' : ''}`}>
             <Settings size={22} strokeWidth={1.8} aria-hidden />

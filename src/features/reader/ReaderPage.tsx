@@ -269,7 +269,7 @@ export function ReaderPage() {
         const title = summary.sections.find((x) => x.id === p.s)?.title
         const close = () => { setElsewhere(null); setResumed(null) }
         return (
-          <div role="status" className="fixed inset-x-0 top-[calc(env(safe-area-inset-top)+64px)] z-40 flex justify-center px-5">
+          <div role="status" className="fixed inset-x-0 top-[calc(env(safe-area-inset-top)+64px)] z-40 md:top-[calc(var(--guided-h)+var(--settings-h)+64px)] flex justify-center px-5">
             <div className="flex max-w-xl items-center gap-2 rounded-full bg-navy py-1.5 pl-4 pr-1.5 text-sm text-paper shadow-lg">
               <span className="min-w-0 truncate">
                 {elsewhere ? 'No outro aparelho você parou em: ' : resumed!.other ? 'Continuando de onde parou no outro aparelho: ' : 'Continuando onde você parou: '}<b>{title}</b>
@@ -373,7 +373,7 @@ const SectionView = memo(function SectionView({ summaryId, section, assets, note
   }, [safe, assets, hlKey, term])
 
   return (
-    <section id={`sec-${section.id}`} className="mb-5 scroll-mt-28 border-b border-line pb-4">
+    <section id={`sec-${section.id}`} className="mb-5 scroll-mt-28 border-b md:scroll-mt-44 border-line pb-4">
       <h2 className={`mb-2 font-semibold leading-snug text-navy ${section.level > 1 ? 'text-[1.02rem]' : 'text-[1.12rem]'}`}>{section.title}</h2>
       <div ref={body} data-section={section.id} className="summary" />
       {userNotes.map((n) => (

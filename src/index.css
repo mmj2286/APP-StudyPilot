@@ -31,8 +31,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   input, select, textarea { font-size: 16px !important; }
 }
 button, a, [role="button"], input, select, textarea, label { touch-action: manipulation; }
-:root { --guided-h: 0px; }
-.sticky-under-bar { top: var(--guided-h); }
+:root { --guided-h: 0px; --settings-h: 0px; }
+/* computador: a barra de Ajustes fica fixa no topo (60 px), abaixo da barra da sessão guiada */
+@media (min-width: 768px) { :root { --settings-h: 60px; } .settings-bar { top: var(--guided-h); } }
+.sticky-under-bar { top: calc(var(--guided-h) + var(--settings-h)); }
 .safe-top { padding-top: env(safe-area-inset-top); }
 .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
 

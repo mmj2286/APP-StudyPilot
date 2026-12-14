@@ -5,8 +5,12 @@
 export type ReadingPos = { s: string; r: number; at: string }
 
 const key = (summaryId: string) => `studypilot:leitura:${summaryId}`
-/** Altura ocupada no topo pela barra do app e pela barra de progresso do resumo. */
+/** Altura ocupada no topo pelas barras fixas (sessão guiada, Ajustes no computador e progresso do resumo). */
 export const TOP_OFFSET = 128
+export function topOffset(): number {
+  const bar = typeof document !== 'undefined' ? document.querySelector('.sticky-under-bar') : null
+  return bar ? Math.round(bar.getBoundingClientRect().bottom) + 12 : TOP_OFFSET
+}
 
 export function loadPos(summaryId: string): ReadingPos | null {
   try {
@@ -24,7 +28,7 @@ export function savePos(summaryId: string, pos: ReadingPos | null) {
 }
 
 /** Seção no topo da tela e fração (0–1) já rolada dela. */
-export function currentPos(sections: HTMLElement[], top = TOP_OFFSET): { s: string; r: number } | null {
+export function currentPos(sections: HTMLElement[], top = topOffset()): { s: string; r: number } | null {
   let pick: HTMLElement | null = null
   for (const el of sections) {
     if (el.getBoundingClientRect().top <= top + 4) pick = el
@@ -37,7 +41,7 @@ export function currentPos(sections: HTMLElement[], top = TOP_OFFSET): { s: stri
 }
 
 /** Rola a janela até a posição guardada; devolve false se a seção não existe mais. */
-export function scrollToPos(pos: { s: string; r: number }, top = TOP_OFFSET): boolean {
+export function scrollToPos(pos: { s: string; r: number }, top = topOffset()): boolean {
   const el = document.getElementById(`sec-${pos.s}`)
   if (!el) return false
   const rect = el.getBoundingClientRect()
