@@ -4,7 +4,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { BookOpen, Check, ChevronDown, ChevronUp, FileText, Highlighter, ListTree, NotebookPen, Search, Trash2, X } from 'lucide-react'
 import { Page } from '../../ui/Page'
 import { Sheet, btnPrimary, btnSecondary, field } from '../../ui/Sheet'
-import { addHighlight, addNote, getAssets, getSummary, notesFor, removeNote, setSectionRead, type TAsset, type TNote } from '../../data/summaries'
+import { addHighlight, addNote, getAssets, getSummary, notesFor, removeNote, saveReadingPos, setSectionRead, type TAsset, type TNote } from '../../data/summaries'
+import { syncNow } from '../../sync/controller'
 import { db } from '../../data/db'
 import { sanitizeSummary } from '../../lib/sanitize'
 import { markText } from '../../lib/marks'
@@ -22,7 +23,8 @@ export function ReaderPage() {
   const [params] = useSearchParams()
   const summary = useLiveQuery(async () => (await getSummary(id)) ?? null, [id])
   const assets = useLiveQuery(() => (summary ? getAssets(summary.assetIds) : Promise.resolve(new Map<string, TAsset>())), [summary?.id, summary?.updatedAt])
-  const notes = useLiveQuery(() => notesFor(id), [id]) ?? []
+  const notesLoaded = useLiveQuery(() => notesFor(id), [id])
+  const notes = useMemo(() => notesLoaded ?? [], [notesLoaded])
   const items = useLiveQuery(async () => (summary ? ((await db.bibItems.where('itemCode').anyOf(summary.itemCodes.length ? summary.itemCodes : [summary.itemCode]).toArray()) as TBib[]) : []), [summary?.id])
   const [toc, setToc] = useState(false)
   const [searchOpen, setSearchOpen] = useState(!!params.get('q'))
@@ -46,53 +48,107 @@ export function ReaderPage() {
   const read = useMemo(() => new Set(notes.filter((n) => n.kind === 'lida').map((n) => n.sectionId)), [notes])
   const bySection = useMemo(() => {
     const m = new Map<string, TNote[]>()
-    for (const n of notes) if (n.kind !== 'lida' && n.sectionId) m.set(n.sectionId, [...(m.get(n.sectionId) ?? []), n])
+    for (const n of notes) if (n.kind !== 'lida' && n.kind !== 'posicao' && n.sectionId) m.set(n.sectionId, [...(m.get(n.sectionId) ?? []), n])
     return m
   }, [notes])
 
+  // posição sincronizada (outro aparelho) × posição local: vale a mais recente (TD-33)
+  const synced = useMemo<ReadingPos | null>(() => {
+    const n = notesLoaded?.find((x) => x.kind === 'posicao' && x.sectionId)
+    return n ? { s: n.sectionId!, r: Number(n.text) || 0, at: n.updatedAt } : null
+  }, [notesLoaded])
+  const latest = (a: ReadingPos | null, b: ReadingPos | null) => (!a ? b : !b ? a : a.at >= b.at ? a : b)
+
   // abrir: seção pedida (busca global) ou o ponto onde a leitura parou, uma vez
   const jumped = useRef(false)
-  const [resumed, setResumed] = useState<ReadingPos | null>(null)
+  const lastOwn = useRef<string>('') // momento da última posição gravada ou aplicada aqui
+  const ownPos = useRef<ReadingPos | null>(null)
+  const restoreTimers = useRef<ReturnType<typeof setTimeout>[]>([])
+  const [resumed, setResumed] = useState<{ pos: ReadingPos; other: boolean } | null>(null)
+  const [elsewhere, setElsewhere] = useState<ReadingPos | null>(null)
   const [saved, setSaved] = useState<ReadingPos | null>(() => loadPos(id))
+  const usable = (p: ReadingPos | null) => !!p && !!summary && summary.sections.some((x) => x.id === p.s) && !(p.s === summary.sections[0]?.id && p.r < 0.02)
   useEffect(() => {
-    if (!summary || jumped.current) return
+    if (!summary || notesLoaded === undefined || jumped.current) return
     jumped.current = true
     const s = params.get('s')
     if (s) { requestAnimationFrame(() => document.getElementById(`sec-${s}`)?.scrollIntoView({ block: 'start' })); return }
     if (params.get('q')) return
-    const pos = loadPos(summary.id)
-    if (!pos || !summary.sections.some((x) => x.id === pos.s) || (pos.s === summary.sections[0]?.id && pos.r < 0.02)) return
+    const local = loadPos(summary.id)
+    const pos = latest(local, synced)
+    lastOwn.current = pos?.at ?? ''
+    ownPos.current = pos
+    if (!pos || !usable(pos)) return
     // repete após imagens e destaques ajustarem a altura das seções
     const go = () => scrollToPos(pos)
     requestAnimationFrame(go)
     const t1 = setTimeout(go, 350)
     const t2 = setTimeout(go, 1200)
-    setResumed(pos)
+    restoreTimers.current = [t1, t2]
+    setResumed({ pos, other: pos === synced && !(local && local.s === pos.s && Math.abs(local.r - pos.r) < 0.02) })
+    setSaved(pos)
     return () => { clearTimeout(t1); clearTimeout(t2) }
-  }, [summary, params])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [summary, notesLoaded, params])
 
-  // guardar a posição enquanto lê (neste aparelho)
+  // posição mais nova chegando pela sincronização depois de abrir (leu no outro aparelho)
+  useEffect(() => {
+    if (!jumped.current || !synced || synced.at <= lastOwn.current || !usable(synced)) return
+    const o = ownPos.current
+    if (o && o.s === synced.s && Math.abs(o.r - synced.r) < 0.02) { lastOwn.current = synced.at; return }
+    lastOwn.current = synced.at
+    setElsewhere(synced)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [synced])
+
+  // guardar a posição: neste aparelho a cada parada; na sincronização a cada 1 min, ao sair do resumo e ao trocar de app
   useEffect(() => {
     if (!summary) return
     let t: ReturnType<typeof setTimeout> | undefined
-    const save = () => {
+    let lastSynced = Date.now()
+    let current: ReadingPos | null = null
+    const read = () => {
       const els = [...(container.current?.querySelectorAll<HTMLElement>('section[id^="sec-"]') ?? [])]
       const p = currentPos(els)
-      const pos = p ? { ...p, at: new Date().toISOString() } : null
+      return p ? { ...p, at: new Date().toISOString() } : null
+    }
+    const persist = (pos: ReadingPos | null, push: boolean) => {
+      if (!pos) return
+      lastOwn.current = pos.at
+      lastSynced = Date.now()
+      void saveReadingPos(summary.id, pos.s, pos.r).then(() => { lastOwn.current = new Date().toISOString(); if (push) void syncNow() })
+    }
+    const save = () => {
+      const pos = read()
+      if (!pos) return
+      current = pos
+      ownPos.current = pos
+      lastOwn.current = pos.at
       savePos(summary.id, pos)
       setSaved(pos)
+      if (Date.now() - lastSynced > 60_000) persist(pos, false)
     }
     const onScroll = () => { clearTimeout(t); t = setTimeout(save, 400) }
-    const onHide = () => { if (document.visibilityState === 'hidden') save() }
+    const onHide = () => { if (document.visibilityState === 'hidden') { save(); persist(current, true) } }
+    const onPageHide = () => { save(); persist(current, true) }
     // só começa a gravar depois da restauração, para não apagar a posição antiga
-    const start = setTimeout(() => { window.addEventListener('scroll', onScroll, { passive: true }); document.addEventListener('visibilitychange', onHide) }, 1500)
-    return () => { clearTimeout(start); clearTimeout(t); window.removeEventListener('scroll', onScroll); document.removeEventListener('visibilitychange', onHide) }
+    const start = setTimeout(() => { window.addEventListener('scroll', onScroll, { passive: true }); document.addEventListener('visibilitychange', onHide); window.addEventListener('pagehide', onPageHide) }, 1500)
+    return () => {
+      clearTimeout(start); clearTimeout(t)
+      window.removeEventListener('scroll', onScroll); document.removeEventListener('visibilitychange', onHide); window.removeEventListener('pagehide', onPageHide)
+      if (current) persist(current, true)
+    }
   }, [summary?.id])
   useEffect(() => {
     if (!resumed) return
     const t = setTimeout(() => setResumed(null), 8000)
     return () => clearTimeout(t)
   }, [resumed])
+  useEffect(() => {
+    if (!elsewhere) return
+    const t = setTimeout(() => setElsewhere(null), 30000)
+    return () => clearTimeout(t)
+  }, [elsewhere])
 
   // seleção de texto → botão "Destacar"
   useEffect(() => {
@@ -156,7 +212,7 @@ export function ReaderPage() {
       purpose="Leia uma seção, feche os olhos e tente lembrar o essencial; depois confira e marque como lida."
       action={
         saved || firstUnread ? (
-          <button type="button" onClick={() => { if (!(saved && scrollToPos(saved)) && firstUnread) document.getElementById(`sec-${firstUnread.id}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }) }}
+          <button type="button" onClick={() => { if (!(saved && usable(saved) && scrollToPos(saved)) && firstUnread) document.getElementById(`sec-${firstUnread.id}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }) }}
             className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-navy px-3.5 text-sm font-semibold text-paper">
             <BookOpen size={18} aria-hidden /> {done || saved ? 'Continuar' : 'Começar'}
           </button>
@@ -208,15 +264,24 @@ export function ReaderPage() {
         ))}
       </div>
 
-      {resumed && (
-        <div role="status" className="fixed inset-x-0 top-[calc(env(safe-area-inset-top)+64px)] z-40 flex justify-center px-5">
-          <div className="flex max-w-xl items-center gap-2 rounded-full bg-navy py-1.5 pl-4 pr-1.5 text-sm text-paper shadow-lg">
-            <span className="min-w-0 truncate">Continuando onde você parou: <b>{summary.sections.find((x) => x.id === resumed.s)?.title}</b></span>
-            <button type="button" onClick={() => { window.scrollTo({ top: 0 }); setResumed(null) }} className="min-h-[36px] shrink-0 rounded-full bg-paper/15 px-3 font-semibold">Ir ao início</button>
-            <button type="button" aria-label="Fechar aviso" onClick={() => setResumed(null)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"><X size={16} /></button>
+      {(elsewhere || resumed) && (() => {
+        const p = elsewhere ?? resumed!.pos
+        const title = summary.sections.find((x) => x.id === p.s)?.title
+        const close = () => { setElsewhere(null); setResumed(null) }
+        return (
+          <div role="status" className="fixed inset-x-0 top-[calc(env(safe-area-inset-top)+64px)] z-40 flex justify-center px-5">
+            <div className="flex max-w-xl items-center gap-2 rounded-full bg-navy py-1.5 pl-4 pr-1.5 text-sm text-paper shadow-lg">
+              <span className="min-w-0 truncate">
+                {elsewhere ? 'No outro aparelho você parou em: ' : resumed!.other ? 'Continuando de onde parou no outro aparelho: ' : 'Continuando onde você parou: '}<b>{title}</b>
+              </span>
+              {elsewhere
+                ? <button type="button" onClick={() => { restoreTimers.current.forEach(clearTimeout); scrollToPos(elsewhere); ownPos.current = elsewhere; savePos(summary.id, elsewhere); setSaved(elsewhere); close() }} className="min-h-[36px] shrink-0 rounded-full bg-paper px-3 font-semibold text-navy">Ir para lá</button>
+                : <button type="button" onClick={() => { restoreTimers.current.forEach(clearTimeout); window.scrollTo({ top: 0 }); close() }} className="min-h-[36px] shrink-0 rounded-full bg-paper/15 px-3 font-semibold">Ir ao início</button>}
+              <button type="button" aria-label="Fechar aviso" onClick={close} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"><X size={16} /></button>
+            </div>
           </div>
-        </div>
-      )}
+        )
+      })()}
 
       {sel && (
         <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+72px)] z-40 flex justify-center px-5 md:bottom-6">

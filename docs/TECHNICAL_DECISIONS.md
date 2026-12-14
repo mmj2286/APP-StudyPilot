@@ -290,3 +290,10 @@ Em vez de uma tabela ErrorRecord que duplicaria os ReviewLogs (e poderia divergi
 - **Decisão:** guardar `{seção no topo, fração rolada}` no `localStorage` (`studypilot:leitura:<id>`), com gravação após 400 ms parado e ao ocultar a aba. A restauração acontece ao abrir, salvo quando há `?s=` ou `?q=`, e é repetida aos 350 ms e aos 1,2 s, para compensar imagens que mudam a altura. A gravação só começa 1,5 s depois de abrir, para não sobrescrever a posição antiga.
 - **Por que local e não sincronizado:** resumos são lidos no PC (decisão do usuário, 13/12). Isso evita uma tabela nova, que pediria uma nova versão do esquema, e gravações a cada rolagem na sincronização. Se a leitura passar a ser feita em mais de um aparelho, migrar para uma tabela sincronizada.
 - **Teste:** F-15.
+
+> **TD-33, revisão (0.14.1, 14/12/2026):** o usuário pediu para continuar a leitura ao trocar de aparelho (PC ⇄ iPhone). A posição agora também é sincronizada, como um `userNotes` com `kind: 'posicao'` (id `pos-<resumo>`, `sectionId` = seção no topo, `text` = fração rolada).
+> - **Quando grava:** no `localStorage` a cada parada da rolagem. No registro sincronizado, no máximo a cada 60 s durante a leitura, ao sair do resumo e ao ocultar a aba ou trocar de app (`visibilitychange`/`pagehide`, que já dispara `syncNow`). Assim não há um commit por rolagem.
+> - **Ao abrir:** vale a posição mais recente entre a local e a sincronizada. Se uma posição mais nova chegar pela sincronização depois de abrir, aparece "No outro aparelho você parou em … · Ir para lá".
+> - **Ajuste junto:** "Ir ao início" cancela as reposições programadas da restauração.
+> - **Compatibilidade:** um aparelho ainda na 0.14.0 recusaria o registro `posicao` na validação da sincronização (TD-18) e não alteraria nada; o PWA se atualiza sozinho ao abrir (`autoUpdate`).
+> - **Testes:** `tests/readingpos.test.ts` e F-15 (posição recuperada só pela sincronização, sem a cópia local).

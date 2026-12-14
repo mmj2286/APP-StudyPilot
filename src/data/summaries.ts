@@ -45,6 +45,19 @@ export async function setSectionRead(summaryId: string, sectionId: string, read:
   await putNote({ id: `lida-${summaryId}-${sectionId}`, summaryId, sectionId, kind: 'lida', text: '', deletedAt: read ? undefined : iso() })
 }
 
+/** Posição de leitura sincronizada entre aparelhos (TD-33). */
+export type SyncedPos = { s: string; r: number; at: string }
+export async function getReadingPos(summaryId: string): Promise<SyncedPos | null> {
+  const n = (await db.userNotes.get(`pos-${summaryId}`)) as TNote | undefined
+  if (!n || n.deletedAt || n.kind !== 'posicao' || !n.sectionId) return null
+  return { s: n.sectionId, r: Number(n.text) || 0, at: n.updatedAt }
+}
+export async function saveReadingPos(summaryId: string, s: string, r: number) {
+  const old = (await db.userNotes.get(`pos-${summaryId}`)) as TNote | undefined
+  if (old && !old.deletedAt && old.sectionId === s && Math.abs((Number(old.text) || 0) - r) < 0.01) return
+  await putNote({ id: `pos-${summaryId}`, summaryId, sectionId: s, kind: 'posicao', text: r.toFixed(3), deletedAt: undefined })
+}
+
 const newId = (p: string) => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
 
 export async function addHighlight(summaryId: string, sectionId: string, quote: string) {
