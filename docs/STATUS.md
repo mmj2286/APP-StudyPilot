@@ -19,7 +19,7 @@
 | V2 – E7 provas 2006–2012 | ❌ cancelado pelo usuário (12/12/2026): provas só como referência de formato | — |
 | Computador: barra lateral e Ajustes fixos | ✅ 0.14.2 (TD-34) | 14/12/2026 |
 | Leitor: continuar de onde parou, inclusive trocando de aparelho | ✅ 0.14.0 / 0.14.1 (TD-33, F-15) | 14/12/2026 |
-| E12 simulados + banco de questões inéditas | ✅ motor entregue 0.13.0 (TD-30, F-14); lote piloto de 40 questões publicado como rascunho (12/12/2026) — ⏳ aguardando aprovação do estilo pelo usuário antes de escrever o restante | 12/12/2026 |
+| E12 simulados + banco de questões inéditas | ✅ motor 0.13.0 (TD-30, F-14); **banco completo: 1.000 questões conferidas** (TD-35) — cobre 1 questão nova por simulado quinzenal em cada item | 15/12/2026 |
 
 ## E0 — verificação
 - [x] `npm test` (7 testes) e `npm run build` OK; service worker e manifest gerados.
@@ -98,3 +98,10 @@
 - [x] Usuário conferiu os cartões de IALA B contra as suas figuras e a definição de ferimento grave na NORMAM-302 (12/12/2026).
 - [x] 0.9.1: "Treinar <item>" em Meus cartões (TD-26, F-08); filtro de item mostra o título.
 - [x] Correções conferidas na fonte: numeração IALA B no Brasil (verde par, encarnado ímpar) e grupos CD/QT/QI do Código Internacional de Sinais (Pub. 102).
+
+## E12 — banco de questões (15/12/2026)
+- [x] 1.000 questões inéditas no repositório privado (258 → 1.000 em 15/12/2026), todas conferidas pelo Claude (tag `conferida-claude`, TD-31); nenhuma de prova anterior.
+- [x] Cobertura (TD-35): ≥ 1 questão diferente por simulado quinzenal (21 simulados, 17/01 → 24/10/2027) para cada item, a partir da entrada do item no cronograma; meta agrupada 992, mais 8 extras.
+- [x] Por matéria: Manobrabilidade 150 · Arte Naval 125 · Navegação em Águas Restritas 254 · Legislação 284 · Meteorologia/Oceanografia 55 · Comunicações 30 · Conhecimentos Gerais 102.
+- [x] Correções após publicar: citações de capítulo não conferidas removidas; afirmativa do MacElrevey corrigida; frases sem apoio no resumo retiradas (Clark, Stopford, Publicações DHN); enunciado do Pimenta reescrito (antigo com `deletedAt`).
+- Atenção: itens com resumo gerado por IA e não conferido com o livro (Hensen *Tug Use in Port*, Santos, PIANC 235/117, Ynoue, Bento, Bertram, Hensen & van der Laan, CIS) têm questões só de conceitos gerais; revisar no app quando aparecerem.

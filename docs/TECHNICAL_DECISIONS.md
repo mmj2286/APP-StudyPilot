@@ -303,3 +303,9 @@ Em vez de uma tabela ErrorRecord que duplicaria os ReviewLogs (e poderia divergi
 - **Decisão:** a partir de 768 px, a barra lateral fica `sticky` com altura da tela e rolagem própria, e a barra de Ajustes fica `sticky` no topo, com 60 px de altura (`--settings-h`) e abaixo da barra da sessão guiada. As barras fixas internas (`.sticky-under-bar`) passam a usar `top: calc(var(--guided-h) + var(--settings-h))`.
 - **Ajustes junto:** a posição de leitura (TD-33) mede o topo útil pela base da barra de progresso do resumo (`topOffset()`), e não mais por um valor fixo. As seções ganharam `md:scroll-mt-44`.
 - **No celular:** nada muda; a barra inferior já era fixa.
+
+## TD-35 — Critério de cobertura do banco de questões (15/12/2026)
+- Pedido do usuário: pelo menos 1 questão diferente por simulado quinzenal, até a quinzena anterior à prova, para cada item da bibliografia.
+- 21 simulados quinzenais (17/01 → 24/10/2027). Cada item precisa de questões só a partir do simulado seguinte à sua entrada no cronograma (semanas do plano original mapeadas para o plano ativo).
+- Normas pequenas que compartilham o mesmo resumo contam como um grupo (transferência de prático II-3 a II-7; DP III-14/15; manobrabilidade I-6/7; REB IV-22/25; IV-23/24; Bertram I-4/5): meta de 992 em vez de 1.133. O banco fechou com 1.000.
+- Ferramentas locais (não versionadas, em `tools/out/`): `questions/common.py` (validações: 5 opções distintas, ≥ 4 afirmativas, enunciado ≥ 120 caracteres, rodízio da letra do gabarito) e `questions/gap.py` (falta por item/grupo).
