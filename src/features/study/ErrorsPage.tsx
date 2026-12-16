@@ -35,8 +35,9 @@ function drillCards(ids: string[], ps: TProvision[], normInfo: Map<string, { tit
   return out
 }
 
-type Tab = 'aberto' | 'recorrente' | 'resolvido'
-const TABS: [Tab, string][] = [['aberto', 'Abertos'], ['recorrente', 'Recorrentes'], ['resolvido', 'Resolvidos']]
+type Tab = 'aberto' | 'certeza' | 'recorrente' | 'resolvido'
+const TABS: [Tab, string][] = [['aberto', 'Abertos'], ['certeza', 'Errou com certeza'], ['recorrente', 'Recorrentes'], ['resolvido', 'Resolvidos']]
+const inTab = (e: { recurrent: boolean; sure: boolean; status: string }, t: Tab) => (t === 'recorrente' ? e.recurrent : t === 'certeza' ? e.sure && e.status === 'aberto' : e.status === t)
 const MAX = 40
 
 /** Caderno de erros (RF-09): tudo o que você errou, com sua resposta, a correta e uma nota; refazer hoje/semana. */
@@ -65,10 +66,11 @@ export function ErrorsPage() {
     const c = data?.cards.get(e.cardId)
     return c && c.validation === 'validado' && !c.suspended
   }), [data])
-  const shown = valid.filter((e) => (tab === 'recorrente' ? e.recurrent : e.status === tab))
+  const shown = valid.filter((e) => inTab(e, tab))
   const isLeg = (id: string) => id.startsWith(LEG_PREFIX) || id.startsWith(Q_PREFIX)
   const todayIds = openSince(valid, today).map((e) => e.cardId).filter((id) => !isLeg(id))
   const weekIds = openSince(valid, addDays(today, -6)).map((e) => e.cardId).filter((id) => !isLeg(id))
+  const sureIds = valid.filter((e) => e.sure && e.status === 'aberto' && !isLeg(e.cardId)).map((e) => e.cardId)
   const recurIds = valid.filter((e) => e.recurrent && !isLeg(e.cardId)).map((e) => e.cardId)
   const legOpen = valid.filter((e) => e.status === 'aberto' && e.cardId.startsWith(LEG_PREFIX)).map((e) => e.cardId)
   const qOpen = valid.filter((e) => e.status === 'aberto' && e.cardId.startsWith(Q_PREFIX)).map((e) => e.cardId)
@@ -80,14 +82,15 @@ export function ErrorsPage() {
         <Redo ids={todayIds} label="Refazer erros de hoje" title="Erros de hoje" primary />
         <Redo ids={weekIds} label="Refazer erros da semana" title="Erros da semana" />
         <Redo ids={recurIds} label="Refazer recorrentes" title="Erros recorrentes" />
+        {sureIds.length > 0 && <Redo ids={sureIds} label="Refazer os que errei com certeza" title="Erros com certeza" />}
         {legOpen.length > 0 && <Redo ids={legOpen} label="Refazer erros de legislação" title="" legis />}
         {qOpen.length > 0 && <Link to={`/questoes/treino?ids=${qOpen.slice(0, 40).join(',')}`} className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-line bg-card px-3 text-sm font-semibold text-navy"><Repeat2 size={18} aria-hidden /> Refazer questões erradas ({Math.min(40, qOpen.length)})</Link>}
       </div>
-      <p className="mb-3 text-xs text-muted">Um erro sai do caderno quando você acerta (Bom ou Fácil) em {RESOLVE_DAYS} dias diferentes depois dele. Recorrente = errou 2 vezes ou mais e ainda está aberto.</p>
+      <p className="mb-3 text-xs text-muted">Um erro sai do caderno quando você acerta (Bom ou Fácil) em {RESOLVE_DAYS} dias diferentes depois dele. Recorrente = errou 2 vezes ou mais e ainda está aberto. "Errou com certeza" = errou dizendo-se seguro: é o erro mais perigoso na prova.</p>
 
       <div className="-mx-5 mb-3 flex gap-2 overflow-x-auto px-5 pb-1" role="tablist">
         {TABS.map(([k, label]) => {
-          const n = valid.filter((e) => (k === 'recorrente' ? e.recurrent : e.status === k)).length
+          const n = valid.filter((e) => inTab(e, k)).length
           return (
             <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
               className={`min-h-[40px] shrink-0 rounded-full px-4 text-sm font-medium ${tab === k ? 'bg-navy text-paper' : 'border border-line bg-card'}`}>{label} ({n})</button>
@@ -136,6 +139,7 @@ function Entry({ e, card, note, open, onToggle }: { e: ErrorEntry; card: TCard; 
               {note ? ' · com nota' : ''}
             </span>
           </span>
+          {e.sure && e.status === 'aberto' && <span className="shrink-0 rounded-md bg-bad/15 px-1.5 py-0.5 text-[0.7rem] font-semibold text-bad">errou com certeza</span>}
           {e.recurrent && <span className="shrink-0 rounded-md bg-amber/15 px-1.5 py-0.5 text-[0.7rem] font-semibold text-amber">recorrente</span>}
           <ChevronDown size={18} className={`mt-0.5 shrink-0 text-muted transition ${open ? 'rotate-180' : ''}`} aria-hidden />
         </button>

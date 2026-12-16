@@ -15,16 +15,19 @@ describe('Estudar (E4)', () => {
     await saveCard({ id: 'c1', type: 'cloze', front: 'Validade de {{3 anos}}', back: '3 anos', itemCode: 'I-1', source: src })
     at('/estudar/sessao?min=5', <SessionPage />, '/estudar/sessao')
     expect(await screen.findByText('Validade de […]')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /Mostrar resposta/ }))
+    fireEvent.click(screen.getByRole('radio', { name: /Certeza/ }))
     expect(screen.getByText('3 anos')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Errei/ }))
     await waitFor(async () => expect((await statesMap()).get('c1')?.state).toBe('learning'))
     expect(await db.reviewLogs.count()).toBe(1)
     // voltou para a fila (vence em 1 min) → aparece de novo
     expect(await screen.findByText('Validade de […]')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /Mostrar resposta/ }))
+    fireEvent.click(screen.getByRole('radio', { name: /Chutei/ }))
+    expect(screen.getByText(/no máximo como Difícil/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Bom/ }))
     await waitFor(async () => expect(await db.reviewLogs.count()).toBe(2))
+    const logs = (await db.reviewLogs.toArray()).sort((a, b) => String(a.reviewedAt).localeCompare(String(b.reviewedAt))) as unknown as { rating: number; confidence?: number }[]
+    expect(logs.map((l) => [l.rating, l.confidence])).toEqual([[1, 4], [2, 1]]) // Certeza+Errei = ilusão; Chutei+Bom → Difícil
   })
 
   it('validação: aprovar e rejeitar rascunhos', async () => {

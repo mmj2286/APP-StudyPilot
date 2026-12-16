@@ -34,7 +34,7 @@
 |---|---|---|
 | `Card` | `type` (qa, cloze, tf, number, match, sequence, image_occlusion), `front`, `back`, `clozeText?`, `mediaId?`, `mnemonic?`, `explanation?`, `itemCode`, `topicId?`, `summarySectionId?`, `source`, `origin` (usuário, gerado, importado), `validation` (rascunho, validado, rejeitado), `tags[]`, `suspended` | `itemCode`, `validation`, `origin` |
 | `CardState` | `cardId`, FSRS: `due`, `stability`, `difficulty`, `elapsedDays`, `scheduledDays`, `reps`, `lapses`, `state` (new, learning, review, relearning), `lastReview?` | `due`, `state` |
-| `ReviewLog` | `cardId`, `reviewedAt`, `rating` (1–4), `responseMs`, `typedAnswer?`, `stateBefore`, `sessionId?` | `cardId`, `reviewedAt` |
+| `ReviewLog` | `cardId`, `reviewedAt`, `rating` (1–4), `responseMs`, `typedAnswer?`, `stateBefore`, `sessionId?`, `confidence?` (1–4, E13) | `cardId`, `reviewedAt` |
 
 ### Prática (V2/V3)
 | Entidade | Campos | Índices |

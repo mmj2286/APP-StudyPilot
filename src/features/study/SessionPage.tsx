@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Eye, History, Pencil, PauseCircle, Undo2, X } from 'lucide-react'
+import { History, Pencil, PauseCircle, Undo2, X } from 'lucide-react'
 import { Page, Card } from '../../ui/Page'
 import { Sheet, btnPrimary, btnSecondary, field } from '../../ui/Sheet'
 import { smartQueue } from '../../data/mastery'
@@ -12,9 +12,11 @@ import { getSettings } from '../../data/settings'
 import { CardBack, CardExtras, CardFront } from './CardView'
 import { CardEditor } from './CardEditor'
 import { useNames } from '../../data/names'
+import { CONF_LABEL, capGrade, quadrant, type Conf } from '../../domain/confidence'
+import { ConfidencePicker, QuadBadge } from './Confidence'
 
 /** Uma resposta dada nesta rodada (para rever e desfazer). */
-type Done = { card: TCard; grade: Grade4; undo: UndoToken; queueBefore: string[]; statsBefore: { done: number; good: number } }
+type Done = { card: TCard; grade: Grade4; conf?: Conf; undo: UndoToken; queueBefore: string[]; statsBefore: { done: number; good: number } }
 
 const GRADE_STYLE: Record<Grade4, string> = {
   1: 'bg-bad text-white', 2: 'bg-warn text-white', 3: 'bg-ok text-white', 4: 'bg-navy text-paper',
@@ -42,6 +44,7 @@ export function SessionPage() {
   const [typed, setTyped] = useState('')
   const [showTyped, setShowTyped] = useState(false)
   const [tfChoice, setTfChoice] = useState<string | null>(null)
+  const [conf, setConf] = useState<Conf | undefined>()
   const [stats, setStats] = useState({ done: 0, good: 0 })
   const [retention, setRetention] = useState(0.9)
   const [editing, setEditing] = useState(false)
@@ -75,6 +78,7 @@ export function SessionPage() {
     setTyped('')
     setShowTyped(false)
     setTfChoice(null)
+    setConf(undefined)
     shownAt.current = Date.now()
   }, [])
   useEffect(() => {
@@ -86,9 +90,9 @@ export function SessionPage() {
 
   async function rate(g: Grade4) {
     if (!card || !queue) return
-    const { next, undo } = await recordReview(card.id, g, Date.now() - shownAt.current, sessionId.current, typed)
-    setDone((d) => [...d, { card, grade: g, undo, queueBefore: queue, statsBefore: stats }])
-    setStats((s) => ({ done: s.done + 1, good: s.good + (g >= 3 ? 1 : 0) }))
+    const { next, undo, grade } = await recordReview(card.id, g, Date.now() - shownAt.current, sessionId.current, typed, conf)
+    setDone((d) => [...d, { card, grade, conf, undo, queueBefore: queue, statsBefore: stats }])
+    setStats((s) => ({ done: s.done + 1, good: s.good + (g > 1 ? 1 : 0) }))
     advance(requeue(queue, card.id, new Date(next.due), new Date()))
   }
   function advance(q: string[]) {
@@ -115,14 +119,18 @@ export function SessionPage() {
   function updateDone(c: TCard) {
     setDone((d) => d.map((x) => (x.card.id === c.id ? { ...x, card: c } : x)))
   }
+  function reveal(c: Conf) {
+    setConf(c)
+    setPhase('back')
+  }
   const round = showRound && <RoundSheet done={done} onClose={() => setShowRound(false)} onUndo={undoLast} onChange={updateDone} />
 
-  // atalhos no computador: espaço vira; 1–4 dá a nota
+  // atalhos no computador: 1–4 = confiança (vira o cartão) e depois 1–4 = nota
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.tagName === 'INPUT' || (e.target as HTMLElement)?.tagName === 'TEXTAREA' || editing || ended || showRound) return
       if (e.key === 'Backspace' && done.length) { e.preventDefault(); setShowRound(true); return }
-      if (phase === 'front' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); setPhase('back') }
+      if (phase === 'front' && ['1', '2', '3', '4'].includes(e.key) && (card?.type !== 'tf' || tfChoice)) { e.preventDefault(); reveal(Number(e.key) as Conf) }
       else if (phase === 'back' && ['1', '2', '3', '4'].includes(e.key)) void rate(Number(e.key) as Grade4)
     }
     window.addEventListener('keydown', k)
@@ -144,6 +152,7 @@ export function SessionPage() {
             <div><p className="text-2xl font-semibold text-navy">{Math.max(1, elapsedMin)}</p><p className="text-xs text-muted">min</p></div>
           </Card>
         )}
+        {!empty && <QuadSummary done={done} />}
         {empty && <p className="mb-4 text-sm text-muted">Valide rascunhos ou crie cartões para ter o que estudar; novos cartões são liberados a cada dia, até o seu limite.</p>}
         {!empty && queue.length > 0 && !cardIds && (
           <button type="button" onClick={() => { started.current = Date.now(); setEnded(false); void load(queue) }} className={`${btnPrimary} mb-2`}>Mais {minutes} min ({queue.length} na fila)</button>
@@ -176,20 +185,21 @@ export function SessionPage() {
         {phase === 'front' && card.type === 'tf' && (
           <div className="mt-4 grid grid-cols-2 gap-2">
             {['Verdadeiro', 'Falso'].map((o) => (
-              <button key={o} type="button" onClick={() => { setTfChoice(o); setPhase('back') }} className={btnSecondary}>{o}</button>
+              <button key={o} type="button" aria-pressed={tfChoice === o} onClick={() => setTfChoice(o)} className={`${btnSecondary} ${tfChoice === o ? 'ring-2 ring-navy' : ''}`}>{o}</button>
             ))}
           </div>
         )}
         {phase === 'front' && (card.type === 'number' || card.type === 'qa' || card.type === 'cloze' || card.type === 'caso') && (
           showTyped ? (
             <input autoFocus className={`${field} mt-4`} value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Sua resposta" aria-label="Sua resposta"
-              onKeyDown={(e) => e.key === 'Enter' && setPhase('back')} />
+              onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} />
           ) : (
             <button type="button" onClick={() => setShowTyped(true)} className="mt-3 text-sm font-medium text-navy underline">Digitar a resposta (opcional)</button>
           )
         )}
         {phase !== 'front' && (
           <div className="mt-4 border-t border-line pt-4">
+            {conf && <p className="mb-2 text-xs text-muted">Sua confiança: <b className="text-ink">{CONF_LABEL[conf]}</b></p>}
             {typed && <p className="mb-2 text-sm text-muted">Você respondeu: <b className="text-ink">{typed}</b></p>}
             {tfChoice && <p className={`mb-2 text-sm font-semibold ${tfChoice[0]!.toLowerCase() === card.back[0]!.toLowerCase() ? 'text-ok' : 'text-bad'}`}>Você marcou {tfChoice}.</p>}
             <CardBack card={card} />
@@ -201,16 +211,15 @@ export function SessionPage() {
         )}
       </Card>
 
-      {phase === 'front' && card.type !== 'tf' && (
-        <button type="button" onClick={() => setPhase('back')} className={`${btnPrimary} mt-4`}><Eye size={18} aria-hidden /> Mostrar resposta</button>
-      )}
+      {phase === 'front' && (card.type !== 'tf' || tfChoice) && <ConfidencePicker onPick={reveal} />}
       {phase === 'back' && pv && (
         <>
           <p className="mb-2 mt-4 text-center text-sm text-muted">Quão bem você lembrou?</p>
+          {conf && conf <= 2 && <p className="mb-2 text-center text-xs text-amber">Como você {conf === 1 ? 'chutou, um acerto conta no máximo como Difícil' : 'estava em dúvida, um acerto conta no máximo como Bom'}: o cartão volta mais cedo.</p>}
           <div className="grid grid-cols-4 gap-2">
             {([1, 2, 3, 4] as Grade4[]).map((g) => (
               <button key={g} type="button" onClick={() => rate(g)} className={`flex min-h-[60px] flex-col items-center justify-center rounded-xl px-1 text-sm font-semibold ${GRADE_STYLE[g]}`}>
-                {GRADE_LABEL[g]}<span className="text-[0.72rem] font-normal opacity-90">{pv[g]}</span>
+                {GRADE_LABEL[g]}<span className="text-[0.72rem] font-normal opacity-90">{pv[capGrade(g, conf)]}</span>
               </button>
             ))}
           </div>
@@ -243,6 +252,7 @@ function RoundSheet({ done, onClose, onUndo, onChange }: { done: Done[]; onClose
             <li key={d.i} className="rounded-xl border border-line bg-card">
               <button type="button" onClick={() => setOpen(isOpen ? null : `${d.i}`)} aria-expanded={isOpen} className="flex w-full items-start gap-2 p-3 text-left">
                 <span className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-xs font-semibold ${GRADE_STYLE[d.grade]}`}>{GRADE_LABEL[d.grade]}</span>
+                {d.conf && <span className="mt-0.5 shrink-0"><QuadBadge q={quadrant(d.grade > 1, d.conf)} /></span>}
                 <span className="line-clamp-2 text-sm">{d.card.front.replace(/\{\{(.+?)\}\}/g, '___')}</span>
               </button>
               {isOpen && (
@@ -265,3 +275,18 @@ function RoundSheet({ done, onClose, onUndo, onChange }: { done: Done[]; onClose
   )
 }
 
+
+/** Resumo da rodada pelos quadrantes de confiança (RF-14). */
+function QuadSummary({ done }: { done: Done[] }) {
+  const withConf = done.filter((d) => d.conf)
+  if (!withConf.length) return null
+  const q = (k: string) => withConf.filter((d) => quadrant(d.grade > 1, d.conf!) === k).length
+  const ill = q('ilusao'), fra = q('fragil')
+  return (
+    <Card className="mb-4 text-sm">
+      <p className="font-medium">Confiança × resultado</p>
+      <p className="mt-1 text-muted">{q('dominio')} com domínio · <b className="text-amber">{fra} acertos frágeis</b> · {q('lacuna')} lacunas · <b className="text-bad">{ill} ilusões de domínio</b></p>
+      {(ill > 0 || fra > 0) && <p className="mt-1 text-xs text-muted">Ilusões e acertos frágeis voltam primeiro na Revisão inteligente.</p>}
+    </Card>
+  )
+}

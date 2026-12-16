@@ -1,13 +1,13 @@
 /**
  * Revisão inteligente (RF-10, TD-29): fila única em 5 faixas, cada uma intercalada por matéria.
- * vencidos → erros recorrentes → baixo domínio → próximos do plano → conteúdo antigo.
+ * vencidos → ilusões de domínio → erros recorrentes → acertos frágeis → baixo domínio → próximos do plano → conteúdo antigo (RF-14 acrescentou as faixas de confiança).
  */
 import { disciplineOf, interleave, type QCard, type QState } from './session'
 import type { MasteryLevel } from './mastery'
 
-export type SmartReason = 'vencido' | 'recorrente' | 'fraco' | 'plano' | 'novo' | 'antigo'
+export type SmartReason = 'vencido' | 'ilusao' | 'recorrente' | 'fragil' | 'fraco' | 'plano' | 'novo' | 'antigo'
 export const REASON_LABEL: Record<SmartReason, string> = {
-  vencido: 'vencido', recorrente: 'erro recorrente', fraco: 'item com baixo domínio', plano: 'próximo do plano', novo: 'novo (ordem do plano)', antigo: 'conteúdo antigo',
+  vencido: 'vencido', ilusao: 'errou com certeza', fragil: 'acerto sem segurança', recorrente: 'erro recorrente', fraco: 'item com baixo domínio', plano: 'próximo do plano', novo: 'novo (ordem do plano)', antigo: 'conteúdo antigo',
 }
 export type SmartEntry = { id: string; reason: SmartReason }
 
@@ -22,6 +22,10 @@ export function buildSmartQueue(o: {
   /** retenção estimada hoje por cartão já visto */
   retention: Map<string, number>
   recurrentOpen: Set<string>
+  /** RF-14: último erro com confiança alta, ainda não corrigido com segurança */
+  illusion?: Set<string>
+  /** RF-14: último acerto recente foi com Chutei/Dúvida */
+  fragile?: Set<string>
   levels: Map<string, MasteryLevel>
   planOrder: Map<string, number>
   /** itens do plano ainda não concluídos, na ordem */
@@ -42,11 +46,17 @@ export function buildSmartQueue(o: {
 
   // 1. vencidos (mais atrasado primeiro)
   push(usable.filter((c) => seen(c) && o.states.get(c.id)!.due <= nowIso).sort((a, b) => o.states.get(a.id)!.due.localeCompare(o.states.get(b.id)!.due)), 'vencido')
+  // 1b. ilusões de domínio (errou com certeza)
+  if (o.illusion) push(usable.filter((c) => o.illusion!.has(c.id)).sort(byR), 'ilusao')
   // 2. erros recorrentes abertos
   push(usable.filter((c) => o.recurrentOpen.has(c.id)).sort(byR), 'recorrente')
   let extra = 0
   const cap = () => Math.max(0, MAX_EXTRA - extra)
   const before = () => out.length
+  // 2b. acertos frágeis (acertou chutando ou em dúvida)
+  let n0 = before()
+  if (o.fragile) push(usable.filter((c) => o.fragile!.has(c.id)).sort(byR), 'fragil', cap())
+  extra += out.length - n0
   // 3. baixo domínio: cartões já vistos de itens "Revisado"
   let n = before()
   push(usable.filter((c) => seen(c) && o.levels.get(c.itemCode) === 'revisado').sort(byR), 'fraco', cap())

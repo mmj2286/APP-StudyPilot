@@ -70,3 +70,13 @@
 
 ## V3 (resumo)
 - [x] Simulado cronometrado com navegação, marcação e correção por matéria/item; histórico comparativo. (0.13.0)
+
+## E13 — Índice de confiança
+- [ ] Cartão: 4 botões de confiança antes de virar; atalhos 1–4; nota limitada (Chutei → Difícil, Dúvida → Bom) com aviso.
+- [ ] Treino de questões: correção só depois de informar a confiança; mostra o quadrante.
+- [ ] Simulado: confiança opcional por questão; resultado com quadrantes.
+- [ ] Caderno de erros: "errou com certeza" marcado, aba própria e refazer.
+- [ ] Revisão inteligente com faixas "ilusão de domínio" e "acerto frágil".
+- [ ] Domínio por item não conta acerto chutado.
+- [ ] Progresso → Confiança × resultado (quadrantes, calibração por nível e por matéria).
+- [ ] Respostas antigas sem confiança não quebram nada (sincronização e backup inclusos).

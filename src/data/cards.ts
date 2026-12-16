@@ -1,5 +1,6 @@
 import { db } from './db'
 import { Card, CardState, ReviewLog } from '../schemas/entities'
+import { capGrade } from '../domain/confidence'
 import { getSettings } from './settings'
 import { review, type Grade4, type SchedState } from '../domain/fsrs'
 import { buildQueue } from '../domain/session'
@@ -95,7 +96,9 @@ export async function sessionQueue(opts: { onlyDue?: boolean; itemCode?: string;
 /** Dados para desfazer uma resposta (estado do cartão antes e o registro criado). */
 export type UndoToken = { cardId: string; logId: string; before?: TCardState }
 
-export async function recordReview(cardId: string, grade: Grade4, responseMs: number, sessionId: string, typedAnswer?: string): Promise<{ next: SchedState; undo: UndoToken }> {
+export async function recordReview(cardId: string, asked: Grade4, responseMs: number, sessionId: string, typedAnswer?: string, confidence?: number): Promise<{ next: SchedState; undo: UndoToken; grade: Grade4 }> {
+  // RF-14: com "Chutei" a nota máxima é Difícil; com "Tenho dúvida", Bom
+  const grade = capGrade(asked, confidence)
   const settings = await getSettings()
   const now = new Date()
   const old = (await db.cardStates.get(stateId(cardId))) as TCardState | undefined
@@ -107,10 +110,10 @@ export async function recordReview(cardId: string, grade: Grade4, responseMs: nu
     await db.cardStates.put(CardState.parse({ ...next, id: stateId(cardId), cardId, createdAt: old?.createdAt ?? nowIso, updatedAt: nowIso }))
     await db.reviewLogs.put(ReviewLog.parse({
       id: logId, createdAt: nowIso, updatedAt: nowIso, cardId, reviewedAt: nowIso, rating: grade, responseMs: Math.round(responseMs),
-      typedAnswer: typedAnswer || undefined, stateBefore: before?.state ?? 'new', sessionId,
+      typedAnswer: typedAnswer || undefined, stateBefore: before?.state ?? 'new', sessionId, confidence: confidence || undefined,
     }))
   })
-  return { next, undo: { cardId, logId, before } }
+  return { next, undo: { cardId, logId, before }, grade }
 }
 
 /** Desfaz uma resposta: o cartão volta ao estado anterior e o registro é apagado logicamente (TD-16, sem apagar fisicamente). */

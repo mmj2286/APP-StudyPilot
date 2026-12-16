@@ -110,3 +110,22 @@
 - Importar **pacote de conteúdo** (gerado pelos scripts `tools/`), mesclando sem apagar o progresso.
 - Lembrete de backup (padrão: 7 dias). Exportação CSV de revisões e tentativas.
 - Configurações: horas/dia, dias de estudo, retenção desejada (0,85–0,95), limite de cartões novos.
+
+## RF-14 Índice de confiança [V3 — E13]
+- Antes de ver a resposta, o usuário informa a confiança: **Chutei · Tenho dúvida · Razoavelmente seguro · Certeza** (1–4).
+  - Cartões: os 4 botões de confiança substituem "Mostrar resposta" (no V/F, depois de marcar V ou F). Atalhos 1–4 no computador.
+  - Treino de questões: escolher a opção → informar a confiança → só então aparece a correção.
+  - Simulado: confiança opcional em cada questão (sem travar a prova); a correção mostra o quadrante de cada questão.
+  - Treino de legislação fica fora nesta etapa.
+- Quadrantes (confiança alta = Razoavelmente seguro ou Certeza):
+  - **Domínio**: acertou com confiança alta.
+  - **Acerto frágil**: acertou com Chutei/Tenho dúvida.
+  - **Lacuna conhecida**: errou com Chutei/Tenho dúvida.
+  - **Ilusão de domínio**: errou com confiança alta (prioridade máxima).
+- Efeitos:
+  - Cartão: com "Chutei", a nota máxima registrada é Difícil; com "Tenho dúvida", Bom. O cartão volta mais cedo. A tela avisa quando a nota é limitada.
+  - Domínio por item: acerto com "Chutei" não conta como acerto.
+  - Caderno de erros: erro cometido com confiança alta é marcado "errou com certeza", tem aba própria e é refeito primeiro.
+  - Revisão inteligente: duas faixas novas — **ilusão de domínio** (logo após os vencidos) e **acerto frágil** (após os recorrentes: último acerto com Chutei/Dúvida nos últimos 14 dias).
+- Progresso → **Confiança × resultado**: quadrantes dos últimos 60 dias, acerto real por nível de confiança (calibração) e por matéria, com atalhos para revisar ilusões e acertos frágeis.
+- Respostas antigas, sem confiança, continuam valendo e ficam fora da calibração.

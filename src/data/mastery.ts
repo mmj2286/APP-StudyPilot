@@ -8,6 +8,7 @@ import { listSessions } from './sessions'
 import { retrievability, scheduler, type SchedState } from '../domain/fsrs'
 import { DEFAULT_CRITERIA, itemMastery, type ItemMastery, type MasteryCriteria, type MLog } from '../domain/mastery'
 import { buildSmartQueue, type SmartEntry } from '../domain/smart'
+import { calibrate, confFlags, type Calibration } from '../domain/confidence'
 import { todayISO } from '../lib/dates'
 
 /** Domínio por item e revisão inteligente (TD-29): junta cartões, respostas, plano, leituras e caderno de erros. */
@@ -53,7 +54,7 @@ export async function masteryAll(now = new Date()): Promise<MasteryData> {
   for (const l of logs) {
     const it = itemOf.get(l.cardId)
     if (!it) continue
-    logsByItem.set(it, [...(logsByItem.get(it) ?? []), { cardId: l.cardId, reviewedAt: l.reviewedAt, rating: l.rating, dayKey: todayISO(new Date(l.reviewedAt)) }])
+    logsByItem.set(it, [...(logsByItem.get(it) ?? []), { cardId: l.cardId, reviewedAt: l.reviewedAt, rating: l.rating, dayKey: todayISO(new Date(l.reviewedAt)), confidence: l.confidence }])
   }
   const recurByItem = new Map<string, number>()
   for (const e of book) {
@@ -75,10 +76,11 @@ function startOfToday() {
 
 /** Fila da revisão inteligente, com o motivo de cada cartão. */
 export async function smartQueue(now = new Date()): Promise<SmartEntry[]> {
-  const [cards, states, settings, book, order, plan, mastery, logsToday] = await Promise.all([
+  const [cards, states, settings, book, order, plan, mastery, logsToday, allLogs] = await Promise.all([
     listCards(), statesMap(), getSettings(), errorBook(), planOrder(), listPlanItems(ACTIVE_ID), masteryAll(now),
-    db.reviewLogs.where('reviewedAt').aboveOrEqual(startOfToday()).toArray(),
+    db.reviewLogs.where('reviewedAt').aboveOrEqual(startOfToday()).toArray(), cardLogs(),
   ])
+  const flags = confFlags(allLogs, now)
   const sch = scheduler(settings.desiredRetention)
   const retention = new Map<string, number>()
   for (const [id, s] of states) {
@@ -90,7 +92,42 @@ export async function smartQueue(now = new Date()): Promise<SmartEntry[]> {
   return buildSmartQueue({
     cards, states: states as never, now, retention,
     recurrentOpen: new Set(book.filter((e) => e.recurrent && e.status === 'aberto').map((e) => e.cardId)),
+    illusion: flags.illusion, fragile: flags.fragile,
     levels: new Map(mastery.list.map((m) => [m.itemCode, m.level])),
     planOrder: order, upcoming, newLimitLeft: Math.max(0, settings.newCardsPerDay - newToday),
   })
+}
+
+/** Confiança × resultado (RF-14): quadrantes e calibração dos últimos `days` dias, geral e por matéria. */
+export type ConfidenceReport = {
+  all: Calibration
+  byDisc: { disc: string; cal: Calibration }[]
+  /** ids pendentes: cartões (para sessão) e questões (q:<id>, para o treino) */
+  illusionCards: string[]; illusionQuestions: string[]
+  fragileCards: string[]; fragileQuestions: string[]
+  withoutConfidence: number
+}
+export async function confidenceReport(now = new Date(), days = 60): Promise<ConfidenceReport> {
+  const [logs, cards, qs] = await Promise.all([cardLogs(), listCards(), db.questions.toArray()])
+  const itemOf = new Map<string, string>(cards.filter((c) => !c.deletedAt && c.validation === 'validado' && !c.suspended).map((c) => [c.id, c.itemCode]))
+  for (const q of qs as { id: string; itemCode: string; deletedAt?: string; validation: string }[]) if (!q.deletedAt && q.validation !== 'rejeitado') itemOf.set(`q:${q.id}`, q.itemCode)
+  const known = logs.filter((l) => itemOf.has(l.cardId))
+  const since = new Date(now.getTime() - days * 86400_000).toISOString()
+  const recent = known.filter((l) => l.reviewedAt >= since)
+  const byDisc = new Map<string, typeof recent>()
+  for (const l of recent) {
+    if (!l.confidence) continue
+    const d = itemOf.get(l.cardId)!.split('-')[0]!
+    byDisc.set(d, [...(byDisc.get(d) ?? []), l])
+  }
+  const flags = confFlags(known, now)
+  const split = (set: Set<string>) => [...set].filter((id) => itemOf.has(id))
+  const ill = split(flags.illusion), fra = split(flags.fragile)
+  return {
+    all: calibrate(recent),
+    byDisc: [...byDisc].map(([disc, l]) => ({ disc, cal: calibrate(l) })),
+    illusionCards: ill.filter((id) => !id.startsWith('q:')), illusionQuestions: ill.filter((id) => id.startsWith('q:')),
+    fragileCards: fra.filter((id) => !id.startsWith('q:')), fragileQuestions: fra.filter((id) => id.startsWith('q:')),
+    withoutConfidence: recent.filter((l) => !l.confidence).length,
+  }
 }

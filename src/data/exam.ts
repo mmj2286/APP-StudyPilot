@@ -88,6 +88,14 @@ export async function answer(id: string, idx: number, choice: number) {
   answers[idx] = answers[idx] === choice ? -1 : choice
   return putSim({ ...s, answers })
 }
+/** Confiança informada numa questão do simulado (0 = limpar). */
+export async function setConfidence(id: string, idx: number, c: number) {
+  const s = await getSimulation(id)
+  if (!s || s.finishedAt) return
+  const confidence = s.confidence?.length === s.items.length ? [...s.confidence] : s.items.map(() => 0)
+  confidence[idx] = confidence[idx] === c ? 0 : c
+  return putSim({ ...s, confidence })
+}
 export async function toggleMark(id: string, idx: number) {
   const s = await getSimulation(id)
   if (!s || s.finishedAt) return
@@ -108,6 +116,7 @@ export async function finish(id: string) {
   const logs = s.items.map((it, i) => ReviewLog.parse({
     id: uid('lg'), cardId: it.ref, reviewedAt: stamp, rating: s.answers[i] === it.answer ? 3 : 1, responseMs: 0,
     typedAnswer: s.answers[i]! >= 0 ? `(${'abcde'[s.answers[i]!]}) ${it.options[s.answers[i]!]}` : '(em branco)', stateBefore: 'simulado', sessionId: s.id, createdAt: stamp, updatedAt: stamp,
+    confidence: s.answers[i]! >= 0 && (s.confidence?.[i] ?? 0) > 0 ? s.confidence![i] : undefined,
   }))
   await db.transaction('rw', db.simulations, db.reviewLogs, async () => {
     await db.reviewLogs.bulkPut(logs)
@@ -122,10 +131,10 @@ export async function discardSimulation(id: string) {
 }
 
 /** Treino de questões do banco (refazer do caderno ou por item): registra como "questao". */
-export async function logQuestion(q: TQuestion, choice: number, ms: number) {
+export async function logQuestion(q: TQuestion, choice: number, ms: number, confidence?: number) {
   const now = iso()
   await db.reviewLogs.put(ReviewLog.parse({
     id: uid('lg'), cardId: `q:${q.id}`, reviewedAt: now, rating: choice === q.answer ? 3 : 1, responseMs: Math.round(ms),
-    typedAnswer: `(${'abcde'[choice]}) ${q.options[choice]}`, stateBefore: 'questao', createdAt: now, updatedAt: now,
+    typedAnswer: `(${'abcde'[choice]}) ${q.options[choice]}`, stateBefore: 'questao', createdAt: now, updatedAt: now, confidence: confidence || undefined,
   }))
 }

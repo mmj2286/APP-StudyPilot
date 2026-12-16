@@ -20,6 +20,8 @@
 | Computador: barra lateral e Ajustes fixos | ✅ 0.14.2 (TD-34) | 14/12/2026 |
 | Leitor: continuar de onde parou, inclusive trocando de aparelho | ✅ 0.14.0 / 0.14.1 (TD-33, F-15) | 14/12/2026 |
 | E12 simulados + banco de questões inéditas | ✅ motor 0.13.0 (TD-30, F-14); **banco completo: 1.000 questões conferidas** (TD-35) — cobre 1 questão nova por simulado quinzenal em cada item | 15/12/2026 |
+| V3 – E13 índice de confiança | ✅ 0.15.0 (TD-36, RF-14) — cartões, treino de questões e simulado; caderno de erros "errou com certeza"; faixas ilusão/frágil na revisão; Progresso → Confiança × resultado | 16/12/2026 |
+| V3 – E14 a E18 (domínio 3D, calculadora, RIPEAM visual, desenhos, mapa) | ⏳ planejado | — |
 
 ## E0 — verificação
 - [x] `npm test` (7 testes) e `npm run build` OK; service worker e manifest gerados.
@@ -105,3 +107,8 @@
 - [x] Por matéria: Manobrabilidade 150 · Arte Naval 125 · Navegação em Águas Restritas 254 · Legislação 284 · Meteorologia/Oceanografia 55 · Comunicações 30 · Conhecimentos Gerais 102.
 - [x] Correções após publicar: citações de capítulo não conferidas removidas; afirmativa do MacElrevey corrigida; frases sem apoio no resumo retiradas (Clark, Stopford, Publicações DHN); enunciado do Pimenta reescrito (antigo com `deletedAt`).
 - Atenção: itens com resumo gerado por IA e não conferido com o livro (Hensen *Tug Use in Port*, Santos, PIANC 235/117, Ynoue, Bento, Bertram, Hensen & van der Laan, CIS) têm questões só de conceitos gerais; revisar no app quando aparecerem.
+
+## E13 — índice de confiança (16/12/2026)
+- [x] Spec: RF-14 e critérios E13; `ReviewLog.confidence?` e `Simulation.confidence?` (opcionais, sem migração).
+- [x] `domain/confidence.ts` (quadrantes, nota limitada, calibração, ilusão/frágil) com testes; `npx vitest run` 102/102; build OK.
+- [ ] Conferir no iPhone (430×932) e no computador: botões de confiança e atalhos 1–4.

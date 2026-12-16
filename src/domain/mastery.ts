@@ -1,6 +1,6 @@
 /**
  * Domínio por item (RF-11, TD-29): função pura, recalculada sempre (o nível pode cair).
- * Acerto = qualquer nota exceto "Errei" (rating 1). Usa as últimas WINDOW respostas do item.
+ * Acerto = qualquer nota exceto "Errei" (rating 1), salvo se chutado (confiança 1). Usa as últimas WINDOW respostas do item.
  */
 
 export type MasteryLevel = 'nao_iniciado' | 'estudado' | 'revisado' | 'consolidacao' | 'dominado'
@@ -18,7 +18,9 @@ export const DEFAULT_CRITERIA: MasteryCriteria = {
 }
 export const WINDOW = 20
 
-export type MLog = { cardId: string; reviewedAt: string; rating: number; dayKey: string }
+export type MLog = { cardId: string; reviewedAt: string; rating: number; dayKey: string; confidence?: number }
+/** Acerto no domínio: nota diferente de "Errei" e não chutado (RF-14). */
+export const masteryHit = (l: MLog) => l.rating > 1 && l.confidence !== 1
 export type ItemInput = {
   itemCode: string
   cardIds: string[]
@@ -45,7 +47,7 @@ export function itemMastery(inp: ItemInput, c: MasteryCriteria = DEFAULT_CRITERI
   const logs = inp.logs.filter((l) => ids.has(l.cardId)).sort((a, b) => a.reviewedAt.localeCompare(b.reviewedAt))
   const recent = logs.slice(-WINDOW)
   const attempts = recent.length
-  const acc = attempts ? recent.filter((l) => l.rating > 1).length / attempts : null
+  const acc = attempts ? recent.filter(masteryHit).length / attempts : null
   const dayKeys = [...new Set(recent.map((l) => l.dayKey))].sort()
   const days = dayKeys.length
   const spanDays = days ? dayDiff(dayKeys[0]!, dayKeys[days - 1]!) : 0

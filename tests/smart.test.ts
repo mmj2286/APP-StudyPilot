@@ -25,6 +25,12 @@ describe('domínio por item', () => {
     expect(r.next.some((n) => /respostas/.test(n))).toBe(true)
   })
 
+  it('acerto chutado (confiança 1) não conta como acerto', () => {
+    const logs = [log('a', '2027-01-04', 3), log('b', '2027-01-05', 3)]
+    expect(itemMastery({ ...base, logs }).acc).toBe(1)
+    expect(itemMastery({ ...base, logs: logs.map((l) => ({ ...l, confidence: 1 })) }).acc).toBe(0)
+  })
+
   it('dominado exige tudo; erro recorrente aberto ou retenção baixa derrubam', () => {
     const days = ['2027-01-04', '2027-01-06', '2027-01-08', '2027-01-12']
     const logs = days.flatMap((d) => [log('a', d, 3), log('b', d, 3), log('a', d, 4, 11)])
@@ -66,6 +72,19 @@ describe('revisão inteligente', () => {
       'vencido:v1', 'vencido:v2', 'vencido:v3', // I, II, I — intercalado por matéria, mais atrasado primeiro
       'recorrente:r1', 'fraco:f1', 'novo:n2', 'plano:p1', 'antigo:o1',
     ])
+  })
+
+  it('faixas de confiança: ilusão logo após vencidos; acerto frágil após recorrentes (RF-14)', () => {
+    const cards = [C('v1', 'I-1'), C('r1', 'III-1'), C('i1', 'II-1'), C('g1', 'IV-1'), C('o1', 'V-1')]
+    const states = new Map<string, ReturnType<typeof S>>([
+      ['v1', S('2027-01-20T00:00:00Z')], ['r1', S('2027-03-01T00:00:00Z')], ['i1', S('2027-03-01T00:00:00Z')],
+      ['g1', S('2027-03-01T00:00:00Z')], ['o1', S('2027-03-01T00:00:00Z', '2026-12-01T00:00:00Z')],
+    ])
+    const q = buildSmartQueue({
+      cards, states, now, retention: new Map(), recurrentOpen: new Set(['r1', 'i1']), illusion: new Set(['i1', 'v1']), fragile: new Set(['g1']),
+      levels: new Map(), planOrder: new Map(), upcoming: [], newLimitLeft: 0,
+    })
+    expect(q.map((e) => `${e.reason}:${e.id}`)).toEqual(['vencido:v1', 'ilusao:i1', 'recorrente:r1', 'fragil:g1', 'antigo:o1'])
   })
 })
 

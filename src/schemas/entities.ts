@@ -134,6 +134,8 @@ export const ExamItem = z.object({
 export const Simulation = z.object({
   ...base, config: z.object({ mode: z.enum(['completa', 'personalizado']), disciplines: z.array(z.string()), count: z.number().int(), minutes: z.number().int() }),
   items: z.array(ExamItem), answers: z.array(z.number().int().min(-1).max(4)), marked: z.array(z.boolean()),
+  /** confiança por questão (0 = não informada) — RF-14 */
+  confidence: z.array(z.number().int().min(0).max(4)).optional(),
   startedAt: z.string(), deadline: z.string(), finishedAt: z.string().optional(),
   score: z.object({ earned: z.number(), max: z.number(), grade70: z.number(), correct: z.number(), answered: z.number(), durationSec: z.number() }).optional(),
 })
@@ -147,6 +149,8 @@ export const CardState = z.object({
 export const ReviewLog = z.object({
   ...base, cardId: z.string(), reviewedAt: z.string(), rating: z.number().int().min(1).max(4), responseMs: z.number(),
   typedAnswer: z.string().optional(), stateBefore: z.string(), sessionId: z.string().optional(),
+  /** confiança antes de ver a resposta (RF-14): 1 Chutei · 2 Tenho dúvida · 3 Razoavelmente seguro · 4 Certeza */
+  confidence: z.number().int().min(1).max(4).optional(),
 })
 
 export const Setting = z.object({

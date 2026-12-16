@@ -309,3 +309,14 @@ Em vez de uma tabela ErrorRecord que duplicaria os ReviewLogs (e poderia divergi
 - 21 simulados quinzenais (17/01 → 24/10/2027). Cada item precisa de questões só a partir do simulado seguinte à sua entrada no cronograma (semanas do plano original mapeadas para o plano ativo).
 - Normas pequenas que compartilham o mesmo resumo contam como um grupo (transferência de prático II-3 a II-7; DP III-14/15; manobrabilidade I-6/7; REB IV-22/25; IV-23/24; Bertram I-4/5): meta de 992 em vez de 1.133. O banco fechou com 1.000.
 - Ferramentas locais (não versionadas, em `tools/out/`): `questions/common.py` (validações: 5 opções distintas, ≥ 4 afirmativas, enunciado ≥ 120 caracteres, rodízio da letra do gabarito) e `questions/gap.py` (falta por item/grupo).
+
+## TD-36 — Índice de confiança (16/12/2026)
+- Pedido do usuário: informar a confiança antes de ver a resposta e cruzar com o resultado para achar "acerta mas não domina" e "erra mas acredita que sabe".
+- 4 níveis (1 Chutei · 2 Tenho dúvida · 3 Razoavelmente seguro · 4 Certeza); alta = 3–4. Quadrantes: domínio, acerto frágil, lacuna conhecida, ilusão de domínio.
+- Gravado em `ReviewLog.confidence` (opcional; respostas antigas valem e ficam fora da calibração). No simulado, `Simulation.confidence[]` (0 = não informada) e copiado para os registros na entrega. Confiança é opcional no simulado para não alterar o ritmo de prova.
+- Nos cartões os 4 botões substituem "Mostrar resposta" (custo zero de toques). A nota é limitada: Chutei → no máximo Difícil, Dúvida → no máximo Bom — um acerto inseguro não empurra o cartão para longe no FSRS.
+- Domínio por item: acerto com Chutei não conta. Caderno de erros: erro com confiança alta = "errou com certeza", primeiro da lista e com aba própria.
+- Revisão inteligente: faixa "ilusão" (último erro com confiança alta, sem acerto seguro depois) após os vencidos; faixa "frágil" (última resposta, nos últimos 14 dias, foi acerto com Chutei/Dúvida) após os recorrentes, dentro do limite de extras.
+- Calibração: acerto real por nível comparado a 25/50/75/95%; viés ponderado indica excesso ou falta de confiança. Questões entram no relatório como `q:<id>`.
+- Treino de legislação fica sem confiança nesta etapa (exercício de lacunas, já muito rápido).
+- Dimensão "explicar" descartada pelo usuário; E14 usará memorizar, resolver e relacionar.

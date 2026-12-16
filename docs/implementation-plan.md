@@ -51,6 +51,12 @@
 | **E6** | Endurecimento iPhone, Playwright WebKit, README (execução, publicação, backup) | MVP aprovado no aparelho | E6 |
 | V2 | E7 questões (provas 2006–2012) · E8 caderno de erros · E9 legislação · E10 revisão inteligente · E11 progresso/domínio | | |
 | V3 | Simulados, cumulativos, lacunas, relatórios, caderno ZP-19 | | |
+| **E13** | Índice de confiança (RF-14): Chutei/Dúvida/Seguro/Certeza antes da resposta; quadrantes; calibração | ilusões e acertos frágeis priorizados | E13 |
+| **E14** | Domínio em 3 dimensões: memorizar (cartões), resolver (questões), relacionar (mapa) | "o que eu realmente aprendi" por item | E14 |
+| **E15** | Calculadora de manobra e estabilidade com passo a passo, desenho e modo treino (só fórmulas da bibliografia) | | E15 |
+| **E16** | RIPEAM visual: luzes, marcas e sinais sonoros; busca por situação; quiz | | E16 |
+| **E17** | Identificação de partes em desenhos originais (SVG), agendada pelo FSRS | | E17 |
+| **E18** | Mapa de conhecimento: disciplina → capítulo → conceito, dependências e lacunas | | E18 |
 
 Meta: MVP (E0–E6) pronto antes de **04/01/2027**, para o plano começar já no app.
 

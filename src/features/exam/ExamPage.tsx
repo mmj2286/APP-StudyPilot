@@ -4,7 +4,9 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Bookmark, ChevronLeft, ChevronRight, Grid3x3, Send } from 'lucide-react'
 import { Card, Page } from '../../ui/Page'
 import { Sheet, btnPrimary, btnSecondary } from '../../ui/Sheet'
-import { answer, discardSimulation, finish, getSimulation, listSimulations, toggleMark, type TSimulation } from '../../data/exam'
+import { answer, discardSimulation, finish, getSimulation, listSimulations, setConfidence, toggleMark, type TSimulation } from '../../data/exam'
+import { calibrate, quadrant, QUADRANTS } from '../../domain/confidence'
+import { ConfidencePicker, QuadBadge } from '../study/Confidence'
 import { CUT, SCALE, fmtPts, grade, type TExamItem } from '../../domain/exam'
 import { QuestionView } from './QuestionView'
 import { listBibItems } from '../../data/library'
@@ -65,6 +67,7 @@ function Run({ sim }: { sim: TSimulation }) {
       <div className="mb-3 rounded-2xl border border-line bg-card p-5 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:px-6 lg:py-4 [&>div]:lg:min-h-0 [&>div]:lg:flex-1">
         <QuestionView q={it} chosen={sim.answers[i] ?? -1} onChoose={(c) => void answer(sim.id, i, c)} split biblio={names.item(it.itemCode)} />
       </div>
+      {(sim.answers[i] ?? -1) >= 0 && <div className="mb-3"><ConfidencePicker compact label="Confiança (opcional)" selected={sim.confidence?.[i] || undefined} onPick={(c) => void setConfidence(sim.id, i, c)} /></div>}
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => void toggleMark(sim.id, i)} aria-pressed={sim.marked[i]}
           className={`flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-sm font-semibold ${sim.marked[i] ? 'bg-amber/15 text-amber' : 'text-muted'}`}>
@@ -112,6 +115,8 @@ function Result({ sim }: { sim: TSimulation }) {
   const s = sim.score!
   const prev = extra?.prev[0]
   const weak = [...g.byItem].filter((b) => b.correct < b.n).sort((a, b) => a.correct / a.n - b.correct / b.n).slice(0, 6)
+  const quadOf = (k: number) => { const c = sim.confidence?.[k] ?? 0; return c > 0 && sim.answers[k]! >= 0 ? quadrant(sim.answers[k] === (sim.items[k] as TExamItem).answer, c) : undefined }
+  const cal = calibrate(sim.items.map((it, k) => ({ cardId: String(k), reviewedAt: '', rating: sim.answers[k] === (it as TExamItem).answer ? 3 : 1, confidence: sim.answers[k]! >= 0 ? (sim.confidence?.[k] || undefined) : undefined })))
   const shown = sim.items.map((it, k) => ({ it: it as TExamItem, k })).filter(({ it, k }) => filter === 'todas' || (filter === 'marcadas' ? sim.marked[k] : sim.answers[k] !== it.answer))
 
   return (
@@ -122,6 +127,15 @@ function Result({ sim }: { sim: TSimulation }) {
         <p className="mt-1 text-xs text-muted">{fmtPts(s.earned)} de {fmtPts(s.max)} pontos das questões · {s.answered} respondidas{prev ? ` · anterior: ${fmtPts(prev.score!.grade70)}` : ''}</p>
       </Card>
 
+      {cal.n > 0 && (
+        <Card className="mb-4 text-sm">
+          <p className="font-medium">Confiança × resultado <span className="font-normal text-muted">({cal.n} questões com confiança)</span></p>
+          <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {QUADRANTS.map((k) => <div key={k} className="flex items-center justify-between gap-2"><QuadBadge q={k} /><b>{cal.quadrants[k]}</b></div>)}
+          </div>
+          {cal.quadrants.ilusao > 0 && <p className="mt-2 text-xs text-muted">As ilusões de domínio vão para o caderno de erros como "errou com certeza" e voltam primeiro na revisão.</p>}
+        </Card>
+      )}
       <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">Por matéria</h2>
       <Card className="mb-4 p-0">
         <ul className="divide-y divide-line">
@@ -157,7 +171,7 @@ function Result({ sim }: { sim: TSimulation }) {
       <ul className="grid gap-3">
         {shown.map(({ it, k }) => (
           <li key={k}><Card>
-            <p className="mb-2 text-xs font-semibold text-muted">Questão {k + 1} · {names.full(it.itemCode)} · {sim.answers[k]! < 0 ? 'em branco' : sim.answers[k] === it.answer ? 'acertou' : 'errou'}</p>
+            <p className="mb-2 text-xs font-semibold text-muted">Questão {k + 1} · {names.full(it.itemCode)} · {sim.answers[k]! < 0 ? 'em branco' : sim.answers[k] === it.answer ? 'acertou' : 'errou'} {quadOf(k) && <QuadBadge q={quadOf(k)!} />}</p>
             <QuestionView q={it} chosen={sim.answers[k] ?? -1} reveal split biblio={names.item(it.itemCode)} />
           </Card></li>
         ))}
