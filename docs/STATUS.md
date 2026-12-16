@@ -25,7 +25,7 @@
 | V3 – E15 calculadora de manobra | ✅ 0.17.0 (TD-38, RF-16) — 7 calculadoras com passo a passo, desenho e treino | 16/12/2026 |
 | V3 – E16 RIPEAM visual | ✅ 0.18.0 (TD-39, RF-17) — 43 situações no repositório privado; consultar, "O que vejo?", quiz com confiança | 16/12/2026 |
 | V3 – E17 identificar partes em desenhos | ✅ 0.19.0 (TD-40, RF-18) — 6 desenhos próprios, 61 cartões com FSRS | 16/12/2026 |
-| V3 – E18 mapa de conhecimento | ⏳ planejado | — |
+| V3 – E18 mapa de conhecimento | ✅ 0.20.0 (TD-41, RF-19) — 26 conceitos, 32 dependências, cartões de relação | 16/12/2026 |
 
 ## E0 — verificação
 - [x] `npm test` (7 testes) e `npm run build` OK; service worker e manifest gerados.
@@ -135,3 +135,8 @@
 - [x] `domain/diagram.ts` (marcadores, nomes, cartões) com testes; 120/120; build OK.
 - [x] 6 desenhos e 61 cartões publicados no repositório privado; frente e verso conferidos em 430 px (Chromium).
 - [ ] Conferir no iPhone: legibilidade dos números e do "?" na frente do cartão.
+
+## E18 — mapa de conhecimento (16/12/2026)
+- [x] `domain/conceptmap.ts` (material por palavra-chave, camadas, lacunas, cartões de relação) com testes; 124/124; build OK.
+- [x] Conceitos e 32 cartões de relação publicados no repositório privado; cobertura conferida (cada conceito com 10 a 130 cartões e 1 a 28 questões).
+- [ ] Conferir no iPhone: arrastar o grafo e abrir o detalhe do conceito.

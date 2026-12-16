@@ -103,3 +103,8 @@
 - [ ] 6 desenhos próprios e 61 cartões; frente sem nomes, só o "?"; verso com o nome.
 - [ ] Treinar o desenho abre sessão só com os seus cartões; cartões entram na revisão diária e no domínio.
 - [ ] SVG sanitizado; nenhum desenho no repositório público.
+
+## E18 — Mapa de conhecimento
+- [ ] 26 conceitos e 32 dependências; estado pelos cartões/questões dos itens com as palavras-chave.
+- [ ] "Comece por aqui" aponta a base fraca antes do resto; grafo navegável no iPhone (arrastar) e no computador.
+- [ ] Cartões de relação entram na revisão e na dimensão Relacionar.

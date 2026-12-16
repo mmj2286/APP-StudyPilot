@@ -166,3 +166,11 @@
 - Tela do desenho: números sobre o desenho; lista "toque para ver" (nome, explicação, como lembrar); "Mostrar nomes"; "Treinar" abre uma sessão com os cartões do desenho.
 - Cada parte é um cartão `image_occlusion` (FSRS, confiança, domínio, caderno de erros): frente = desenho com só um "?" na parte pedida; verso = nome, explicação e mnemônico, com o número revelado. `mediaId = <id do desenho>#<parte>`.
 - Desenhos, nomes e explicações só no repositório privado (`contents`, tipo `diagrama`); o SVG passa pelo sanitizador.
+
+## RF-19 Mapa de conhecimento [V3 — E18]
+- Progresso → Mapa de conhecimento: matéria → item (capítulo) → conceito, com dependências ("depende de" / "é base para") e o porquê de cada uma.
+- Estado de cada conceito (ok · parcial · fraco · não testado · sem material) pelas respostas a cartões e questões **dos itens do conceito que tratam dele** (palavras-chave) e aos cartões de relação do mapa; mesmos critérios de RF-15 (janela 20, ≥ 5 respostas, ≥ 80%, 2 dias, ≤ 45 dias; chute não conta).
+- Abas: **Comece por aqui** (1. reforce a base: fracos/não testados que sustentam outros; atenção: conceito em andamento com pré-requisito fraco; 2. pronto para avançar), **Por matéria** e **Dependências** (grafo em camadas, base à esquerda).
+- Detalhe do conceito: resumo, estado e o que falta, pré-requisitos com o porquê, dependentes, itens onde aparece, "Treinar cartões" e "Resolver questões" do conceito (nunca vistos → errados/chutados → antigos).
+- Cada dependência vira um cartão de relação ("como A ajuda a entender B?", tag `relacao`), que alimenta a dimensão Relacionar (RF-15).
+- Conceitos, dependências e textos só no repositório privado (`contents`, tipo `conceito`).

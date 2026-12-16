@@ -347,3 +347,10 @@ Em vez de uma tabela ErrorRecord que duplicaria os ReviewLogs (e poderia divergi
 - Cada parte vira um cartão `image_occlusion` em vez de um quiz próprio: assim ganha FSRS, confiança, domínio, revisão inteligente e caderno de erros sem código novo. O cartão aponta para o desenho por `mediaId = <conteúdo>#<parte>`; o desenho é montado na hora (marcadores por código) e passa pelo `sanitizeSvg`.
 - `tools/publish-contents.ts diagrama` publica o desenho e gera/atualiza os cartões (`cd-` + sha1), sem tocar nos que o usuário editou no app.
 - Nomes perto da borda do desenho alinham para dentro; perto do rodapé, ficam acima do número.
+
+## TD-41 — Mapa de conhecimento (16/12/2026)
+- Conceito = registro `contents` tipo `conceito` com itens, resumo, palavras-chave e pré-requisitos (cada um com o "porquê"). A evidência não exige reetiquetar os 7.570 cartões: usa os cartões/questões dos itens do conceito cujo texto (sem acento) contém uma palavra-chave, mais os cartões de relação com a tag `conceito:<chave>`. A cobertura foi medida antes de publicar.
+- Estado com o mesmo `evalDim` de TD-37 (janela 20, mínimo 5 respostas) — critérios iguais aos do domínio em 3 dimensões.
+- Lacunas: base = fraco/não testado com dependentes; "pronto para avançar" = base ok e o próprio conceito não; "base fraca" = conceito praticado com pré-requisito fraco.
+- Grafo em camadas da esquerda para a direita (cabe melhor no celular que de cima para baixo), ordenado pelo baricentro em ida-volta-ida para cruzar menos linhas.
+- Cada dependência gera um cartão de relação (tag `relacao`), que entra na dimensão Relacionar de TD-37 e na revisão diária.
