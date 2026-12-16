@@ -21,7 +21,8 @@
 | Leitor: continuar de onde parou, inclusive trocando de aparelho | ✅ 0.14.0 / 0.14.1 (TD-33, F-15) | 14/12/2026 |
 | E12 simulados + banco de questões inéditas | ✅ motor 0.13.0 (TD-30, F-14); **banco completo: 1.000 questões conferidas** (TD-35) — cobre 1 questão nova por simulado quinzenal em cada item | 15/12/2026 |
 | V3 – E13 índice de confiança | ✅ 0.15.0 (TD-36, RF-14) — cartões, treino de questões e simulado; caderno de erros "errou com certeza"; faixas ilusão/frágil na revisão; Progresso → Confiança × resultado | 16/12/2026 |
-| V3 – E14 a E18 (domínio 3D, calculadora, RIPEAM visual, desenhos, mapa) | ⏳ planejado | — |
+| V3 – E14 domínio em 3 dimensões | ✅ 0.16.0 (TD-37, RF-15) — memorizar · resolver · relacionar; "aprendido de verdade"; Dominado exige as 3 | 16/12/2026 |
+| V3 – E15 a E18 (calculadora, RIPEAM visual, desenhos, mapa) | ⏳ planejado | — |
 
 ## E0 — verificação
 - [x] `npm test` (7 testes) e `npm run build` OK; service worker e manifest gerados.
@@ -112,3 +113,7 @@
 - [x] Spec: RF-14 e critérios E13; `ReviewLog.confidence?` e `Simulation.confidence?` (opcionais, sem migração).
 - [x] `domain/confidence.ts` (quadrantes, nota limitada, calibração, ilusão/frágil) com testes; `npx vitest run` 102/102; build OK.
 - [ ] Conferir no iPhone (430×932) e no computador: botões de confiança e atalhos 1–4.
+
+## E14 — domínio em 3 dimensões (16/12/2026)
+- [x] Spec RF-15 e critérios E14; `domain/dimensions.ts` puro com testes; `npx vitest run` 106/106; build OK.
+- [ ] Conferir no iPhone e no computador a tela Domínio por item.

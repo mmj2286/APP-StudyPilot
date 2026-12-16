@@ -13,6 +13,7 @@ const steps: { t: string; d: string }[] = [
 
 /** Técnicas usadas nos cartões (TD-24). */
 const techniques: { t: string; d: string }[] = [
+  { t: 'Domínio em 3 dimensões', d: 'Um item só conta como aprendido quando você prova, com respostas recentes, que consegue memorizar (cartões), resolver (questões) e relacionar (casos e contrastes). Ler o resumo não basta. Veja em Progresso → Domínio por item.' },
   { t: 'Confiança antes da resposta', d: 'Dizer a confiança antes de ver a resposta separa o que você sabe do que só parece saber. Errar com certeza (ilusão de domínio) e acertar chutando (acerto frágil) voltam primeiro na revisão. Veja em Progresso → Confiança × resultado.' },
   { t: 'Lembrar antes de ver', d: 'Tente responder antes de virar, mesmo chutando. Tentar e errar, com a resposta logo em seguida, fixa mais do que só ler.' },
   { t: 'Acertar de novo em dias diferentes', d: 'Um acerto não basta: o conteúdo só fica quando você acerta em várias sessões espaçadas. O FSRS marca essas voltas.' },

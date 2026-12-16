@@ -8,6 +8,7 @@ import { listSessions } from './sessions'
 import { retrievability, scheduler, type SchedState } from '../domain/fsrs'
 import { DEFAULT_CRITERIA, itemMastery, type ItemMastery, type MasteryCriteria, type MLog } from '../domain/mastery'
 import { buildSmartQueue, type SmartEntry } from '../domain/smart'
+import { applyDims, combineDims, pickForTraining, evalDim, isRelationalCard, isRelationalQuestion, memorizarDim, RELACIONAR, RESOLVER, type ItemDims } from '../domain/dimensions'
 import { calibrate, confFlags, type Calibration } from '../domain/confidence'
 import { todayISO } from '../lib/dates'
 
@@ -33,11 +34,16 @@ export async function getCriteria(): Promise<MasteryCriteria> {
   return { ...DEFAULT_CRITERIA, ...((await getSettings()).mastery ?? {}) }
 }
 
-export type MasteryData = { list: ItemMastery[]; byItem: Map<string, ItemMastery>; titles: Map<string, string>; criteria: MasteryCriteria }
+export type MasteryData = {
+  list: ItemMastery[]; byItem: Map<string, ItemMastery>; titles: Map<string, string>; criteria: MasteryCriteria
+  /** RF-15: 3 dimensões por item e os materiais para treinar cada uma */
+  dims: Map<string, ItemDims>
+  material: Map<string, { questions: string[]; relCards: string[]; relQuestions: string[] }>
+}
 
 export async function masteryAll(now = new Date()): Promise<MasteryData> {
-  const [bib, cards, states, logs, studied, book, criteria, settings] = await Promise.all([
-    listBibItems(), listCards(), statesMap(), cardLogs(), studiedItems(), errorBook(), getCriteria(), getSettings(),
+  const [bib, cards, states, logs, studied, book, criteria, settings, questions] = await Promise.all([
+    listBibItems(), listCards(), statesMap(), cardLogs(), studiedItems(), errorBook(), getCriteria(), getSettings(), db.questions.toArray(),
   ])
   const sch = scheduler(settings.desiredRetention)
   const usable = cards.filter((c) => c.validation === 'validado' && !c.suspended && !c.deletedAt)
@@ -61,11 +67,46 @@ export async function masteryAll(now = new Date()): Promise<MasteryData> {
     const it = itemOf.get(e.cardId)
     if (it && e.recurrent && e.status === 'aberto') recurByItem.set(it, (recurByItem.get(it) ?? 0) + 1)
   }
+  // RF-15: questões (resolver) e material relacional (relacionar) por item
+  const material = new Map<string, { questions: string[]; relCards: string[]; relQuestions: string[] }>()
+  const mat = (code: string) => { let m = material.get(code); if (!m) material.set(code, (m = { questions: [], relCards: [], relQuestions: [] })); return m }
+  for (const q of questions as { id: string; itemCode: string; kind: string; validation: string; deletedAt?: string }[]) {
+    if (q.deletedAt || q.validation !== 'validado') continue
+    mat(q.itemCode).questions.push(`q:${q.id}`)
+    if (isRelationalQuestion(q)) mat(q.itemCode).relQuestions.push(`q:${q.id}`)
+  }
+  for (const c of usable) if (isRelationalCard(c)) mat(c.itemCode).relCards.push(c.id)
+  const qItem = new Map<string, string>()
+  for (const [code, m] of material) for (const id of m.questions) qItem.set(id, code)
+  const allLogsByItem = new Map<string, MLog[]>(logsByItem)
+  for (const l of logs) {
+    const it = qItem.get(l.cardId)
+    if (!it) continue
+    allLogsByItem.set(it, [...(allLogsByItem.get(it) ?? []), { cardId: l.cardId, reviewedAt: l.reviewedAt, rating: l.rating, dayKey: todayISO(new Date(l.reviewedAt)), confidence: l.confidence }])
+  }
   const codes = [...new Set([...bib.map((b) => b.itemCode), ...byItemCards.keys()])]
-  const list = codes.map((code) => itemMastery({
-    itemCode: code, cardIds: byItemCards.get(code) ?? [], retention, logs: logsByItem.get(code) ?? [], studied: studied.has(code), openRecurrent: recurByItem.get(code) ?? 0,
-  }, criteria))
-  return { list, byItem: new Map(list.map((m) => [m.itemCode, m])), titles: new Map(bib.map((b) => [b.itemCode, b.title])), criteria }
+  const dims = new Map<string, ItemDims>()
+  const list = codes.map((code) => {
+    const m = itemMastery({
+      itemCode: code, cardIds: byItemCards.get(code) ?? [], retention, logs: logsByItem.get(code) ?? [], studied: studied.has(code), openRecurrent: recurByItem.get(code) ?? 0,
+    }, criteria)
+    const mt = material.get(code) ?? { questions: [], relCards: [], relQuestions: [] }
+    const il = allLogsByItem.get(code) ?? []
+    const d = combineDims(code, {
+      memorizar: memorizarDim(m),
+      resolver: evalDim('resolver', new Set(mt.questions), il, now, RESOLVER),
+      relacionar: evalDim('relacionar', new Set([...mt.relCards, ...mt.relQuestions]), il, now, RELACIONAR),
+    })
+    dims.set(code, d)
+    return applyDims(m, d)
+  })
+  for (const [code, m] of material) {
+    const il = allLogsByItem.get(code) ?? []
+    m.questions = pickForTraining(m.questions, il, m.questions.length)
+    m.relCards = pickForTraining(m.relCards, il, m.relCards.length)
+    m.relQuestions = pickForTraining(m.relQuestions, il, m.relQuestions.length)
+  }
+  return { list, byItem: new Map(list.map((m) => [m.itemCode, m])), titles: new Map(bib.map((b) => [b.itemCode, b.title])), criteria, dims, material }
 }
 
 function startOfToday() {

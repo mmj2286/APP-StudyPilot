@@ -320,3 +320,10 @@ Em vez de uma tabela ErrorRecord que duplicaria os ReviewLogs (e poderia divergi
 - Calibração: acerto real por nível comparado a 25/50/75/95%; viés ponderado indica excesso ou falta de confiança. Questões entram no relatório como `q:<id>`.
 - Treino de legislação fica sem confiança nesta etapa (exercício de lacunas, já muito rápido).
 - Dimensão "explicar" descartada pelo usuário; E14 usará memorizar, resolver e relacionar.
+
+## TD-37 — Domínio em 3 dimensões (16/12/2026)
+- Pedido do usuário: verificar se consegue memorizar, resolver e relacionar (explicar descartado), e não considerar domínio só por ter lido.
+- Memorizar reaproveita o nível de TD-29 (cartões); resolver usa os registros `q:<id>` (treino e simulado), que antes ficavam fora do domínio; relacionar usa material já existente: cartões tipo "caso" ou com tag contraste/caso/relação (≈ 490) e questões de caso (218). E18 acrescentará cartões de relação do mapa com a tag "relacao".
+- Critérios de resolver/relacionar: janela de 10, ok ≥ 80% com ≥ 5 (resolver) ou ≥ 3 (relacionar) respostas em ≥ 2 dias; fraco < 60%; evidência > 45 dias = parcial (prova de que "ainda lembra"). Chute (confiança 1) não é acerto.
+- "Dominado" passa a exigir resolver e relacionar ok quando o item tem material; o rebaixamento é feito por `applyDims`, mantendo `itemMastery` intacto (testes de TD-29 continuam valendo).
+- Dimensões sem material não bloqueiam; um item sem nenhuma resposta nunca é "aprendido".

@@ -129,3 +129,13 @@
   - Revisão inteligente: duas faixas novas — **ilusão de domínio** (logo após os vencidos) e **acerto frágil** (após os recorrentes: último acerto com Chutei/Dúvida nos últimos 14 dias).
 - Progresso → **Confiança × resultado**: quadrantes dos últimos 60 dias, acerto real por nível de confiança (calibração) e por matéria, com atalhos para revisar ilusões e acertos frágeis.
 - Respostas antigas, sem confiança, continuam valendo e ficam fora da calibração.
+
+## RF-15 Domínio em 3 dimensões [V3 — E14]
+- Pergunta que a tela responde: **"O que eu realmente aprendi e ainda consigo lembrar?"** Ler o resumo não conta como domínio.
+- Por item, três dimensões (a dimensão "explicar" foi descartada pelo usuário):
+  - **Memorizar** — cartões do item: reaproveita o nível do domínio por item (RF-11: acerto, dias, intervalo, retenção FSRS, erros recorrentes).
+  - **Resolver** — questões do banco e dos simulados do item: últimas 10 respostas; ok com ≥ 80% de acerto, ≥ 5 respostas, em ≥ 2 dias e a última há ≤ 45 dias; fraco abaixo de 60%.
+  - **Relacionar** — cartões de caso ou marcados "contraste"/"caso"/"relação" e questões de caso: mesmos critérios, com ≥ 3 respostas. O mapa de conhecimento (E18) acrescentará material.
+- Estados: sem material · não testado · fraco · parcial · ok. Acerto chutado não conta (RF-14); evidência com mais de 45 dias vira "parcial" até ser refeita.
+- **Aprendido de verdade** = toda dimensão com material está ok. **Dominado** (RF-11) passa a exigir também resolver e relacionar ok quando houver material; senão fica "Em consolidação" e a tela diz o que falta.
+- Cada dimensão tem atalho de treino: questões do item (nunca respondidas → erradas/chutadas → mais antigas), casos e contrastes, questões de caso.

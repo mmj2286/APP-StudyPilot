@@ -80,3 +80,10 @@
 - [ ] Domínio por item não conta acerto chutado.
 - [ ] Progresso → Confiança × resultado (quadrantes, calibração por nível e por matéria).
 - [ ] Respostas antigas sem confiança não quebram nada (sincronização e backup inclusos).
+
+## E14 — Domínio em 3 dimensões
+- [ ] Domínio por item mostra M · R · Rl com cor por estado e contagem de itens "aprendidos de verdade".
+- [ ] Filtros: aprendidos, e itens a melhorar em cada dimensão.
+- [ ] Detalhe do item: estado, porquê e o que falta em cada dimensão, com atalhos de treino.
+- [ ] "Dominado" não aparece se resolver ou relacionar (com material) não estiver ok.
+- [ ] Chute e evidência antiga (> 45 dias) não sustentam "ok".
