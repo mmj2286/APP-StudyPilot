@@ -13,6 +13,7 @@ const steps: { t: string; d: string }[] = [
 
 /** Técnicas usadas nos cartões (TD-24). */
 const techniques: { t: string; d: string }[] = [
+  { t: 'Partes em desenhos', d: 'Em Estudar → Identificar partes em desenhos: tente nomear cada número antes de tocar. Cada parte também vira um cartão que volta na revisão diária com só um "?" no desenho.' },
   { t: 'RIPEAM visual', d: 'Em Estudar → RIPEAM visual: consulte luzes, marcas e apitos por situação, ache a situação pelo que você vê ("O que vejo?") e treine no quiz. Ver de vários lados fixa os setores das luzes.' },
   { t: 'Calculadora de manobra', d: 'Em Estudar → Calculadora de manobra: squat, profundidade de entrada, águas rasas, curva de giro, rebocadores, amarra e estabilidade. Use "Treinar": faça a conta no papel antes de conferir o passo a passo.' },
   { t: 'Domínio em 3 dimensões', d: 'Um item só conta como aprendido quando você prova, com respostas recentes, que consegue memorizar (cartões), resolver (questões) e relacionar (casos e contrastes). Ler o resumo não basta. Veja em Progresso → Domínio por item.' },

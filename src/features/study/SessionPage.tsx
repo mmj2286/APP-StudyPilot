@@ -181,7 +181,7 @@ export function SessionPage() {
 
       <Card className="min-h-[220px] p-5">
         <p className="mb-3 text-xs font-medium text-muted">{names.discOf(card.itemCode)} · {card.source.locator}{(!state || state.state === 'new') && reasons.get(card.id) !== 'novo' && <span className="ml-2 rounded bg-amber/15 px-1.5 py-0.5 text-amber">novo</span>}{reasons.get(card.id) && <span className="ml-2 rounded bg-navy/10 px-1.5 py-0.5 text-navy">{REASON_LABEL[reasons.get(card.id)!]}</span>}</p>
-        <CardFront card={card} />
+        <CardFront card={card} answered={phase !== 'front'} />
         {phase === 'front' && card.type === 'tf' && (
           <div className="mt-4 grid grid-cols-2 gap-2">
             {['Verdadeiro', 'Falso'].map((o) => (
@@ -189,7 +189,7 @@ export function SessionPage() {
             ))}
           </div>
         )}
-        {phase === 'front' && (card.type === 'number' || card.type === 'qa' || card.type === 'cloze' || card.type === 'caso') && (
+        {phase === 'front' && (card.type === 'number' || card.type === 'qa' || card.type === 'cloze' || card.type === 'caso' || card.type === 'image_occlusion') && (
           showTyped ? (
             <input autoFocus className={`${field} mt-4`} value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Sua resposta" aria-label="Sua resposta"
               onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} />

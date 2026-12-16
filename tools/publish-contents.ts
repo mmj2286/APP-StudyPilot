@@ -7,12 +7,14 @@
 import { readFileSync } from 'node:fs'
 import { Content } from '../src/schemas/entities'
 import { RipeamData } from '../src/domain/ripeam'
+import { DiagramData, diagramCards } from '../src/domain/diagram'
+import { createHash } from 'node:crypto'
 import { readTable, writeTable, type Row } from './dataRepo'
 
 type In = { key: string; title: string; data: Record<string, unknown>; locator: string; tags?: string[] }
 const [kind, itemCode, inPath, dataDir] = process.argv.slice(2)
 if (!kind || !itemCode || !inPath || !dataDir) { console.error('Uso: npx tsx tools/publish-contents.ts <tipo> <itemCode> <conteudo.json> <pasta do repositório de dados>'); process.exit(1) }
-const DATA_SCHEMAS: Record<string, { safeParse: (x: unknown) => { success: boolean; error?: { issues: { path: PropertyKey[]; message: string }[] } } }> = { ripeam: RipeamData }
+const DATA_SCHEMAS: Record<string, { safeParse: (x: unknown) => { success: boolean; error?: { issues: { path: PropertyKey[]; message: string }[] } } }> = { ripeam: RipeamData, diagrama: DiagramData }
 const input = JSON.parse(readFileSync(inPath, 'utf8')) as In[]
 const now = new Date().toISOString()
 const rows = new Map(readTable(dataDir, 'contents').map((r) => [r.id, r]))
@@ -36,3 +38,23 @@ for (const c of input) {
 if (errors.length) { console.error(`Conteúdo inválido (nada gravado):\n${errors.join('\n')}`); process.exit(1) }
 writeTable(dataDir, 'contents', [...rows.values()])
 console.log(`${added} novos, ${updated} atualizados, ${kept} mantidos (editados no app).`)
+
+// Desenhos: um cartão (FSRS) por parte; só acrescenta ou atualiza cartões desta ferramenta ainda intocados no app.
+if (kind === 'diagrama') {
+  const cards = new Map(readTable(dataDir, 'cards').map((r) => [r.id, r]))
+  let ca = 0, cu = 0, ck = 0
+  for (const c of input) {
+    const id = `ct-${kind}-${c.key}`
+    for (const g of diagramCards(id, c.title, DiagramData.parse(c.data))) {
+      const cid = 'cd-' + createHash('sha1').update(g.key).digest('hex').slice(0, 14)
+      const old = cards.get(cid)
+      if (old && old.importedAt && String(old.updatedAt) > String(old.importedAt)) { ck++; continue }
+      cards.set(cid, { id: cid, type: 'image_occlusion', front: g.front, back: g.back, explanation: g.explanation, mnemonic: g.mnemonic, mediaId: g.mediaId,
+        itemCode, source: { itemCode, locator: c.locator }, origin: 'gerado', validation: 'validado', tags: ['desenho', 'conferida-claude'], suspended: (old?.suspended as boolean) ?? false,
+        createdAt: (old?.createdAt as string) ?? now, updatedAt: now, importedAt: now } as Row)
+      if (old) cu++; else ca++
+    }
+  }
+  writeTable(dataDir, 'cards', [...cards.values()])
+  console.log(`Cartões de desenho: ${ca} novos, ${cu} atualizados, ${ck} mantidos.`)
+}

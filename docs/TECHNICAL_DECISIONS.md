@@ -341,3 +341,9 @@ Em vez de uma tabela ErrorRecord que duplicaria os ReviewLogs (e poderia divergi
 - Modelo das luzes: nº de luzes de mastro, mastro de ré, bordos, alcançado, reboque, coluna circular (de cima para baixo), colunas de bordo (dragagem), fundeio vante/ré, intermitentes; o que se vê sai dos setores da Regra 21. Colunas circulares ficam acima das luzes de mastro no desenho para não se sobreporem quando vistas de frente.
 - Quiz grava `rip:<id>` em `reviewLogs`; o caderno de erros e o domínio ignoram esses ids (não são cartões); servem para ordenar o próprio quiz (nunca vistas → erradas/chutadas → antigas).
 - Aparelho com versão antiga ignora `sync/v1/contents/` (parseShardPath) e nunca apaga essa pasta.
+
+## TD-40 — Desenhos com partes numeradas (16/12/2026)
+- Desenhos feitos do zero em SVG (gerador privado `tools/out/contents/diagramas.py`), com nomes e explicações conferidos contra os resumos (Arte Naval cap. 1, amarras e âncoras; borda-livre). Onde o resumo não sustentava um detalhe (ex.: função extra do calcanhar), o texto foi cortado.
+- Cada parte vira um cartão `image_occlusion` em vez de um quiz próprio: assim ganha FSRS, confiança, domínio, revisão inteligente e caderno de erros sem código novo. O cartão aponta para o desenho por `mediaId = <conteúdo>#<parte>`; o desenho é montado na hora (marcadores por código) e passa pelo `sanitizeSvg`.
+- `tools/publish-contents.ts diagrama` publica o desenho e gera/atualiza os cartões (`cd-` + sha1), sem tocar nos que o usuário editou no app.
+- Nomes perto da borda do desenho alinham para dentro; perto do rodapé, ficam acima do número.

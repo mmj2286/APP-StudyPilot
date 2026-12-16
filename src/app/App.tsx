@@ -21,6 +21,7 @@ import { MasteryPage } from '../features/progress/MasteryPage'
 import { ConfidencePage } from '../features/progress/ConfidencePage'
 import { CalcListPage, CalcPage } from '../features/tools/CalcPage'
 import { RipeamDetailPage, RipeamPage } from '../features/tools/RipeamPage'
+import { DiagramDetailPage, DiagramsPage } from '../features/tools/DiagramsPage'
 import { ExamHomePage } from '../features/exam/ExamHomePage'
 import { ExamPage } from '../features/exam/ExamPage'
 import { QuestionsPage } from '../features/exam/QuestionsPage'
@@ -47,6 +48,8 @@ export function AppRoutes() {
         <Route path="progresso/confianca" element={<ConfidencePage />} />
         <Route path="ferramentas/calculadora" element={<CalcListPage />} />
         <Route path="ferramentas/ripeam" element={<RipeamPage />} />
+        <Route path="ferramentas/desenhos" element={<DiagramsPage />} />
+        <Route path="ferramentas/desenhos/:id" element={<DiagramDetailPage />} />
         <Route path="ferramentas/ripeam/:id" element={<RipeamDetailPage />} />
         <Route path="ferramentas/calculadora/:id" element={<CalcPage />} />
         <Route path="legislacao" element={<LegisPage />} />

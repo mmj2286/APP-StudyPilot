@@ -3,11 +3,14 @@ import { useMemo } from 'react'
 import { parseCloze } from '../../domain/session'
 import type { TCard } from '../../data/cards'
 import { sanitizeSvg } from '../../lib/sanitize'
+import { DiagramCardFigure } from '../tools/DiagramFigure'
 
 const label = 'mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted'
 
 /** Mostra a frente ou o verso de um cartão conforme o tipo. */
-export function CardFront({ card }: { card: TCard }) {
+export function CardFront({ card, answered }: { card: TCard; answered?: boolean }) {
+  if (card.type === 'image_occlusion')
+    return <div><p className="mb-2 text-[1.05rem] font-medium">{card.front}</p><DiagramCardFigure mediaId={card.mediaId} answer={!!answered} /></div>
   if (card.type === 'cloze') return <p className="whitespace-pre-wrap text-[1.12rem] leading-relaxed">{parseCloze(card.front).front}</p>
   if (card.type === 'tf') return <p className="whitespace-pre-wrap text-[1.12rem] leading-relaxed"><span className={label}>Verdadeiro ou falso?</span>{card.front}</p>
   if (card.type === 'caso')
@@ -27,6 +30,7 @@ export function CardBack({ card }: { card: TCard }) {
     )
   }
   if (card.type === 'tf') return <p className="text-[1.1rem] font-semibold">{/^v/i.test(card.back) ? 'Verdadeiro' : 'Falso'}</p>
+  if (card.type === 'image_occlusion') return <p className="text-[1.15rem] font-semibold">{card.back}</p>
   return <p className="whitespace-pre-wrap text-[1.05rem] leading-relaxed">{card.back}</p>
 }
 
@@ -47,4 +51,4 @@ export function CardExtras({ card }: { card: TCard }) {
   )
 }
 
-export const TYPE_LABEL: Record<string, string> = { qa: 'Pergunta e resposta', cloze: 'Lacuna', tf: 'Verdadeiro ou falso', number: 'Número', caso: 'Caso prático', desenho: 'Esboço' }
+export const TYPE_LABEL: Record<string, string> = { qa: 'Pergunta e resposta', cloze: 'Lacuna', tf: 'Verdadeiro ou falso', number: 'Número', caso: 'Caso prático', desenho: 'Esboço', image_occlusion: 'Parte de desenho' }

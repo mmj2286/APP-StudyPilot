@@ -98,3 +98,8 @@
 - [ ] Desenho correto por setor: de frente mastro(s) + verde + encarnada; por BE só verde; por ré só alcançado (+ reboque); circulares de todos os lados.
 - [ ] Apito com botão "ouvir"; quiz de apito sem distrator com o mesmo sinal e lista "mesmo sinal" na correção.
 - [ ] Nenhuma situação/regra/explicação no repositório público.
+
+## E17 — Identificar partes em desenhos
+- [ ] 6 desenhos próprios e 61 cartões; frente sem nomes, só o "?"; verso com o nome.
+- [ ] Treinar o desenho abre sessão só com os seus cartões; cartões entram na revisão diária e no domínio.
+- [ ] SVG sanitizado; nenhum desenho no repositório público.

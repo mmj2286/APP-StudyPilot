@@ -160,3 +160,9 @@
   - **Quiz**: luzes vistas de um lado (de frente, BE, BB, por ré), marcas de dia ou apito; 4 alternativas sem distrator idêntico ao que se vê; confiança antes de conferir (RF-14); ordem: nunca vistas → erradas/chutadas → mais antigas. Respostas gravadas como `rip:<id>` (`stateBefore: 'ripeam'`).
 - Detalhe da situação: desenho noturno por aspecto (setores da Regra 21), desenho diurno, apitos com botão "ouvir" (• 1 s, — 4 s), explicação, "para lembrar" e a fonte.
 - Conteúdo (situações, regras, explicações, mnemônicos) só no repositório privado, na tabela `contents` (tipo `ripeam`); o app traz só o motor e os desenhos.
+
+## RF-18 Identificação de partes em desenhos [V3 — E17]
+- Estudar → Identificar partes em desenhos: desenhos **originais** (SVG próprio, fora de escala) com partes numeradas — casco de perfil, seção mestra, âncora tipo almirantado, aparelho de fundear, popa (leme e hélice) e marca de borda-livre.
+- Tela do desenho: números sobre o desenho; lista "toque para ver" (nome, explicação, como lembrar); "Mostrar nomes"; "Treinar" abre uma sessão com os cartões do desenho.
+- Cada parte é um cartão `image_occlusion` (FSRS, confiança, domínio, caderno de erros): frente = desenho com só um "?" na parte pedida; verso = nome, explicação e mnemônico, com o número revelado. `mediaId = <id do desenho>#<parte>`.
+- Desenhos, nomes e explicações só no repositório privado (`contents`, tipo `diagrama`); o SVG passa pelo sanitizador.
