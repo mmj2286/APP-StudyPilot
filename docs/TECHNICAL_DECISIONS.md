@@ -334,3 +334,10 @@ Em vez de uma tabela ErrorRecord que duplicaria os ReviewLogs (e poderia divergi
 - Definição declarativa (campos, faixas de sorteio, resultado de treino, tolerância) + `compute` que devolve resultados, passos, vereditos e notas. Desenhos em SVG próprio, parametrizados pelos valores.
 - Treino não grava em `reviewLogs` nesta etapa (evita ruído na sincronização e no domínio); o placar é da rodada.
 - Entrada numérica aceita "0,8", "0.8" e "120.000" (milhar).
+
+## TD-39 — Conteúdo estruturado e RIPEAM visual (16/12/2026)
+- Uma tabela genérica `contents` (kind + data validado por tipo) atende E16–E18 com uma só migração (Dexie v6) e uma só pasta de sincronização; o `data` é validado pelo esquema do tipo no domínio e registros inválidos são ignorados na tela.
+- O catálogo do RIPEAM é "norma extraída": fica só no repositório privado (`tools/out/contents/ripeam.py` gera o JSON; `tools/publish-contents.ts` publica). O código público tem só o motor (setores, busca, quiz) e os desenhos.
+- Modelo das luzes: nº de luzes de mastro, mastro de ré, bordos, alcançado, reboque, coluna circular (de cima para baixo), colunas de bordo (dragagem), fundeio vante/ré, intermitentes; o que se vê sai dos setores da Regra 21. Colunas circulares ficam acima das luzes de mastro no desenho para não se sobreporem quando vistas de frente.
+- Quiz grava `rip:<id>` em `reviewLogs`; o caderno de erros e o domínio ignoram esses ids (não são cartões); servem para ordenar o próprio quiz (nunca vistas → erradas/chutadas → antigas).
+- Aparelho com versão antiga ignora `sync/v1/contents/` (parseShardPath) e nunca apaga essa pasta.

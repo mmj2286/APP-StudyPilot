@@ -18,6 +18,7 @@ export const TABLE_LABELS: Record<TableName, string> = {
   provisions: 'Dispositivos das normas',
   questions: 'Questões (banco)',
   simulations: 'Simulados feitos',
+  contents: 'Conteúdos visuais (RIPEAM, desenhos, mapa)',
   settings: 'Configurações',
   meta: 'Informações de backup',
 }

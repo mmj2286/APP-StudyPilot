@@ -92,3 +92,9 @@
 - [ ] 7 calculadoras com passo a passo e desenho; exemplos dos livros conferem (Nayak 20,94 m; japonesa Δ 335.000 t → 241 t).
 - [ ] Treinar: sorteio, resposta digitada com vírgula ou ponto, conferência com tolerância.
 - [ ] Fonte mostrada pelo nome da obra; nenhuma fórmula fora dos resumos.
+
+## E16 — RIPEAM visual
+- [ ] Consultar por situação, "O que vejo?" (noite e dia) e Quiz com confiança.
+- [ ] Desenho correto por setor: de frente mastro(s) + verde + encarnada; por BE só verde; por ré só alcançado (+ reboque); circulares de todos os lados.
+- [ ] Apito com botão "ouvir"; quiz de apito sem distrator com o mesmo sinal e lista "mesmo sinal" na correção.
+- [ ] Nenhuma situação/regra/explicação no repositório público.

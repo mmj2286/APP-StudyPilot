@@ -23,7 +23,8 @@
 | V3 – E13 índice de confiança | ✅ 0.15.0 (TD-36, RF-14) — cartões, treino de questões e simulado; caderno de erros "errou com certeza"; faixas ilusão/frágil na revisão; Progresso → Confiança × resultado | 16/12/2026 |
 | V3 – E14 domínio em 3 dimensões | ✅ 0.16.0 (TD-37, RF-15) — memorizar · resolver · relacionar; "aprendido de verdade"; Dominado exige as 3 | 16/12/2026 |
 | V3 – E15 calculadora de manobra | ✅ 0.17.0 (TD-38, RF-16) — 7 calculadoras com passo a passo, desenho e treino | 16/12/2026 |
-| V3 – E16 a E18 (RIPEAM visual, desenhos, mapa) | ⏳ planejado | — |
+| V3 – E16 RIPEAM visual | ✅ 0.18.0 (TD-39, RF-17) — 43 situações no repositório privado; consultar, "O que vejo?", quiz com confiança | 16/12/2026 |
+| V3 – E17 e E18 (desenhos, mapa) | ⏳ planejado | — |
 
 ## E0 — verificação
 - [x] `npm test` (7 testes) e `npm run build` OK; service worker e manifest gerados.
@@ -123,3 +124,8 @@
 - [x] Spec RF-16; `domain/calc/calculators.ts` com testes dos exemplos dos livros; 113/113; build OK.
 - [x] Desenhos conferidos em 430 px (Chromium): squat, entrada, águas rasas, giro, rebocadores, amarra, estabilidade.
 - [ ] Conferir no iPhone (teclado decimal) e no computador.
+
+## E16 — RIPEAM visual (16/12/2026)
+- [x] Tabela `contents` (Dexie v6) + `tools/publish-contents.ts`; catálogo de 43 situações (Regras 23–30 e 34) publicado no repositório privado.
+- [x] `domain/ripeam.ts` com testes de setores, busca e quiz; 116/116; build OK; desenhos conferidos em 430 px (Chromium).
+- [ ] Conferir no iPhone: som do botão "ouvir" (exige toque) e leitura das luzes no modo escuro.

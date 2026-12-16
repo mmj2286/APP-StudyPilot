@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { BookOpenCheck, Calculator, ClipboardList, Gavel, Layers, ListChecks, Plus, RotateCcw, Timer, Zap } from 'lucide-react'
+import { BookOpenCheck, Calculator, Lightbulb, ClipboardList, Gavel, Layers, ListChecks, Plus, RotateCcw, Timer, Zap } from 'lucide-react'
 import { Card, Page } from '../../ui/Page'
 import { studyCounts } from '../../data/cards'
 import { errorBook } from '../../data/errors'
@@ -56,6 +56,10 @@ export function StudyPage() {
         <Link to="/questoes" className="flex min-h-[56px] items-center gap-3 rounded-2xl border border-line bg-card px-4">
           <ClipboardList size={20} className="text-navy" aria-hidden />
           <span className="min-w-0 flex-1"><span className="block font-medium">Questões</span><span className="block text-xs text-muted">banco de questões inéditas: aprovar e treinar</span></span>
+        </Link>
+        <Link to="/ferramentas/ripeam" className="flex min-h-[56px] items-center gap-3 rounded-2xl border border-line bg-card px-4">
+          <Lightbulb size={20} className="text-navy" aria-hidden />
+          <span className="min-w-0 flex-1"><span className="block font-medium">RIPEAM visual</span><span className="block text-xs text-muted">luzes, marcas e apitos: consultar, achar pelo que vê e quiz</span></span>
         </Link>
         <Link to="/ferramentas/calculadora" className="flex min-h-[56px] items-center gap-3 rounded-2xl border border-line bg-card px-4">
           <Calculator size={20} className="text-navy" aria-hidden />

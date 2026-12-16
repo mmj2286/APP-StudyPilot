@@ -175,6 +175,17 @@ export const BackupMeta = z.object({ id: z.literal('meta'), lastExportAt: z.stri
 export type TSetting = z.infer<typeof Setting>
 export type TBackupMeta = z.infer<typeof BackupMeta>
 
+/**
+ * Conteúdo estruturado de estudo (V3, TD-39): RIPEAM visual (E16), desenhos com partes numeradas (E17) e mapa de conhecimento (E18).
+ * Só no repositório privado; `data` é validado por tipo no domínio (domain/ripeam.ts etc.).
+ */
+export const Content = z.object({
+  ...base, kind: z.enum(['ripeam', 'diagrama', 'conceito']), itemCode: z.string(), title: z.string(),
+  data: z.record(z.string(), z.unknown()), source: Source,
+  validation: z.enum(['rascunho', 'validado', 'rejeitado']).default('validado'), tags: z.array(z.string()).default([]),
+})
+export type TContent = z.infer<typeof Content>
+
 /** Tabelas versionadas no backup e seus esquemas. */
 export const TABLE_SCHEMAS = {
   disciplines: Discipline,
@@ -194,6 +205,7 @@ export const TABLE_SCHEMAS = {
   provisions: Provision,
   questions: Question,
   simulations: Simulation,
+  contents: Content,
   settings: Setting,
   meta: BackupMeta,
 } as const

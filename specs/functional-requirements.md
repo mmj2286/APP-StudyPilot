@@ -152,3 +152,11 @@
 - Modo **Treinar**: valores sorteados, o usuário faz a conta e digita; a conferência aceita pequena tolerância e só então mostra o passo a passo e o desenho.
 - Só fórmulas que constam nos resumos; a fonte aparece pelo nome da obra. Conversões de unidade são identificadas como tal.
 - Fora desta etapa: forças de vento e corrente (Fragoso & Cajaty/OCIMF) — o resumo não traz as unidades da velocidade.
+
+## RF-17 RIPEAM visual [V3 — E16]
+- Estudar → RIPEAM visual, com três abas:
+  - **Consultar**: busca por situação (palavras, sem acento obrigatório) em título, regra, palavras-chave e explicação; lista com miniatura das luzes.
+  - **O que vejo?**: busca visual — à noite, montar a coluna de luzes circulares de cima para baixo e dizer se vê luzes de bordo e de mastro; de dia, montar as marcas.
+  - **Quiz**: luzes vistas de um lado (de frente, BE, BB, por ré), marcas de dia ou apito; 4 alternativas sem distrator idêntico ao que se vê; confiança antes de conferir (RF-14); ordem: nunca vistas → erradas/chutadas → mais antigas. Respostas gravadas como `rip:<id>` (`stateBefore: 'ripeam'`).
+- Detalhe da situação: desenho noturno por aspecto (setores da Regra 21), desenho diurno, apitos com botão "ouvir" (• 1 s, — 4 s), explicação, "para lembrar" e a fonte.
+- Conteúdo (situações, regras, explicações, mnemônicos) só no repositório privado, na tabela `contents` (tipo `ripeam`); o app traz só o motor e os desenhos.

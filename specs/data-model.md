@@ -72,3 +72,9 @@ Implementado em 0.11.0 (TD-28), de forma enxuta: tabelas `norms` (`itemCode`, `t
 ## Formatos de arquivo
 - **Pacote de conteúdo** `studypilot-pack-AAAAMMDD.json`: `{ schemaVersion, generatedAt, source: { planilha, hashes }, disciplines, bibItems, topics, plan, summaries, cards, questions, norms, provisions, media }`. Importação faz *merge* por chave natural (`itemCode`, `sourceHash`, id estável) sem tocar no progresso.
 - **Backup** `studypilot-backup-AAAAMMDD-HHMM.json`: dump completo de todas as tabelas + `BackupMeta`.
+
+## Conteúdo estruturado (V3, TD-39)
+| Tabela | Campos | Índices |
+|---|---|---|
+| `Content` (`contents`) | `kind` (`ripeam` · `diagrama` · `conceito`), `itemCode`, `title`, `data` (validado por tipo no domínio), `source`, `validation`, `tags` | `kind`, `itemCode` |
+- Dexie v6. Sincroniza em `sync/v1/contents/<itemCode>.json`; aparelhos com versão antiga ignoram a pasta.
