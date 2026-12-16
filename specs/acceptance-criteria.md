@@ -87,3 +87,8 @@
 - [ ] Detalhe do item: estado, porquê e o que falta em cada dimensão, com atalhos de treino.
 - [ ] "Dominado" não aparece se resolver ou relacionar (com material) não estiver ok.
 - [ ] Chute e evidência antiga (> 45 dias) não sustentam "ok".
+
+## E15 — Calculadora de manobra
+- [ ] 7 calculadoras com passo a passo e desenho; exemplos dos livros conferem (Nayak 20,94 m; japonesa Δ 335.000 t → 241 t).
+- [ ] Treinar: sorteio, resposta digitada com vírgula ou ponto, conferência com tolerância.
+- [ ] Fonte mostrada pelo nome da obra; nenhuma fórmula fora dos resumos.

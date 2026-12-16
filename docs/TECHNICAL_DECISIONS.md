@@ -327,3 +327,10 @@ Em vez de uma tabela ErrorRecord que duplicaria os ReviewLogs (e poderia divergi
 - Critérios de resolver/relacionar: janela de 10, ok ≥ 80% com ≥ 5 (resolver) ou ≥ 3 (relacionar) respostas em ≥ 2 dias; fraco < 60%; evidência > 45 dias = parcial (prova de que "ainda lembra"). Chute (confiança 1) não é acerto.
 - "Dominado" passa a exigir resolver e relacionar ok quando o item tem material; o rebaixamento é feito por `applyDims`, mantendo `itemMastery` intacto (testes de TD-29 continuam valendo).
 - Dimensões sem material não bloqueiam; um item sem nenhuma resposta nunca é "aprendido".
+
+## TD-38 — Calculadora de manobra e estabilidade (16/12/2026)
+- Fórmulas levantadas nos resumos do repositório privado (busca por squat, BP, GM, trim, Froude etc.); entraram só as que têm fórmula e unidades claras no resumo. Vento/corrente (BP = 0,00008·área·V²; OCIMF 0,031/0,150·V²·área) ficaram de fora por falta da unidade de V no resumo.
+- Fórmulas são fatos matemáticos e ficam no código público como funções puras; nenhum texto de livro vai para o repositório. A fonte é o código do item, exibido pelo nome (`useNames`).
+- Definição declarativa (campos, faixas de sorteio, resultado de treino, tolerância) + `compute` que devolve resultados, passos, vereditos e notas. Desenhos em SVG próprio, parametrizados pelos valores.
+- Treino não grava em `reviewLogs` nesta etapa (evita ruído na sincronização e no domínio); o placar é da rodada.
+- Entrada numérica aceita "0,8", "0.8" e "120.000" (milhar).

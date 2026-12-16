@@ -19,6 +19,7 @@ import { DrillPage } from '../features/legis/DrillPage'
 import { SmartPage } from '../features/study/SmartPage'
 import { MasteryPage } from '../features/progress/MasteryPage'
 import { ConfidencePage } from '../features/progress/ConfidencePage'
+import { CalcListPage, CalcPage } from '../features/tools/CalcPage'
 import { ExamHomePage } from '../features/exam/ExamHomePage'
 import { ExamPage } from '../features/exam/ExamPage'
 import { QuestionsPage } from '../features/exam/QuestionsPage'
@@ -43,6 +44,8 @@ export function AppRoutes() {
         <Route path="questoes/treino" element={<QuestionTrainPage />} />
         <Route path="progresso/dominio" element={<MasteryPage />} />
         <Route path="progresso/confianca" element={<ConfidencePage />} />
+        <Route path="ferramentas/calculadora" element={<CalcListPage />} />
+        <Route path="ferramentas/calculadora/:id" element={<CalcPage />} />
         <Route path="legislacao" element={<LegisPage />} />
         <Route path="legislacao/treino" element={<DrillPage />} />
         <Route path="legislacao/:id" element={<NormPage />} />

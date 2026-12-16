@@ -139,3 +139,16 @@
 - Estados: sem material · não testado · fraco · parcial · ok. Acerto chutado não conta (RF-14); evidência com mais de 45 dias vira "parcial" até ser refeita.
 - **Aprendido de verdade** = toda dimensão com material está ok. **Dominado** (RF-11) passa a exigir também resolver e relacionar ok quando houver material; senão fica "Em consolidação" e a tela diz o que falta.
 - Cada dimensão tem atalho de treino: questões do item (nunca respondidas → erradas/chutadas → mais antigas), casos e contrastes, questões de caso.
+
+## RF-16 Calculadora de manobra e estabilidade [V3 — E15]
+- Estudar → Calculadora de manobra: 7 calculadoras, cada uma com campos, resultado, veredito, **passo a passo** (fórmula → números → resultado), **desenho** que muda com os valores e "para lembrar".
+  - Squat (Barrass: Cb·V²/100, dobro em canal) e UKC em movimento — MacElrevey, Nayak.
+  - Profundidade mínima de entrada (calado + afundamento 0,1–0,2% LOA + squat + erro da carta + UKC 10–20%) — Nayak.
+  - Águas rasas e canais: h/T, Fnh = V/√(gh) com regimes, bloqueio m = A_M/(b·h) e sobrevelocidade 1/(1−m) — MacElrevey, Larsson & Raven.
+  - Curva de giro: avanço e diâmetro tático em L frente aos critérios da IMO (≤ 4,5 L; ≤ 5 L), raio R = V/ψ̇ — MSC/Circ.1053.
+  - Tração de rebocadores: fórmulas japonesas, 80% do BP aplicável (−20% no costado; ≈ 50% convencional puxando a ré), estimativa 0,075·DWT^0,6 — Fragoso & Cajaty, Nayak.
+  - Parar o navio com a amarra: F = 13,5·D·V²/L frente à carga de trabalho (1/4 da ruptura), peso 0,0216·d² — Fonseca.
+  - Estabilidade, trim e banda: GM = KM − KG, MR = Δ·GZ, τ = Ta − Tf, Tm, SK = FK·(B/2)·sen φ — Hensen & van der Laan, MSC/Circ.1053, PIANC 121.
+- Modo **Treinar**: valores sorteados, o usuário faz a conta e digita; a conferência aceita pequena tolerância e só então mostra o passo a passo e o desenho.
+- Só fórmulas que constam nos resumos; a fonte aparece pelo nome da obra. Conversões de unidade são identificadas como tal.
+- Fora desta etapa: forças de vento e corrente (Fragoso & Cajaty/OCIMF) — o resumo não traz as unidades da velocidade.
