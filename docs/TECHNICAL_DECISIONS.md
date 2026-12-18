@@ -354,3 +354,9 @@ Em vez de uma tabela ErrorRecord que duplicaria os ReviewLogs (e poderia divergi
 - Lacunas: base = fraco/não testado com dependentes; "pronto para avançar" = base ok e o próprio conceito não; "base fraca" = conceito praticado com pré-requisito fraco.
 - Grafo em camadas da esquerda para a direita (cabe melhor no celular que de cima para baixo), ordenado pelo baricentro em ida-volta-ida para cruzar menos linhas.
 - Cada dependência gera um cartão de relação (tag `relacao`), que entra na dimensão Relacionar de TD-37 e na revisão diária.
+
+## TD-42 — Blocos de teste da leitura e formatação dos resumos (18/12/2026)
+- Pedido do usuário: testes por seção curtos demais (mediana de 7 cartões por seção); poder pular e acumular para o fim; bullets com recuo errado.
+- Bloco = seções seguidas até o alvo de cartões (12/24/40; padrão 24), respeitando começo de capítulo; calculado na hora (não grava nada), então trocar o tamanho não perde progresso.
+- Pendente = cartão de seção lida sem resposta depois do `updatedAt` da marcação "lida"; a revisão do dia também conta como teste. Sessões de pendentes limitadas a 50 cartões.
+- Formatação feita sobre o HTML já publicado (preserva ids de seção, leituras, destaques e as correções feitas direto no repositório) e também no conversor, para novas importações ficarem iguais. Regras: marcadores manuais → listas (marcador diferente = nível abaixo; lista real logo após vira sublista); item com ":" final → sublista dos seguintes até o próximo ":"; parágrafo todo sublinhado e curto → h3; parágrafos vazios saem. Conferência automática: texto sem marcadores idêntico em todas as seções.

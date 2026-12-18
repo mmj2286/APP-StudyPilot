@@ -13,6 +13,7 @@ const steps: { t: string; d: string }[] = [
 
 /** Técnicas usadas nos cartões (TD-24). */
 const techniques: { t: string; d: string }[] = [
+  { t: 'Testar por bloco', d: 'No resumo, as seções são agrupadas em blocos de ~24 cartões. No fim de cada bloco, "Testar o bloco". Se preferir seguir lendo, os cartões não testados se somam no botão laranja do topo e no "Teste final" no fim do resumo. O tamanho do bloco muda em "Como estudar este resumo".' },
   { t: 'Mapa de conhecimento', d: 'Em Progresso → Mapa de conhecimento: veja quais conceitos sustentam outros e comece pela base fraca. Os cartões "Relacione…" treinam como um assunto explica o outro.' },
   { t: 'Partes em desenhos', d: 'Em Estudar → Identificar partes em desenhos: tente nomear cada número antes de tocar. Cada parte também vira um cartão que volta na revisão diária com só um "?" no desenho.' },
   { t: 'RIPEAM visual', d: 'Em Estudar → RIPEAM visual: consulte luzes, marcas e apitos por situação, ache a situação pelo que você vê ("O que vejo?") e treine no quiz. Ver de vários lados fixa os setores das luzes.' },

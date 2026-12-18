@@ -26,6 +26,7 @@
 | V3 – E16 RIPEAM visual | ✅ 0.18.0 (TD-39, RF-17) — 43 situações no repositório privado; consultar, "O que vejo?", quiz com confiança | 16/12/2026 |
 | V3 – E17 identificar partes em desenhos | ✅ 0.19.0 (TD-40, RF-18) — 6 desenhos próprios, 61 cartões com FSRS | 16/12/2026 |
 | V3 – E18 mapa de conhecimento | ✅ 0.20.0 (TD-41, RF-19) — 26 conceitos, 32 dependências, cartões de relação | 16/12/2026 |
+| V3 – E19 blocos de teste + formatação dos resumos | ✅ 0.21.0 (TD-42, RF-20) — testes por bloco (~24 cartões), pendentes somados; 647 seções reformatadas | 18/12/2026 |
 
 ## E0 — verificação
 - [x] `npm test` (7 testes) e `npm run build` OK; service worker e manifest gerados.
@@ -140,3 +141,9 @@
 - [x] `domain/conceptmap.ts` (material por palavra-chave, camadas, lacunas, cartões de relação) com testes; 124/124; build OK.
 - [x] Conceitos e 32 cartões de relação publicados no repositório privado; cobertura conferida (cada conceito com 10 a 130 cartões e 1 a 28 questões).
 - [ ] Conferir no iPhone: arrastar o grafo e abrir o detalhe do conceito.
+
+## E19 — blocos de teste e formatação (18/12/2026)
+- [x] `domain/readingBlocks.ts` com testes; 128/128; build OK.
+- [x] `tools/format_summary_html.py` aplicado: 647 seções de 72 resumos; texto conferido igual (0 diferenças), idempotente; incorporado ao conversor.
+- [x] Conferido em 430 px e 1280 px (Chromium): NORMAM-311, PNA.
+- [ ] Conferir no iPhone.

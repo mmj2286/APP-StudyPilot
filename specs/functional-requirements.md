@@ -174,3 +174,10 @@
 - Detalhe do conceito: resumo, estado e o que falta, pré-requisitos com o porquê, dependentes, itens onde aparece, "Treinar cartões" e "Resolver questões" do conceito (nunca vistos → errados/chutados → antigos).
 - Cada dependência vira um cartão de relação ("como A ajuda a entender B?", tag `relacao`), que alimenta a dimensão Relacionar (RF-15).
 - Conceitos, dependências e textos só no repositório privado (`contents`, tipo `conceito`).
+
+## RF-20 Blocos de teste da leitura e formatação dos resumos [V3 — E19]
+- O teste logo após a leitura deixa de ser por seção: seções seguidas são agrupadas em **blocos** até juntar ~24 cartões (curto ~12 · médio ~24 · longo ~40, escolha em "Como estudar este resumo"); começo de capítulo fecha o bloco se ele já tem metade do alvo; último bloco pequeno junta-se ao anterior.
+- No fim de cada bloco: "Testar o bloco N" e, se houver, "Somar os X de blocos anteriores ainda não testados".
+- **Pendentes** = cartões de seções marcadas como lidas que não foram respondidos depois da leitura (teste do bloco ou revisão do dia). Botão laranja na barra do leitor e "Teste final" no fim do resumo, em rodadas de até 50.
+- Sumário mostra onde começa cada bloco e quantos cartões tem; a barra mostra quantos blocos o resumo tem.
+- Formatação: marcadores digitados ("• ", "- ") viram listas reais; item terminado em ":" recebe os seguintes como sublista; subtítulos sublinhados viram títulos; marcadores e recuos com estilo próprio no celular e no computador. Texto e seções não mudam (leituras e destaques continuam valendo).

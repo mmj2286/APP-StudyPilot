@@ -59,11 +59,11 @@ describe('resumos (E3)', () => {
     await db.summaries.put(summary)
     render(<MemoryRouter initialEntries={['/resumo/sum-teste']}><Routes><Route path="/resumo/:id" element={<ReaderPage />} /></Routes></MemoryRouter>)
     expect(await screen.findByRole('heading', { name: 'Resumo de teste' })).toBeInTheDocument()
-    expect(screen.getByText('0 de 2 seções lidas')).toBeInTheDocument()
+    expect(screen.getByText(/^0 de 2 seções lidas/)).toBeInTheDocument()
     const sec = document.getElementById('sec-s01')!
     await waitFor(() => expect(sec.querySelector('.summary')!.textContent).toContain('30 dias'))
     fireEvent.click(within(sec).getByRole('button', { name: 'Marcar como lida' }))
-    expect(await screen.findByText('1 de 2 seções lidas')).toBeInTheDocument()
+    expect(await screen.findByText(/^1 de 2 seções lidas/)).toBeInTheDocument()
     fireEvent.click(within(sec).getByRole('button', { name: 'Nota' }))
     fireEvent.change(within(sec).getByLabelText('Nova nota'), { target: { value: 'Cai muito em prova' } })
     fireEvent.click(within(sec).getByRole('button', { name: 'Salvar nota' }))

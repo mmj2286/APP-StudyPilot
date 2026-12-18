@@ -40,15 +40,20 @@ button, a, [role="button"], input, select, textarea, label { touch-action: manip
 
 /* ---------- Resumos (E3) ---------- */
 .summary { font-size: 1rem; line-height: 1.6; overflow-wrap: anywhere; }
-.summary p { margin: 0.35em 0; }
+.summary > :first-child { margin-top: 0; }
+.summary p { margin: 0.4em 0; }
 .summary p.sub { color: var(--color-muted); }
-.summary h3 { margin: 1.1em 0 0.35em; font-size: 1.02rem; font-weight: 650; }
-.summary h4 { margin: 0.9em 0 0.3em; font-size: 0.97rem; font-weight: 650; }
-.summary ul, .summary ol { margin: 0.3em 0; padding-left: 1.35em; }
+.summary h3 { margin: 1.15em 0 0.4em; font-size: 1.03rem; font-weight: 650; line-height: 1.4; color: var(--color-navy); }
+.summary h4 { margin: 0.95em 0 0.3em; font-size: 0.98rem; font-weight: 650; line-height: 1.4; }
+.summary h3 strong, .summary h4 strong { font-weight: inherit; }
+.summary ul, .summary ol { margin: 0.35em 0 0.5em; padding-left: 1.3em; }
 .summary ul { list-style: disc; }
-.summary ul ul { list-style: circle; }
+.summary ul ul, .summary ol ul { list-style: circle; margin: 0.2em 0 0.3em; padding-left: 1.15em; }
+.summary ul ul ul { list-style: square; }
 .summary ol { list-style: decimal; }
-.summary li { margin: 0.15em 0; }
+.summary li { margin: 0.28em 0; padding-left: 0.1em; }
+.summary li::marker { color: var(--color-navy); }
+.summary li > p { margin: 0.15em 0; }
 .summary .c { text-align: center; }
 .summary .tbl { margin: 0.6em 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .summary table { border-collapse: collapse; font-size: 0.88rem; min-width: 100%; }

@@ -108,3 +108,8 @@
 - [ ] 26 conceitos e 32 dependências; estado pelos cartões/questões dos itens com as palavras-chave.
 - [ ] "Comece por aqui" aponta a base fraca antes do resto; grafo navegável no iPhone (arrastar) e no computador.
 - [ ] Cartões de relação entram na revisão e na dimensão Relacionar.
+
+## E19 — Blocos de teste e formatação dos resumos
+- [ ] NORMAM-311: 33 seções em 12 blocos (médio); cada bloco com ~24+ cartões.
+- [ ] Pular o teste de um bloco soma os cartões no botão laranja e no teste final.
+- [ ] Listas com recuo correto e subtítulos destacados no iPhone e no computador; texto idêntico ao anterior.

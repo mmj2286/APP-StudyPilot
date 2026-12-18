@@ -16,6 +16,11 @@ import { Layers } from 'lucide-react'
 import type { TBib } from '../../data/library'
 import { useNames } from '../../data/names'
 import { currentPos, loadPos, savePos, scrollToPos, type ReadingPos } from '../../lib/readingPos'
+import { BLOCK_LABEL, BLOCK_TARGET, MAX_SESSION, groupSections, pendingCards, type BlockSize, type RBlock } from '../../domain/readingBlocks'
+
+const SIZE_KEY = 'sp.blockSize'
+const loadSize = (): BlockSize => { try { const v = localStorage.getItem(SIZE_KEY); return v === 'curto' || v === 'longo' ? v : 'medio' } catch { return 'medio' } }
+const sessionLink = (ids: string[], title: string) => `/estudar/sessao?cartoes=${ids.slice(0, MAX_SESSION).join(',')}&titulo=${encodeURIComponent(title)}`
 
 export function ReaderPage() {
   const names = useNames()
@@ -44,6 +49,15 @@ export function ReaderPage() {
     return m
   }, [cards])
   const container = useRef<HTMLDivElement>(null)
+  const [size, setSize] = useState<BlockSize>(loadSize)
+  const okCards = useMemo(() => cards.filter((c) => c.validation === 'validado' && !c.suspended), [cards])
+  const lastReview = useLiveQuery(async () => {
+    const m = new Map<string, string>()
+    if (!okCards.length) return m
+    const logs = (await db.reviewLogs.where('cardId').anyOf(okCards.map((c) => c.id)).toArray()) as unknown as { cardId: string; reviewedAt: string; deletedAt?: string }[]
+    for (const l of logs) if (!l.deletedAt && (m.get(l.cardId) ?? '') < l.reviewedAt) m.set(l.cardId, l.reviewedAt)
+    return m
+  }, [okCards])
 
   const read = useMemo(() => new Set(notes.filter((n) => n.kind === 'lida').map((n) => n.sectionId)), [notes])
   const bySection = useMemo(() => {
@@ -192,6 +206,19 @@ export function ReaderPage() {
     )
   }
 
+  // blocos de teste (RF-20): seções juntas até ~N cartões; pendentes = lidos e não testados
+  const secOrder = new Map(summary.sections.map((x, i) => [x.id, i]))
+  const blocks = groupSections(summary.sections.map((x) => ({ id: x.id, title: x.title, minutes: x.minutes, cards: (cardsBySection.get(x.id) ?? []).filter((c) => c.validation === 'validado' && !c.suspended).length })), BLOCK_TARGET[size])
+  const blockOf = new Map<string, RBlock>()
+  for (const b of blocks) for (const sid of b.sectionIds) blockOf.set(sid, b)
+  const readAt = new Map(notes.filter((n) => n.kind === 'lida' && n.sectionId).map((n) => [n.sectionId!, n.updatedAt]))
+  const orderedCards = okCards.map((c) => ({ id: c.id, sectionId: c.summarySectionId!.split('#')[1]! })).sort((a, b) => (secOrder.get(a.sectionId) ?? 0) - (secOrder.get(b.sectionId) ?? 0))
+  const pending = lastReview ? pendingCards(orderedCards, readAt, lastReview) : []
+  const pendingSet = new Set(pending)
+  const cardPos = new Map(orderedCards.map((c) => [c.id, secOrder.get(c.sectionId) ?? 0]))
+  const cardsOfBlock = (b: RBlock) => { const set = new Set(b.sectionIds); return orderedCards.filter((c) => set.has(c.sectionId)).map((c) => c.id) }
+  const chooseSize = (v: BlockSize) => { setSize(v); try { localStorage.setItem(SIZE_KEY, v) } catch { /* sem armazenamento */ } }
+
   const total = summary.sections.length
   const done = summary.sections.filter((s) => read.has(s.id)).length
   const firstUnread = summary.sections.find((s) => !read.has(s.id))
@@ -227,8 +254,10 @@ export function ReaderPage() {
         <div className="flex items-center gap-2">
           <div className="min-w-0 flex-1">
             <div className="h-2 overflow-hidden rounded-full bg-line" aria-hidden><div className="h-full bg-ok transition-all" style={{ width: `${total ? (done / total) * 100 : 0}%` }} /></div>
-            <p className="mt-1 text-xs text-muted">{done} de {total} seções lidas</p>
+            <p className="mt-1 text-xs text-muted">{done} de {total} seções lidas · {blocks.length} blocos de teste</p>
           </div>
+          {pending.length > 0 && <Link to={sessionLink(pending, 'Lido e ainda não testado')} title="Cartões das seções lidas que você ainda não respondeu"
+            className="flex h-11 shrink-0 items-center gap-1 rounded-xl bg-amber/15 px-3 text-sm font-semibold text-amber"><Layers size={17} aria-hidden /> {pending.length}</Link>}
           <button type="button" onClick={() => setToc(true)} className="flex h-11 items-center gap-1 rounded-xl border border-line bg-card px-3 text-sm font-medium"><ListTree size={18} aria-hidden /> Sumário</button>
           <button type="button" aria-label="Buscar no resumo" aria-pressed={searchOpen} onClick={() => setSearchOpen(!searchOpen)}
             className={`flex h-11 w-11 items-center justify-center rounded-xl border border-line ${searchOpen ? 'bg-navy text-paper' : 'bg-card'}`}><Search size={18} /></button>
@@ -251,6 +280,12 @@ export function ReaderPage() {
           <li>Confira o que esqueceu, <b>destaque</b> esse trecho (selecione o texto) e marque a seção como <b>lida</b>.</li>
         </ol>
         <p className="mt-2 text-xs text-muted">Lembrar sem olhar fixa muito mais do que reler. Os destaques viram cartões na próxima etapa.</p>
+        <p className="mt-3 font-medium text-ink">Tamanho do bloco de teste</p>
+        <p className="text-xs text-muted">As seções são agrupadas até juntar esse número de cartões. Se pular o teste de um bloco, os cartões ficam somados no botão laranja e no teste final.</p>
+        <div className="mt-2 grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Tamanho do bloco de teste">
+          {(['curto', 'medio', 'longo'] as BlockSize[]).map((v) => <button key={v} type="button" role="radio" aria-checked={size === v} onClick={() => chooseSize(v)}
+            className={`min-h-[40px] rounded-lg px-1 text-xs font-semibold ${size === v ? 'bg-navy text-paper' : 'border border-line bg-paper'}`}>{BLOCK_LABEL[v]}</button>)}
+        </div>
       </details>
 
       {files && files.length > 0 && <div className="mb-4"><OpenOriginal files={files} /></div>}
@@ -259,10 +294,21 @@ export function ReaderPage() {
         {summary.sections.map((s) => (
           <div key={s.id}>
             <SectionView summaryId={summary.id} section={s} assets={assets} notes={bySection.get(s.id) ?? []} isRead={read.has(s.id)} term={searchOpen ? term : ''} />
-            <SectionCards summaryId={summary.id} sectionId={s.id} cards={cardsBySection.get(s.id) ?? []} />
+            <SectionDrafts summaryId={summary.id} sectionId={s.id} cards={cardsBySection.get(s.id) ?? []} />
+            {(() => {
+              const b = blockOf.get(s.id)
+              if (!b || b.sectionIds[b.sectionIds.length - 1] !== s.id) return null
+              const ids = cardsOfBlock(b)
+              const allRead = b.sectionIds.every((x) => read.has(x))
+              const left = ids.filter((x) => pendingSet.has(x)).length
+              const start = secOrder.get(b.sectionIds[0]!) ?? 0
+              const behind = pending.filter((x) => (cardPos.get(x) ?? 0) < start)
+              return <BlockTest b={b} of={blocks.length} first={summary.sections[secOrder.get(b.sectionIds[0]!)!]!.title} ids={ids} allRead={allRead} left={left} behind={behind} />
+            })()}
           </div>
         ))}
       </div>
+      <FinalTest pending={pending} readAll={done === total} />
 
       {(elsewhere || resumed) && (() => {
         const p = elsewhere ?? resumed!.pos
@@ -303,6 +349,7 @@ export function ReaderPage() {
           <ul className="divide-y divide-line">
             {summary.sections.map((s) => (
               <li key={s.id}>
+                {blockOf.get(s.id)?.sectionIds[0] === s.id && <p className="pt-3 text-xs font-semibold uppercase tracking-wide text-muted">Bloco {blockOf.get(s.id)!.n} · {blockOf.get(s.id)!.cards} cartões</p>}
                 <button type="button" onClick={() => { setToc(false); setTimeout(() => document.getElementById(`sec-${s.id}`)?.scrollIntoView({ block: 'start' }), 50) }}
                   className="flex min-h-[48px] w-full items-center gap-3 py-2 text-left">
                   <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${read.has(s.id) ? 'border-ok bg-ok text-white' : 'border-line'}`}>{read.has(s.id) && <Check size={14} />}</span>
@@ -404,21 +451,47 @@ const SectionView = memo(function SectionView({ summaryId, section, assets, note
   )
 })
 
-/** Fim da seção: testar com os cartões dela (recuperação logo após ler) e rascunhos a validar. */
-function SectionCards({ summaryId, sectionId, cards }: { summaryId: string; sectionId: string; cards: TCard[] }) {
-  const ok = cards.filter((c) => c.validation === 'validado' && !c.suspended)
+/** Fim da seção: rascunhos de cartão a validar. */
+function SectionDrafts({ summaryId, sectionId, cards }: { summaryId: string; sectionId: string; cards: TCard[] }) {
   const drafts = cards.filter((c) => c.validation === 'rascunho')
-  if (!ok.length && !drafts.length) return null
+  if (!drafts.length) return null
   return (
-    <div className="-mt-3 mb-5 flex flex-wrap gap-2">
-      {ok.length > 0 && (
-        <Link to={`/estudar/sessao?cartoes=${ok.map((c) => c.id).join(',')}&titulo=${encodeURIComponent('Testar esta seção')}`}
-          className="flex min-h-[44px] items-center gap-1.5 rounded-xl bg-navy px-3.5 text-sm font-semibold text-paper"><Layers size={17} aria-hidden /> Testar esta seção ({ok.length})</Link>
-      )}
-      {drafts.length > 0 && (
-        <Link to={`/estudar/validar?secao=${encodeURIComponent(summaryId + '#' + sectionId)}`}
-          className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-line bg-card px-3.5 text-sm font-medium text-navy">{drafts.length} rascunho{drafts.length > 1 ? 's' : ''} para validar</Link>
-      )}
+    <div className="-mt-3 mb-5">
+      <Link to={`/estudar/validar?secao=${encodeURIComponent(summaryId + '#' + sectionId)}`}
+        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-line bg-card px-3.5 text-sm font-medium text-navy">{drafts.length} rascunho{drafts.length > 1 ? 's' : ''} para validar</Link>
+    </div>
+  )
+}
+
+/** Fim do bloco: testar as seções do bloco juntas (recuperação logo após ler) e, se quiser, somar o que ficou para trás. */
+function BlockTest({ b, of, first, ids, allRead, left, behind }: { b: RBlock; of: number; first: string; ids: string[]; allRead: boolean; left: number; behind: string[] }) {
+  if (!ids.length) return null
+  const done = allRead && left === 0
+  return (
+    <div className="-mt-2 mb-6 rounded-2xl border border-navy/25 bg-card p-3">
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted">Fim do bloco {b.n} de {of}</p>
+      <p className="mb-2 text-sm text-muted">{b.sectionIds.length} seç{b.sectionIds.length > 1 ? 'ões' : 'ão'} desde “{first.length > 60 ? first.slice(0, 60) + '…' : first}” · {ids.length} cartões</p>
+      {done
+        ? <p className="text-sm font-medium text-ok">✓ Bloco testado depois da leitura.</p>
+        : <Link to={sessionLink(ids, `Testar o bloco ${b.n}`)} className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-navy px-4 text-[0.95rem] font-semibold text-paper"><Layers size={18} aria-hidden /> Testar o bloco {b.n} ({Math.min(ids.length, MAX_SESSION)})</Link>}
+      {behind.length > 0 && <Link to={sessionLink([...ids, ...behind], `Bloco ${b.n} + pendentes`)} className="mt-2 flex min-h-[44px] items-center justify-center rounded-xl border border-line px-3 text-sm font-medium text-navy">Somar os {behind.length} de blocos anteriores ainda não testados</Link>}
+      {!done && <p className="mt-2 text-xs text-muted">Pode seguir lendo: o que não testar agora fica somado para o teste final.</p>}
+    </div>
+  )
+}
+
+/** Fim do resumo: tudo o que foi lido e ainda não testado, em sessões de até 50 cartões. */
+function FinalTest({ pending, readAll }: { pending: string[]; readAll: boolean }) {
+  if (!pending.length && !readAll) return null
+  return (
+    <div className="mb-6 rounded-2xl border border-line bg-card p-4">
+      <p className="font-semibold">Teste final</p>
+      {pending.length
+        ? <>
+          <p className="mb-3 mt-1 text-sm text-muted">{pending.length} cartões das seções lidas ainda não foram respondidos depois da leitura.{pending.length > MAX_SESSION ? ` Cada rodada leva ${MAX_SESSION}; ao terminar, volte aqui para a próxima.` : ''}</p>
+          <Link to={sessionLink(pending, 'Teste final do resumo')} className={btnPrimary}><Layers size={18} aria-hidden /> Testar {Math.min(pending.length, MAX_SESSION)} de {pending.length}</Link>
+        </>
+        : <p className="mt-1 text-sm text-ok">✓ Tudo o que você leu já foi testado.</p>}
     </div>
   )
 }

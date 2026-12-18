@@ -6,6 +6,9 @@ Uso: python tools/convert_summaries.py "<pasta PROJETO PRATICAGEM 2027>" tools/o
   (com sombreamento), caixas de texto, imagens e o ★.
 - A saída tem conteúdo protegido e fica em tools/out/ (ignorado pelo Git — constituição, art. 9º).
 """
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.dirname(__file__))
+from format_summary_html import format_html
 import base64
 import hashlib
 import html
@@ -502,7 +505,7 @@ class Doc:
                 else:
                     buf.append((k, i))
             parts.extend(self.render_items(buf, base))
-            body_html = ''.join(parts)
+            body_html = format_html(''.join(parts))  # listas e subtítulos arrumados (TD-42)
             text = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', body_html))).strip()
             if not text and not s['title'] and 'data-asset' not in body_html:
                 continue
