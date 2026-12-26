@@ -16,10 +16,9 @@ import { Layers } from 'lucide-react'
 import type { TBib } from '../../data/library'
 import { useNames } from '../../data/names'
 import { currentPos, loadPos, savePos, scrollToPos, type ReadingPos } from '../../lib/readingPos'
-import { BLOCK_LABEL, BLOCK_TARGET, MAX_SESSION, groupSections, pendingCards, type BlockSize, type RBlock } from '../../domain/readingBlocks'
-
-const SIZE_KEY = 'sp.blockSize'
-const loadSize = (): BlockSize => { try { const v = localStorage.getItem(SIZE_KEY); return v === 'curto' || v === 'longo' ? v : 'medio' } catch { return 'medio' } }
+import { BLOCK_LABEL, BLOCK_TARGET, MAX_SESSION, blockPerf, groupSections, pendingCards, sumBlocks, type BLog, type BlockPerf, type BlockSize, type RBlock } from '../../domain/readingBlocks'
+import { loadBlockSize as loadSize, saveBlockSize } from '../../lib/blockSize'
+import { BlockBadge } from './BlockBadge'
 const sessionLink = (ids: string[], title: string) => `/estudar/sessao?cartoes=${ids.slice(0, MAX_SESSION).join(',')}&titulo=${encodeURIComponent(title)}`
 
 export function ReaderPage() {
@@ -51,13 +50,17 @@ export function ReaderPage() {
   const container = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState<BlockSize>(loadSize)
   const okCards = useMemo(() => cards.filter((c) => c.validation === 'validado' && !c.suspended), [cards])
-  const lastReview = useLiveQuery(async () => {
-    const m = new Map<string, string>()
-    if (!okCards.length) return m
-    const logs = (await db.reviewLogs.where('cardId').anyOf(okCards.map((c) => c.id)).toArray()) as unknown as { cardId: string; reviewedAt: string; deletedAt?: string }[]
-    for (const l of logs) if (!l.deletedAt && (m.get(l.cardId) ?? '') < l.reviewedAt) m.set(l.cardId, l.reviewedAt)
-    return m
+  const cardLogs = useLiveQuery(async () => {
+    if (!okCards.length) return [] as BLog[]
+    const logs = (await db.reviewLogs.where('cardId').anyOf(okCards.map((c) => c.id)).toArray()) as unknown as (BLog & { deletedAt?: string })[]
+    return logs.filter((l) => !l.deletedAt)
   }, [okCards])
+  const lastReview = useMemo(() => {
+    if (!cardLogs) return undefined
+    const m = new Map<string, string>()
+    for (const l of cardLogs) if ((m.get(l.cardId) ?? '') < l.reviewedAt) m.set(l.cardId, l.reviewedAt)
+    return m
+  }, [cardLogs])
 
   const read = useMemo(() => new Set(notes.filter((n) => n.kind === 'lida').map((n) => n.sectionId)), [notes])
   const bySection = useMemo(() => {
@@ -217,7 +220,11 @@ export function ReaderPage() {
   const pendingSet = new Set(pending)
   const cardPos = new Map(orderedCards.map((c) => [c.id, secOrder.get(c.sectionId) ?? 0]))
   const cardsOfBlock = (b: RBlock) => { const set = new Set(b.sectionIds); return orderedCards.filter((c) => set.has(c.sectionId)).map((c) => c.id) }
-  const chooseSize = (v: BlockSize) => { setSize(v); try { localStorage.setItem(SIZE_KEY, v) } catch { /* sem armazenamento */ } }
+  const chooseSize = (v: BlockSize) => { setSize(v); saveBlockSize(v) }
+  // desempenho de cada bloco (RF-21): última tentativa manda
+  const now = new Date()
+  const perfOf = new Map<number, BlockPerf>(blocks.map((b) => { const ids = new Set(cardsOfBlock(b)); return [b.n, blockPerf([...ids], (cardLogs ?? []).filter((l) => ids.has(l.cardId)), now)] }))
+  const placar = sumBlocks(blocks.filter((b) => b.cards > 0).map((b) => ({ perf: perfOf.get(b.n)! })))
 
   const total = summary.sections.length
   const done = summary.sections.filter((s) => read.has(s.id)).length
@@ -235,6 +242,7 @@ export function ReaderPage() {
 
   return (
     <Page
+      back={{ to: `/biblioteca?item=${encodeURIComponent(summary.itemCode)}`, label: 'Biblioteca' }}
       title={summary.title}
       purpose="Leia uma seção, feche os olhos e tente lembrar o essencial; depois confira e marque como lida."
       action={
@@ -254,7 +262,7 @@ export function ReaderPage() {
         <div className="flex items-center gap-2">
           <div className="min-w-0 flex-1">
             <div className="h-2 overflow-hidden rounded-full bg-line" aria-hidden><div className="h-full bg-ok transition-all" style={{ width: `${total ? (done / total) * 100 : 0}%` }} /></div>
-            <p className="mt-1 text-xs text-muted">{done} de {total} seções lidas · {blocks.length} blocos de teste</p>
+            <p className="mt-1 text-xs text-muted">{done} de {total} seções lidas · blocos: {placar.ok} ok{placar.regular ? ` · ${placar.regular} regular` : ''}{placar.fraco ? ` · ${placar.fraco} fraco${placar.fraco > 1 ? 's' : ''}` : ''}{placar.refazer ? ` · ${placar.refazer} refazer` : ''} · {placar.nao_testado} não testado{placar.nao_testado === 1 ? '' : 's'}</p>
           </div>
           {pending.length > 0 && <Link to={sessionLink(pending, 'Lido e ainda não testado')} title="Cartões das seções lidas que você ainda não respondeu"
             className="flex h-11 shrink-0 items-center gap-1 rounded-xl bg-amber/15 px-3 text-sm font-semibold text-amber"><Layers size={17} aria-hidden /> {pending.length}</Link>}
@@ -303,7 +311,7 @@ export function ReaderPage() {
               const left = ids.filter((x) => pendingSet.has(x)).length
               const start = secOrder.get(b.sectionIds[0]!) ?? 0
               const behind = pending.filter((x) => (cardPos.get(x) ?? 0) < start)
-              return <BlockTest b={b} of={blocks.length} first={summary.sections[secOrder.get(b.sectionIds[0]!)!]!.title} ids={ids} allRead={allRead} left={left} behind={behind} />
+              return <BlockTest perf={perfOf.get(b.n)!} b={b} of={blocks.length} first={summary.sections[secOrder.get(b.sectionIds[0]!)!]!.title} ids={ids} allRead={allRead} left={left} behind={behind} />
             })()}
           </div>
         ))}
@@ -349,7 +357,7 @@ export function ReaderPage() {
           <ul className="divide-y divide-line">
             {summary.sections.map((s) => (
               <li key={s.id}>
-                {blockOf.get(s.id)?.sectionIds[0] === s.id && <p className="pt-3 text-xs font-semibold uppercase tracking-wide text-muted">Bloco {blockOf.get(s.id)!.n} · {blockOf.get(s.id)!.cards} cartões</p>}
+                {blockOf.get(s.id)?.sectionIds[0] === s.id && <p className="flex items-center gap-2 pt-3 text-xs font-semibold uppercase tracking-wide text-muted">Bloco {blockOf.get(s.id)!.n} · {blockOf.get(s.id)!.cards} cartões {perfOf.get(blockOf.get(s.id)!.n) && <BlockBadge perf={perfOf.get(blockOf.get(s.id)!.n)!} />}</p>}
                 <button type="button" onClick={() => { setToc(false); setTimeout(() => document.getElementById(`sec-${s.id}`)?.scrollIntoView({ block: 'start' }), 50) }}
                   className="flex min-h-[48px] w-full items-center gap-3 py-2 text-left">
                   <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${read.has(s.id) ? 'border-ok bg-ok text-white' : 'border-line'}`}>{read.has(s.id) && <Check size={14} />}</span>
@@ -464,16 +472,20 @@ function SectionDrafts({ summaryId, sectionId, cards }: { summaryId: string; sec
 }
 
 /** Fim do bloco: testar as seções do bloco juntas (recuperação logo após ler) e, se quiser, somar o que ficou para trás. */
-function BlockTest({ b, of, first, ids, allRead, left, behind }: { b: RBlock; of: number; first: string; ids: string[]; allRead: boolean; left: number; behind: string[] }) {
+const pct = (x: number) => `${Math.round(x * 100)}%`
+const dm = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
+
+function BlockTest({ perf, b, of, first, ids, allRead, left, behind }: { perf: BlockPerf; b: RBlock; of: number; first: string; ids: string[]; allRead: boolean; left: number; behind: string[] }) {
   if (!ids.length) return null
-  const done = allRead && left === 0
+  const done = allRead && left === 0 && perf.status !== 'fraco' && perf.status !== 'refazer'
   return (
     <div className="-mt-2 mb-6 rounded-2xl border border-navy/25 bg-card p-3">
       <p className="text-xs font-semibold uppercase tracking-wide text-muted">Fim do bloco {b.n} de {of}</p>
+      {perf.last && <p className="mb-1 text-sm"><BlockBadge perf={perf} /> <span className="text-muted">último teste {perf.last.correct} de {perf.last.answered} em {dm(perf.last.at)}{perf.prev ? ` (antes ${pct(perf.prev.acc)})` : ''}{perf.tries > 1 && perf.mean !== null ? ` · média ${pct(perf.mean)} em ${perf.tries}` : ''}</span></p>}
       <p className="mb-2 text-sm text-muted">{b.sectionIds.length} seç{b.sectionIds.length > 1 ? 'ões' : 'ão'} desde “{first.length > 60 ? first.slice(0, 60) + '…' : first}” · {ids.length} cartões</p>
       {done
-        ? <p className="text-sm font-medium text-ok">✓ Bloco testado depois da leitura.</p>
-        : <Link to={sessionLink(ids, `Testar o bloco ${b.n}`)} className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-navy px-4 text-[0.95rem] font-semibold text-paper"><Layers size={18} aria-hidden /> Testar o bloco {b.n} ({Math.min(ids.length, MAX_SESSION)})</Link>}
+        ? <><p className="text-sm font-medium text-ok">✓ Bloco testado depois da leitura.</p><Link to={sessionLink(ids, `Refazer o bloco ${b.n}`)} className="mt-1 inline-block text-sm text-navy underline">Refazer mesmo assim</Link></>
+        : <Link to={sessionLink(ids, `Testar o bloco ${b.n}`)} className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-navy px-4 text-[0.95rem] font-semibold text-paper"><Layers size={18} aria-hidden /> {perf.status === 'fraco' || perf.status === 'refazer' ? 'Refazer' : 'Testar'} o bloco {b.n} ({Math.min(ids.length, MAX_SESSION)})</Link>}
       {behind.length > 0 && <Link to={sessionLink([...ids, ...behind], `Bloco ${b.n} + pendentes`)} className="mt-2 flex min-h-[44px] items-center justify-center rounded-xl border border-line px-3 text-sm font-medium text-navy">Somar os {behind.length} de blocos anteriores ainda não testados</Link>}
       {!done && <p className="mt-2 text-xs text-muted">Pode seguir lendo: o que não testar agora fica somado para o teste final.</p>}
     </div>

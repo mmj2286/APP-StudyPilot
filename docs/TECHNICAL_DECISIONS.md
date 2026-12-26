@@ -360,3 +360,10 @@ Em vez de uma tabela ErrorRecord que duplicaria os ReviewLogs (e poderia divergi
 - Bloco = seções seguidas até o alvo de cartões (12/24/40; padrão 24), respeitando começo de capítulo; calculado na hora (não grava nada), então trocar o tamanho não perde progresso.
 - Pendente = cartão de seção lida sem resposta depois do `updatedAt` da marcação "lida"; a revisão do dia também conta como teste. Sessões de pendentes limitadas a 50 cartões.
 - Formatação feita sobre o HTML já publicado (preserva ids de seção, leituras, destaques e as correções feitas direto no repositório) e também no conversor, para novas importações ficarem iguais. Regras: marcadores manuais → listas (marcador diferente = nível abaixo; lista real logo após vira sublista); item com ":" final → sublista dos seguintes até o próximo ":"; parágrafo todo sublinhado e curto → h3; parágrafos vazios saem. Conferência automática: texto sem marcadores idêntico em todas as seções.
+
+## TD-43 — Desempenho por bloco (26/12/2026)
+- Usuário estuda por Biblioteca → resumo → teste do bloco e quer medir assim. Escolha (aprovada): estado pela **última** tentativa; média só informativa.
+- Tentativa = sessão (`sessionId` do log) com respostas a ≥ min(5, 30%) dos cartões do bloco; conta a 1ª resposta de cada cartão na sessão. Sem gravar nada novo: tudo derivado dos `reviewLogs`, então vale para testes já feitos.
+- Blocos calculados com o tamanho escolhido no aparelho (`lib/blockSize`); trocar o tamanho recalcula sem perder histórico.
+- Agregação resumo → item → matéria ponderada pelos cartões respondidos na última tentativa de cada bloco.
+- O item aberto na Biblioteca fica na URL para o "voltar" do leitor reabrir o modal.

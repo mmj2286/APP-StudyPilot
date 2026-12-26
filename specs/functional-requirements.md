@@ -181,3 +181,9 @@
 - **Pendentes** = cartões de seções marcadas como lidas que não foram respondidos depois da leitura (teste do bloco ou revisão do dia). Botão laranja na barra do leitor e "Teste final" no fim do resumo, em rodadas de até 50.
 - Sumário mostra onde começa cada bloco e quantos cartões tem; a barra mostra quantos blocos o resumo tem.
 - Formatação: marcadores digitados ("• ", "- ") viram listas reais; item terminado em ":" recebe os seguintes como sublista; subtítulos sublinhados viram títulos; marcadores e recuos com estilo próprio no celular e no computador. Texto e seções não mudam (leituras e destaques continuam valendo).
+
+## RF-21 Desempenho por bloco, resumo e matéria + Biblioteca [V3 — E20]
+- Cada bloco de teste tem estado pela **última tentativa** (sessão que respondeu ≥ 30% dos cartões do bloco, até 5; vale a 1ª resposta de cada cartão; chute não conta): não testado · fraco (< 60%) · regular · ok (≥ 80%) · refazer (última há mais de 30 dias). A média de todas as tentativas e a anterior aparecem como informação.
+- No leitor: placar dos blocos na barra, estado e último resultado no fim de cada bloco ("Refazer" quando fraco/refazer) e no Sumário.
+- Progresso → **Leitura e testes**: matéria → bibliografia → resumo → blocos, com seções lidas, blocos testados, acerto (ponderado pelos cartões) e barra por estado; `?item=` abre direto na bibliografia.
+- Biblioteca: o item abre num modal largo no computador (cabe na tela; edição recolhida em "Editar dados do item"), com bloco **Desempenho** (seções lidas, blocos testados, acerto, domínio e 3 dimensões) e atalho para as métricas; o item fica na URL (`/biblioteca?item=`). Leitor e Leitura e testes têm "‹ Biblioteca/Progresso" para voltar.

@@ -113,3 +113,8 @@
 - [ ] NORMAM-311: 33 seções em 12 blocos (médio); cada bloco com ~24+ cartões.
 - [ ] Pular o teste de um bloco soma os cartões no botão laranja e no teste final.
 - [ ] Listas com recuo correto e subtítulos destacados no iPhone e no computador; texto idêntico ao anterior.
+
+## E20 — Desempenho por bloco e Biblioteca
+- [ ] Estado do bloco pela última tentativa; média ao lado.
+- [ ] Leitura e testes: matéria → bibliografia → resumo → blocos; atalho do modal abre na bibliografia certa.
+- [ ] Modal da bibliografia cabe na tela do computador; voltar do resumo reabre o item na Biblioteca.

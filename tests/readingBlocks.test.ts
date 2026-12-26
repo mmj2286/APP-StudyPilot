@@ -26,3 +26,33 @@ describe('blocos de teste da leitura (RF-20)', () => {
     expect(pendingCards(cards, readAt, last)).toEqual(['c2', 'c3']) // c3 respondido antes de ler; c4 não lido
   })
 })
+
+import { blockPerf, sumBlocks, type BLog } from '../src/domain/readingBlocks'
+describe('desempenho por bloco (RF-21)', () => {
+  const ids = Array.from({ length: 10 }, (_, i) => `c${i}`)
+  const now = new Date('2026-12-26T12:00:00Z')
+  const ses = (sid: string, day: string, right: number, n = 10, conf?: number): BLog[] =>
+    ids.slice(0, n).map((id, i) => ({ cardId: id, reviewedAt: `${day}T10:${String(i).padStart(2, '0')}:00Z`, rating: i < right ? 3 : 1, sessionId: sid, confidence: conf }))
+  it('sem tentativa: não testado; vale a última tentativa e a 1ª resposta de cada cartão', () => {
+    expect(blockPerf(ids, [], now).status).toBe('nao_testado')
+    const retry: BLog = { cardId: 'c9', reviewedAt: '2026-12-20T11:00:00Z', rating: 3, sessionId: 's2' } // errado que voltou na sessão
+    const p = blockPerf(ids, [...ses('s1', '2026-12-10', 5), ...ses('s2', '2026-12-20', 8), retry], now)
+    expect(p.last).toMatchObject({ answered: 10, correct: 8, acc: 0.8 })
+    expect(p.prev?.acc).toBe(0.5)
+    expect(p.mean).toBeCloseTo(0.65)
+    expect(p.status).toBe('ok')
+  })
+  it('fraco, regular, refazer (> 30 dias), chute não conta e sessão com poucos cartões do bloco é ignorada', () => {
+    expect(blockPerf(ids, ses('s', '2026-12-20', 5), now).status).toBe('fraco')
+    expect(blockPerf(ids, ses('s', '2026-12-20', 7), now).status).toBe('regular')
+    expect(blockPerf(ids, ses('s', '2026-11-01', 9), now).status).toBe('refazer')
+    expect(blockPerf(ids, ses('s', '2026-12-20', 10, 10, 1), now).status).toBe('fraco')
+    expect(blockPerf(ids, ses('s', '2026-12-20', 2, 2), now).status).toBe('nao_testado') // 2 de 10 < 30%
+  })
+  it('soma ponderada pelos cartões respondidos', () => {
+    const a = blockPerf(ids, ses('s1', '2026-12-20', 8), now), b = blockPerf(ids.slice(0, 5), ses('s2', '2026-12-21', 1, 5), now)
+    const s = sumBlocks([{ perf: a }, { perf: b }, { perf: { status: 'nao_testado', mean: null, tries: 0 } }])
+    expect(s).toMatchObject({ blocks: 3, tested: 2, ok: 1, fraco: 1, nao_testado: 1 })
+    expect(s.acc).toBeCloseTo(9 / 15)
+  })
+})

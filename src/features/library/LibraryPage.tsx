@@ -1,7 +1,11 @@
 import { useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Link } from 'react-router-dom'
-import { Archive, ArchiveRestore, BookOpen, FileText, Plus, Search } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { Archive, ArchiveRestore, BarChart3, BookOpen, ChevronRight, FileText, Pencil, Plus, Search } from 'lucide-react'
+import { readingProgress, type ItemProgress } from '../../data/readingProgress'
+import { masteryAll } from '../../data/mastery'
+import { DIMS, DIM_LABEL, STATUS_LABEL } from '../../domain/dimensions'
+import { LEVEL_LABEL } from '../../domain/mastery'
 import { readCounts, searchSummaries, summariesForItem } from '../../data/summaries'
 import { OpenOriginal } from '../reader/OpenOriginal'
 import { useDebounced } from '../../lib/useDebounced'
@@ -21,7 +25,11 @@ export function LibraryPage() {
   const discs = useLiveQuery(listDisciplines, []) ?? []
   const [filter, setFilter] = useState<Filter>('todos')
   const [q, setQ] = useState('')
-  const [open, setOpen] = useState<TBib | null>(null)
+  const [params, setParams] = useSearchParams()
+  const openCode = params.get('item')
+  const open = openCode ? (items ?? []).find((i) => i.itemCode === openCode) ?? null : null
+  const setOpen = (i: TBib | null) => setParams(i ? { item: i.itemCode } : {}, { replace: true })
+  const prog = useLiveQuery(() => readingProgress(), [])
   const [adding, setAdding] = useState(false)
 
   const cov = useMemo(() => coverage(items ?? []), [items])
@@ -85,6 +93,7 @@ export function LibraryPage() {
                               {i.priority && <Badge tone={i.priority === 'Alta' ? 'warn' : undefined}>{i.priority}</Badge>}
                               {i.summaryFiles.length > 0 ? <Badge tone="ok"><FileText size={12} aria-hidden /> resumo</Badge> : <Badge tone="bad">sem resumo</Badge>}
                               {needsMaterial(i) && <Badge tone="warn">a obter</Badge>}
+                              {prog?.byItem.get(i.itemCode) && <ProgBadge p={prog.byItem.get(i.itemCode)!} />}
                             </span>
                           </span>
                         </button>
@@ -136,6 +145,36 @@ export function Badge({ children, tone }: { children: React.ReactNode; tone?: 'o
   return <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.72rem] font-medium ${c}`}>{children}</span>
 }
 
+function ProgBadge({ p }: { p: ItemProgress }) {
+  if (!p.read && !p.sum.tested) return null
+  return <Badge tone={p.sum.fraco ? 'warn' : p.sum.blocks && p.sum.ok === p.sum.blocks ? 'ok' : undefined}>{p.read}/{p.sections} seções · {p.sum.ok}/{p.sum.blocks} blocos ok</Badge>
+}
+
+const pct = (x: number | null) => (x === null ? '—' : `${Math.round(x * 100)}%`)
+
+/** Desempenho do item no modal: leitura, blocos testados e as 3 dimensões do domínio. */
+function ItemPerf({ itemCode }: { itemCode: string }) {
+  const prog = useLiveQuery(() => readingProgress(), [])
+  const mastery = useLiveQuery(() => masteryAll(), [])
+  const p = prog?.byItem.get(itemCode)
+  const m = mastery?.byItem.get(itemCode)
+  const d = mastery?.dims.get(itemCode)
+  if (!prog || !mastery) return <Card className="mb-4 p-4 text-sm text-muted">Carregando desempenho…</Card>
+  return (
+    <Card className="mb-4 p-4">
+      <p className="mb-2 flex items-center gap-2 font-semibold"><BarChart3 size={18} className="text-navy" aria-hidden /> Desempenho</p>
+      {p ? <div className="grid grid-cols-3 gap-2 text-center text-sm">
+        <div className="rounded-xl bg-paper p-2"><b className="block text-lg">{p.read}/{p.sections}</b><span className="text-xs text-muted">seções lidas</span></div>
+        <div className="rounded-xl bg-paper p-2"><b className="block text-lg">{p.sum.tested}/{p.sum.blocks}</b><span className="text-xs text-muted">blocos testados</span></div>
+        <div className="rounded-xl bg-paper p-2"><b className="block text-lg">{pct(p.sum.acc)}</b><span className="text-xs text-muted">acerto (último teste)</span></div>
+      </div> : <p className="text-sm text-muted">Sem resumo com cartões para testar.</p>}
+      {p && p.sum.blocks > 0 && <p className="mt-2 text-xs text-muted">Blocos: {p.sum.ok} ok · {p.sum.regular} regular · {p.sum.fraco} fraco{p.sum.fraco === 1 ? '' : 's'} · {p.sum.refazer} refazer · {p.sum.nao_testado} não testado{p.sum.nao_testado === 1 ? '' : 's'}</p>}
+      {m && <p className="mt-2 text-sm"><span className="text-muted">Domínio do item:</span> <b>{LEVEL_LABEL[m.level]}</b>{d && <span className="text-muted"> · {DIMS.map((k) => `${DIM_LABEL[k]} ${STATUS_LABEL[d.dims[k].status]}`).join(' · ')}</span>}</p>}
+      <Link to={`/progresso/leitura?item=${encodeURIComponent(itemCode)}`} className="mt-3 flex min-h-[44px] items-center justify-between rounded-xl border border-line px-3 text-sm font-semibold text-navy">Ver métricas de cartões e blocos <ChevronRight size={16} aria-hidden /></Link>
+    </Card>
+  )
+}
+
 function ItemSheet({ item, onClose }: { item: TBib; onClose: () => void }) {
   const [f, setF] = useState({
     title: item.title, chaptersRequired: item.chaptersRequired ?? '', priority: item.priority ?? '',
@@ -161,7 +200,10 @@ function ItemSheet({ item, onClose }: { item: TBib; onClose: () => void }) {
   }
 
   return (
-    <Sheet title={`Editar item · ${item.title}`} onClose={onClose}>
+    <Sheet wide title={item.title} onClose={onClose}>
+      <button type="button" onClick={onClose} className="-mt-2 mb-3 inline-flex min-h-[40px] items-center gap-1 text-sm font-medium text-navy md:hidden">‹ Voltar à biblioteca</button>
+      <div className="md:grid md:grid-cols-2 md:gap-6">
+      <div>
       <Card className="mb-4 space-y-1 p-4 text-sm">
         <p><span className="text-muted">No plano atual:</span> {entry ? `${fmtDate(entry.start, true)} → ${fmtDate(entry.end, true)} (${fmtH(entry.minutes)})` : 'fora do plano'}</p>
         {orig && <p><span className="text-muted">Na planilha original:</span> semana de {fmtDate(orig, true)}</p>}
@@ -178,6 +220,13 @@ function ItemSheet({ item, onClose }: { item: TBib; onClose: () => void }) {
         </div>
       )}
       {(item.bookFiles.length > 0 || item.bookFile) && <div className="mb-4"><OpenOriginal files={item.bookFiles.length ? item.bookFiles : [item.bookFile!]} /></div>}
+      </div>
+      <div>
+      <ItemPerf itemCode={item.itemCode} />
+      {item.chaptersRequired && <p className="mb-3 text-sm"><span className="text-muted">Cobrado:</span> {item.chaptersRequired}</p>}
+      <details className="rounded-2xl border border-line bg-card p-4">
+      <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-navy"><Pencil size={16} aria-hidden /> Editar dados do item</summary>
+      <div className="mt-3">
       <label className="block text-sm font-medium">Obra / referência<input className={field} value={f.title} onChange={set('title')} /></label>
       <label className="mt-3 block text-sm font-medium">Capítulos / itens cobrados<textarea rows={2} className={field} value={f.chaptersRequired} onChange={set('chaptersRequired')} /></label>
       <label className="mt-3 block text-sm font-medium">Prioridade
@@ -194,6 +243,10 @@ function ItemSheet({ item, onClose }: { item: TBib; onClose: () => void }) {
         {item.deletedAt ? <><ArchiveRestore size={18} aria-hidden /> Restaurar item</> : <><Archive size={18} aria-hidden /> Arquivar item</>}
       </button>
       <p className="mt-2 text-center text-xs text-muted">Arquivar tira o item das listas, sem apagar. Dá para restaurar em "Arquivados".</p>
+      </div>
+      </details>
+      </div>
+      </div>
     </Sheet>
   )
 }

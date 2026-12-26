@@ -60,6 +60,7 @@ export function ProgressPage() {
       </div>
 
       <Link to="/progresso/dominio" className="mb-4 flex min-h-[56px] items-center justify-between rounded-2xl border border-line bg-card px-4 font-medium text-navy">Domínio por item · memorizar, resolver, relacionar <span aria-hidden>›</span></Link>
+      <Link to="/progresso/leitura" className="mb-4 flex min-h-[56px] items-center justify-between rounded-2xl border border-line bg-card px-4 font-medium text-navy">Leitura e testes por bloco · matéria e bibliografia <span aria-hidden>›</span></Link>
       <Link to="/progresso/confianca" className="mb-4 flex min-h-[56px] items-center justify-between rounded-2xl border border-line bg-card px-4 font-medium text-navy">Confiança × resultado <span aria-hidden>›</span></Link>
       <Link to="/progresso/mapa" className="mb-4 flex min-h-[56px] items-center justify-between rounded-2xl border border-line bg-card px-4 font-medium text-navy">Mapa de conhecimento · base, lacunas e relações <span aria-hidden>›</span></Link>
       <Card>
