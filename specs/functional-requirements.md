@@ -187,3 +187,11 @@
 - No leitor: placar dos blocos na barra, estado e último resultado no fim de cada bloco ("Refazer" quando fraco/refazer) e no Sumário.
 - Progresso → **Leitura e testes**: matéria → bibliografia → resumo → blocos, com seções lidas, blocos testados, acerto (ponderado pelos cartões) e barra por estado; `?item=` abre direto na bibliografia.
 - Biblioteca: o item abre num modal largo no computador (cabe na tela; edição recolhida em "Editar dados do item"), com bloco **Desempenho** (seções lidas, blocos testados, acerto, domínio e 3 dimensões) e atalho para as métricas; o item fica na URL (`/biblioteca?item=`). Leitor e Leitura e testes têm "‹ Biblioteca/Progresso" para voltar.
+
+## RF-22 Andamento do plano pelo que foi feito [V3 — E21]
+- Progresso de cada item do plano pela evidência, não por marcação manual: **1. ler o resumo** (seções marcadas como lidas nos resumos do item) e **2. responder os cartões** (cartões do item respondidos ao menos uma vez; meta 90%). Percentual = média das duas etapas (a que existir).
+- Status automático (nunca rebaixa): começou a ler/responder → "Em andamento"; tudo lido e ≥ 90% dos cartões → "Concluído" (registrado no histórico do plano). A marcação manual continua valendo.
+- **Situação do plano** (Plano e Hoje): adiantado / em dia / atrasado em dias, comparando os minutos do plano previstos até ontem com os minutos de cada item × progresso; antes do início do plano, tudo que foi feito conta como adiantamento.
+- Item atual com as duas etapas, previsão do plano e botões "Continuar a leitura" e "Fazer os cartões" (os ainda não respondidos, na ordem das seções, 50 por vez).
+- Semanas do plano mostram o percentual ou "✓ concluído" de cada item; o detalhe do item mostra seções lidas e cartões respondidos.
+- Estudo livre (cartões respondidos ou seções lidas fora do cronômetro) conta como dia estudado para o aviso "Ontem ficou sem estudo".

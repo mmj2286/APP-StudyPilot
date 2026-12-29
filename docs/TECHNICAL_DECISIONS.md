@@ -367,3 +367,10 @@ Em vez de uma tabela ErrorRecord que duplicaria os ReviewLogs (e poderia divergi
 - Blocos calculados com o tamanho escolhido no aparelho (`lib/blockSize`); trocar o tamanho recalcula sem perder histórico.
 - Agregação resumo → item → matéria ponderada pelos cartões respondidos na última tentativa de cada bloco.
 - O item aberto na Biblioteca fica na URL para o "voltar" do leitor reabrir o modal.
+
+## TD-44 — Andamento do plano pelo que foi feito (29/12/2026)
+- O usuário estuda lendo o resumo e depois fazendo os cartões, fora do cronômetro; o plano só mudava por marcação manual e não mostrava adiantamento. Agora o progresso vem das leituras ("lida") e das respostas (`reviewLogs`) — nada novo é gravado além do status.
+- Concluído = todas as seções lidas + ≥ 90% dos cartões respondidos uma vez (90% para não travar por poucos cartões difíceis de achar). Item sem resumo: só cartões; sem cartões: só leitura.
+- Ritmo em dias = (minutos feitos − minutos previstos até ontem) ÷ (conteúdo semanal ÷ 7). Minutos feitos = minutos previstos do item × progresso; assim o estudo fora do cronômetro conta.
+- Status automático só promove (não iniciado → em andamento → concluído) e registra no histórico; nunca rebaixa nem mexe em "precisa revisar".
+- Resumo com vários itens (ex.: Lei 2.180 + Leis 9.537/2.596) conta a leitura para todos os itens do resumo; os cartões contam pelo item de cada cartão.

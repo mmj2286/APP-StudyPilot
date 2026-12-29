@@ -26,6 +26,7 @@
 | V3 – E16 RIPEAM visual | ✅ 0.18.0 (TD-39, RF-17) — 43 situações no repositório privado; consultar, "O que vejo?", quiz com confiança | 16/12/2026 |
 | V3 – E17 identificar partes em desenhos | ✅ 0.19.0 (TD-40, RF-18) — 6 desenhos próprios, 61 cartões com FSRS | 16/12/2026 |
 | V3 – E18 mapa de conhecimento | ✅ 0.20.0 (TD-41, RF-19) — 26 conceitos, 32 dependências, cartões de relação | 16/12/2026 |
+| V3 – E21 andamento do plano (adiantado/atrasado, item atual, status automático) | ✅ 0.23.0 (TD-44, RF-22) | 29/12/2026 |
 | V3 – E20 desempenho por bloco/resumo/matéria + modal da Biblioteca | ✅ 0.22.0 (TD-43, RF-21) | 26/12/2026 |
 | V3 – E19 blocos de teste + formatação dos resumos | ✅ 0.21.0 (TD-42, RF-20) — testes por bloco (~24 cartões), pendentes somados; 647 seções reformatadas | 18/12/2026 |
 
@@ -152,4 +153,9 @@
 ## E20 — desempenho por bloco e Biblioteca (26/12/2026)
 - [x] `blockPerf`/`sumBlocks` em `domain/readingBlocks.ts` com testes; 131/131; build OK.
 - [x] Conferido em 430 px e 1280 px (Chromium) com dados reais da NORMAM-311: modal, Leitura e testes, leitor.
+- [ ] Conferir no iPhone.
+
+## E21 — andamento do plano (29/12/2026)
+- [x] `domain/planProgress.ts` com testes; 134/134; build OK.
+- [x] Conferido em 430 px e 1280 px com dados reais: NORMAM-311 60% (33/33 seções, 62/332 cartões), "Adiantado 6 dias".
 - [ ] Conferir no iPhone.

@@ -9,7 +9,8 @@ import { countStudyRecords } from '../../data/backup'
 import { getMeta, getSettings } from '../../data/settings'
 import { needsBackupReminder } from '../../domain/backupReminder'
 import { BLOCK_INFO, extraHoursToSplit, fmtMin, itemsOn, missedYesterday, splitDay, totals } from '../../domain/day'
-import { usePlan } from '../plan/usePlan'
+import { usePlanProgress } from '../plan/usePlanProgress'
+import { PaceCard } from '../plan/PaceCard'
 import { listSessions } from '../../data/sessions'
 import { studyCounts, listCards } from '../../data/cards'
 import { changePlan } from '../../data/plan'
@@ -31,11 +32,16 @@ export function TodayPage() {
   const status = planStatus(today)
   const navigate = useNavigate()
   const guided = useGuided()
-  const { plan, schedule, studyDays } = usePlan()
+  const { plan, schedule, studyDays, pace, prog } = usePlanProgress()
   const data = useLiveQuery(async () => {
-    const [meta, settings, n, sessions, counts, cards, device, bibCount] = await Promise.all([getMeta(), getSettings(), countStudyRecords(), listSessions(), studyCounts(), listCards(), getDevice(), db.bibItems.count()])
+    const [meta, settings, n, sessions0, counts, cards, device, bibCount, actLogs, actNotes] = await Promise.all([getMeta(), getSettings(), countStudyRecords(), listSessions(), studyCounts(), listCards(), getDevice(), db.bibItems.count(),
+      db.reviewLogs.where('reviewedAt').aboveOrEqual(new Date(Date.now() - 3 * 86400_000).toISOString()).toArray(), db.userNotes.toArray()])
+    // estudo livre (cartões respondidos ou seções lidas fora do cronômetro) também conta como dia estudado
+    const actDays = new Set([...(actLogs as unknown as { reviewedAt: string }[]).map((l) => todayISO(new Date(l.reviewedAt))), ...(actNotes as unknown as { kind: string; updatedAt: string }[]).filter((x) => x.kind === 'lida').map((x) => todayISO(new Date(x.updatedAt)))])
+    const sessions = sessions0
+    const activity = [...sessions0, ...[...actDays].map((d) => ({ start: `${d}T12:00:00`, end: `${d}T12:01:00`, durationMin: 1, block: 'extra' as const, isExtra: true, id: `act-${d}`, createdAt: d, updatedAt: d } as unknown as (typeof sessions0)[number]))]
     return {
-      settings, sessions, counts, cards, firstUse: bibCount === 0 && !device.sync?.enabled,
+      settings, sessions, activity, counts, cards, firstUse: bibCount === 0 && !device.sync?.enabled,
       reminder: needsBackupReminder({ now: new Date(), lastExportAt: meta.lastExportAt, reminderDays: settings.backupReminderDays, studyRecordCount: n }),
     }
   }, [])
@@ -52,7 +58,7 @@ export function TodayPage() {
     return e ? { itemId: e.item.id, itemCode: e.item.itemCode, title: e.item.title, minutes: 0, start: e.start } : undefined
   })() : undefined)
   const missed = schedule && plan && data && !hidden && !dismissed(today)
-    ? missedYesterday({ schedule, sessions: data.sessions, today, studyDays: studyDays ?? [0, 1, 2, 3, 4, 5, 6], planStart: plan.startDate })
+    ? missedYesterday({ schedule, sessions: data.activity, today, studyDays: studyDays ?? [0, 1, 2, 3, 4, 5, 6], planStart: plan.startDate })
     : 0
   const draftsToday = nextItem?.itemCode ? (data?.cards ?? []).filter((c) => c.validation === 'rascunho' && c.itemCode === nextItem.itemCode).length : 0
 
@@ -141,6 +147,7 @@ export function TodayPage() {
           </p>
         )}
       </Card>
+      {pace && prog && schedule && plan && <PaceCard compact pace={pace} schedule={schedule} prog={prog} planStart={plan.startDate} />}
 
       <div className="mb-4 grid grid-cols-4 gap-2 text-center">
         <Stat value={fmtMin(t.today)} label={`hoje / ${fmtMin(defaultMin)}`} />

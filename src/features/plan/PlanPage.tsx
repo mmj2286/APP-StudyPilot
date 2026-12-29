@@ -4,7 +4,9 @@ import { ArrowDown, ArrowUp, CalendarClock, Flag, Plus } from 'lucide-react'
 import { Card, Page } from '../../ui/Page'
 import { Sheet, btnPrimary, btnSecondary, field } from '../../ui/Sheet'
 import { NumberField } from '../../ui/NumberField'
-import { usePlan } from './usePlan'
+import { usePlanProgress } from './usePlanProgress'
+import { PaceCard, StageChip } from './PaceCard'
+import type { PlanProg } from '../../data/planProgress'
 import { EmptyData } from './EmptyData'
 import { Badge, fmtH } from '../library/LibraryPage'
 import { changePlan, reorder, savePlanItem, setItemStatus, statusLabel, ACTIVE_ID, type TPlanItem } from '../../data/plan'
@@ -22,7 +24,7 @@ const TABS: [Tab, string][] = [['semanas', 'Semanas'], ['lista', 'Ordem'], ['ori
 const STATUS_TONE: Record<string, 'ok' | 'warn' | 'bad' | undefined> = { concluido: 'ok', em_andamento: 'warn', revisao_necessaria: 'bad' }
 
 export function PlanPage() {
-  const p = usePlan()
+  const p = usePlanProgress()
   const [tab, setTab] = useState<Tab>('semanas')
   const [open, setOpen] = useState<TPlanItem | null>(null)
   const [adding, setAdding] = useState(false)
@@ -48,6 +50,7 @@ export function PlanPage() {
 
   return (
     <Page title="Plano de estudos" purpose={purpose}>
+      {p.pace && p.prog && <PaceCard pace={p.pace} schedule={schedule} prog={p.prog} planStart={plan.startDate} />}
       <Card className="mb-4 space-y-3">
         <div className="grid grid-cols-2 gap-3 text-sm">
           <Info label="Início" value={fmtDate(plan.startDate, true)} />
@@ -73,7 +76,7 @@ export function PlanPage() {
         ))}
       </div>
 
-      {tab === 'semanas' && <WeeksView schedule={schedule} today={today} onOpen={setOpen} />}
+      {tab === 'semanas' && <WeeksView schedule={schedule} today={today} onOpen={setOpen} prog={p.prog} />}
       {tab === 'lista' && (
         <ListView schedule={schedule} items={p.items ?? []} onOpen={setOpen} onAdd={() => setAdding(true)} />
       )}
@@ -88,7 +91,7 @@ export function PlanPage() {
         </Card>
       )}
 
-      {open && <PlanItemSheet item={open} schedule={schedule} originalStart={open.itemCode ? p.originalStart.get(open.itemCode) : undefined} items={p.items ?? []} onClose={() => setOpen(null)} />}
+      {open && <PlanItemSheet prog={p.prog} item={open} schedule={schedule} originalStart={open.itemCode ? p.originalStart.get(open.itemCode) : undefined} items={p.items ?? []} onClose={() => setOpen(null)} />}
       {adding && <AddToPlanSheet items={p.items ?? []} onClose={() => setAdding(false)} />}
       {confirmResched && (
         <Sheet title="Reprogramar a partir de hoje?" onClose={() => setConfirmResched(false)}>
@@ -105,7 +108,7 @@ function Info({ label, value, hint }: { label: string; value: string; hint?: str
   return <div><p className="text-xs text-muted">{label}</p><p className="font-semibold text-ink">{value}</p>{hint && <p className="text-xs text-muted">{hint}</p>}</div>
 }
 
-function WeeksView({ schedule, today, onOpen }: { schedule: Schedule; today: string; onOpen: (i: TPlanItem) => void }) {
+function WeeksView({ schedule, today, onOpen, prog }: { schedule: Schedule; today: string; onOpen: (i: TPlanItem) => void; prog?: PlanProg }) {
   const byId = new Map(schedule.entries.map((e) => [e.item.id, e.item as TPlanItem]))
   const content = schedule.weeks.filter((w) => w.phase === 'conteudo')
   const quest = schedule.weeks.filter((w) => w.phase === 'questoes')
@@ -125,7 +128,8 @@ function WeeksView({ schedule, today, onOpen }: { schedule: Schedule; today: str
               return (
                 <li key={itemId}>
                   <button type="button" onClick={() => onOpen(it)} className="flex min-h-[40px] w-full items-center gap-2 rounded-lg px-1 text-left text-[0.92rem]">
-                                        <span className={`min-w-0 flex-1 truncate ${it.status === 'concluido' ? 'text-muted line-through' : ''}`}>{it.title}</span>
+                    <span className={`min-w-0 flex-1 truncate ${it.status === 'concluido' ? 'text-muted line-through' : ''}`}>{it.title}</span>
+                    <StageChip p={prog?.get(it.id)} />
                     <span className="shrink-0 text-xs text-muted">{fmtH(minutes)}</span>
                   </button>
                 </li>
@@ -199,7 +203,7 @@ function OriginalView({ weeks }: { weeks: Record<string, unknown>[] }) {
   )
 }
 
-function PlanItemSheet({ item: initial, schedule, originalStart, items, onClose }: { item: TPlanItem; schedule: Schedule; originalStart?: string; items: TPlanItem[]; onClose: () => void }) {
+function PlanItemSheet({ item: initial, schedule, originalStart, items, onClose, prog }: { item: TPlanItem; schedule: Schedule; originalStart?: string; items: TPlanItem[]; onClose: () => void; prog?: PlanProg }) {
   const item = items.find((i) => i.id === initial.id) ?? initial
   const entry = schedule.entries.find((e) => e.item.id === item.id)
   const label = item.title ?? ''
@@ -227,6 +231,7 @@ function PlanItemSheet({ item: initial, schedule, originalStart, items, onClose 
     <Sheet title={label} onClose={onClose}>
       <Card className="mb-4 space-y-1 p-4 text-sm">
         {entry && <p><span className="text-muted">Plano atual:</span> {fmtDate(entry.start, true)} → {fmtDate(entry.end, true)}</p>}
+        {prog?.get(item.id) && (() => { const g = prog.get(item.id)!; return <p><span className="text-muted">Feito:</span> {g.sections ? `${g.read}/${g.sections} seções lidas` : 'sem resumo'}{g.cards ? ` · ${g.seen}/${g.cards} cartões respondidos` : ''} <StageChip p={g} /></p> })()}
         {originalStart && <p><span className="text-muted">Planilha original:</span> semana de {fmtDate(originalStart, true)}{diff !== null && ` (${diff === 0 ? 'mesma data' : diff > 0 ? `${diff} dias depois` : `${-diff} dias antes`})`}</p>}
       </Card>
 

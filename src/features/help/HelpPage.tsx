@@ -13,6 +13,7 @@ const steps: { t: string; d: string }[] = [
 
 /** Técnicas usadas nos cartões (TD-24). */
 const techniques: { t: string; d: string }[] = [
+  { t: 'Como o plano avança', d: 'Siga o item atual: 1) leia o resumo marcando as seções como lidas; 2) faça os cartões do item (botão "Fazer os cartões"). Com tudo lido e 90% dos cartões respondidos, o item conclui sozinho. No Plano e em Hoje aparece se você está adiantado, em dia ou atrasado.' },
   { t: 'Testar por bloco', d: 'No resumo, as seções são agrupadas em blocos de ~24 cartões. No fim de cada bloco, "Testar o bloco". Se preferir seguir lendo, os cartões não testados se somam no botão laranja do topo e no "Teste final" no fim do resumo. O tamanho do bloco muda em "Como estudar este resumo".' },
   { t: 'Mapa de conhecimento', d: 'Em Progresso → Mapa de conhecimento: veja quais conceitos sustentam outros e comece pela base fraca. Os cartões "Relacione…" treinam como um assunto explica o outro.' },
   { t: 'Partes em desenhos', d: 'Em Estudar → Identificar partes em desenhos: tente nomear cada número antes de tocar. Cada parte também vira um cartão que volta na revisão diária com só um "?" no desenho.' },

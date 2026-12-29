@@ -118,3 +118,8 @@
 - [ ] Estado do bloco pela última tentativa; média ao lado.
 - [ ] Leitura e testes: matéria → bibliografia → resumo → blocos; atalho do modal abre na bibliografia certa.
 - [ ] Modal da bibliografia cabe na tela do computador; voltar do resumo reabre o item na Biblioteca.
+
+## E21 — Andamento do plano
+- [ ] NORMAM-311 lida (33/33) e com cartões em andamento aparece como item atual "60%", com "Fazer os cartões".
+- [ ] Antes de 04/01/2027 o plano mostra "Adiantado N dias" pelo que já foi feito.
+- [ ] Item conclui sozinho com resumo lido e ≥ 90% dos cartões; o próximo item vira o atual.

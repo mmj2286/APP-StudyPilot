@@ -75,7 +75,7 @@ describe('Plano (E2)', () => {
   it('muda a situação e as horas de um item', async () => {
     const db = await seed()
     wrap(<PlanPage />)
-    fireEvent.click((await screen.findAllByText('AUTOR'))[0]!)
+    fireEvent.click((await screen.findAllByRole('button', { name: /AUTOR/ }))[0]!)
     const dialog = await screen.findByRole('dialog')
     fireEvent.click(within(dialog).getByRole('button', { name: 'Concluído' }))
     await waitFor(async () => expect((await db.planItems.get('ativo-I-1'))?.status).toBe('concluido'))
